@@ -292,6 +292,7 @@ const routes = [
   },
   {
     path: '/admin/cms/inquiries',
+    alias: ['/admin/cms/contact-inquiries', '/admin/contact-inquiries'],
     name: 'admin.cms.inquiries',
     component: ContactInquiriesView,
     meta: { layout: StaffLayout, auth: true, permission: 'settings.view' },
