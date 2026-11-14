@@ -115,32 +115,32 @@ export const useAuthStore = defineStore('auth', {
       return http.put('/auth/user/password', payload)
     },
 
-    // Two-factor authentication (Fortify)
+    // Two-factor authentication
     enableTwoFactor() {
-      return http.post('/auth/user/two-factor-authentication')
+      return http.post('/me/two-factor-authentication')
     },
     async twoFactorQrCode() {
-      const { data } = await http.get('/auth/user/two-factor-qr-code')
+      const { data } = await http.get('/me/two-factor-qr-code')
       return data
     },
     async twoFactorSecret() {
-      const { data } = await http.get('/auth/user/two-factor-secret-key')
+      const { data } = await http.get('/me/two-factor-secret-key')
       return data.secretKey
     },
     async confirmTwoFactor(code) {
-      await http.post('/auth/user/confirmed-two-factor-authentication', { code })
+      await http.post('/me/confirmed-two-factor-authentication', { code })
       await this.fetchUser()
     },
     async recoveryCodes() {
-      const { data } = await http.get('/auth/user/two-factor-recovery-codes')
+      const { data } = await http.get('/me/two-factor-recovery-codes')
       return data
     },
     async regenerateRecoveryCodes() {
-      await http.post('/auth/user/two-factor-recovery-codes')
+      await http.post('/me/two-factor-recovery-codes')
       return this.recoveryCodes()
     },
     async disableTwoFactor() {
-      await http.delete('/auth/user/two-factor-authentication')
+      await http.delete('/me/two-factor-authentication')
       await this.fetchUser()
     },
 

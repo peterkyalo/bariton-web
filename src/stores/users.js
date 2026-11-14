@@ -59,5 +59,10 @@ export const useUsersStore = defineStore('users', {
       const { data } = await http.put(`/admin/users/${id}/status`, { status })
       return data.data
     },
+
+    async updateTwoFactor(id, enabled) {
+      const { data } = await http.put(`/admin/users/${id}/two-factor`, { enabled })
+      return data.data
+    },
   },
 })

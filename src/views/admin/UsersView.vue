@@ -107,6 +107,24 @@ async function toggleStatus(user) {
     ui.toast(message, 'error')
   }
 }
+
+async function toggleTwoFactor(user) {
+  const willEnable = !(user.two_factor_enabled || user.two_factor_required)
+  const actionText = willEnable
+    ? `Turn ON and enforce 2FA requirement for ${user.name}? They will be required to configure TOTP authenticator.`
+    : `Turn OFF and reset 2FA for ${user.name}? Their current two-factor keys will be cleared and they will be able to log in without 2FA.`
+
+  if (!confirm(actionText)) return
+
+  try {
+    await usersStore.updateTwoFactor(user.id, willEnable)
+    ui.toast(willEnable ? `2FA requirement enabled for ${user.name}` : `2FA turned off for ${user.name}`, 'success')
+    await usersStore.fetch()
+  } catch (err) {
+    const { message } = parseError(err)
+    ui.toast(message, 'error')
+  }
+}
 </script>
 
 <template>
@@ -197,9 +215,21 @@ async function toggleStatus(user) {
                 <span v-else class="badge-danger">Suspended</span>
               </td>
               <td>
-                <span v-if="u.two_factor_enabled" class="badge-success" title="2FA Active">✓ Enabled</span>
-                <span v-else-if="u.two_factor_required" class="badge-danger" title="Mandatory for Staff">Required</span>
-                <span v-else class="text-xs text-ink-500">Off</span>
+                <div class="flex items-center gap-1.5">
+                  <span v-if="u.two_factor_enabled" class="badge-success" title="2FA Active">✓ Enabled</span>
+                  <span v-else-if="u.two_factor_required" class="badge-danger" title="Mandatory for Account">Required</span>
+                  <span v-else class="text-xs text-ink-500">Off</span>
+
+                  <button
+                    type="button"
+                    class="text-[11px] underline ml-1 cursor-pointer transition"
+                    :class="(u.two_factor_enabled || u.two_factor_required) ? 'text-amber-400 hover:text-amber-300' : 'text-blue-400 hover:text-blue-300'"
+                    :title="(u.two_factor_enabled || u.two_factor_required) ? 'Turn off 2FA' : 'Turn on 2FA'"
+                    @click="toggleTwoFactor(u)"
+                  >
+                    {{ (u.two_factor_enabled || u.two_factor_required) ? 'Turn Off' : 'Turn On' }}
+                  </button>
+                </div>
               </td>
               <td>
                 <div class="flex flex-wrap gap-1">
@@ -230,6 +260,15 @@ async function toggleStatus(user) {
                   @click="toggleStatus(u)"
                 >
                   {{ u.status === 'active' ? 'Suspend' : 'Activate' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-ghost text-xs !py-1 !px-2"
+                  :class="(u.two_factor_enabled || u.two_factor_required) ? 'text-amber-400 hover:text-amber-300' : 'text-slate-400 hover:text-white'"
+                  :title="(u.two_factor_enabled || u.two_factor_required) ? 'Turn off 2FA' : 'Turn on 2FA'"
+                  @click="toggleTwoFactor(u)"
+                >
+                  {{ (u.two_factor_enabled || u.two_factor_required) ? 'Disable 2FA' : 'Enable 2FA' }}
                 </button>
               </td>
             </tr>
