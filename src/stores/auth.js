@@ -153,9 +153,9 @@ export const useAuthStore = defineStore('auth', {
       const { data } = await http.post('/me/data-exports')
       return data.data
     },
-    async dataExportUrl(id) {
-      const { data } = await http.get(`/me/data-exports/${id}/download`)
-      return data.url
+    dataExportUrl(id) {
+      // The endpoint streams the file directly; expose the same URL used by download links.
+      return `${http.defaults.baseURL}/me/data-exports/${id}/download`
     },
     async requestDeletion(reason) {
       const { data } = await http.post('/me/deletion-request', { reason })
