@@ -1,7 +1,7 @@
 # Bariton Web Frontend State & Architecture
 
 **Current Phase Completed**: Phase 9 (CMS engine, public website templates, and light workspaces for all role dashboards).  
-**Platform Status**: All 9 Phases Complete. 119 Vitest tests pass across 20 suites and 85 Pest backend tests pass across 758 assertions; production build succeeds.  
+**Platform Status**: All 9 Phases Complete. 122 Vitest tests pass across 21 suites and 86 Pest backend tests pass across 762 assertions; production build succeeds.  
 **Last Updated**: November 2026
 
 ---
@@ -83,15 +83,16 @@
 
 ## 3. Automated Tests & Build Verification
 - **Test Runner**: Vitest 5.x (Frontend) & Pest PHP 3.x (Backend)
-- **Frontend Test Files**: 20 passed (20)
-- **Frontend Unit & Component Tests**: 119 passed (119), including dedicated view test suites for:
+- **Frontend Test Files**: 21 passed (21)
+- **Frontend Unit & Component Tests**: 122 passed (122), including dedicated view test suites for:
   - Finance Operations (`FinanceCashEntryView.vue`, `FinancePaymentsView.vue`, `FinanceRefundsView.vue`)
   - Academic Assessment & Credentials (`CertificateVerificationView.vue`, `StudentCertificatesView.vue`, `InstructorGradingQueueView.vue`, `StudentAssignmentView.vue`)
   - Physical Bootcamps & Workshops (`EventsCatalogView.vue`, `StudentEventBookingsView.vue`, `CoordinatorEventAttendeesView.vue`)
   - One-on-One Tutoring & Shifts (`TutoringPackagesView.vue`, `StudentTutoringView.vue`, `InstructorTutoringScheduleView.vue`)
   - Multi-Role Dashboards & CMS Engine (`AdminDashboardView.vue`, `FinanceDashboardView.vue`, `ContactView.vue`, `CmsPagesListView.vue`)
   - Light Dashboard Theme & Error States (`dashboard_theme_and_errors.test.js`)
-- **Backend Pest Feature Tests**: 85 passed (85) across 758 assertions with 0 failures across all phases, end-to-end integration walkthroughs, CMS endpoints, and security/contract regressions.
+  - Public Landing Theme & Accessibility (`landing_page.test.js`)
+- **Backend Pest Feature Tests**: 86 passed (86) across 762 assertions with 0 failures across all phases, end-to-end integration walkthroughs, CMS endpoints, and security/contract regressions.
 - **Pass Rate**: 100%
 - **Production Build**: Clean bundle in `dist/` built in **~4s** (large PDF worker chunks are intentionally lazy-loaded).
 
@@ -99,9 +100,8 @@
 
 ## 4. Design System, Colors & Professional Typography Hierarchy
 - **Typography Tokens**:
-  - `--font-serif`: `"Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif` (Classical conservatory prestige for primary page titles, diplomas, certificates, and prominent section headings).
-  - `--font-display`: `"Outfit", "Plus Jakarta Sans", "Inter", sans-serif` (Modern contemporary display for KPI metrics, counter numbers, badges, action buttons, and small-box widgets).
-  - `--font-sans`: `"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (Crisp geometric sans-serif for body paragraphs, data tables, form fields, and metadata).
+  - Site-wide `--font-sans`, `--font-display`, `--font-serif`, and `--font-mono` are intentionally mapped to `"Times New Roman", Times, serif` for a consistent conservatory voice.
+  - The public landing page layers its own scoped stacks on `.landing-page`: `--landing-font-ui` (`Inter`/`Segoe UI`/system sans) for body, controls, and metadata, and `--landing-font-display` (Iowan Old Style/Palatino/Georgia serif) for headings. Other public pages and dashboards are unaffected.
 - **Color Palette & Aliases**:
   - **Midnight Sapphire / Ink Canvas**: `--color-ink-950` (`#070a16`), `--color-ink-900` (`#0b1020`), `--color-ink-850` (`#10162b`), `--color-ink-800` (`#151c36`).
   - **Navy Aliases**: `--color-navy-*` tokens mapped 1:1 to `--color-ink-*` to eliminate missing token fallbacks across 14+ views.

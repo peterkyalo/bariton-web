@@ -1,5 +1,5 @@
 /* Register the dashboard-light layer before Tailwind so its important overrides win. */
-@layer dashboard-light, theme, base, components, utilities;
+@layer dashboard-light, theme, base, components, utilities, landing-page;
 
 @import "tailwindcss";
 
@@ -701,6 +701,181 @@
   }
   .dashboard-light .skeleton {
     background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%) !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Public landing page: warm ivory canvas, midnight navy, brass accent.
+   Scoped to .landing-page so the dashboards and the rest of the public
+   site keep their established typography and colours.
+---------------------------------------------------------------- */
+@layer landing-page {
+  .landing-page {
+    --landing-night: #0a1224;
+    --landing-night-soft: #16223d;
+    --landing-ink: #172033;
+    --landing-muted: #5c677d;
+    --landing-canvas: #fbfaf7;
+    --landing-surface: #ffffff;
+    --landing-line: #e7e2d8;
+    --landing-brass: var(--brand-primary, #c8913a);
+    --landing-brass-dark: color-mix(in srgb, var(--landing-brass) 72%, #2b1d05);
+    --landing-brass-wash: color-mix(in srgb, var(--landing-brass) 9%, var(--landing-canvas));
+    --landing-font-ui: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --landing-font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+
+    color-scheme: light;
+    background-color: var(--landing-canvas);
+    background-image: none;
+    color: var(--landing-ink);
+    font-family: var(--landing-font-ui);
+    line-height: 1.6;
+  }
+
+  .landing-page,
+  .landing-page * {
+    font-family: var(--landing-font-ui);
+  }
+
+  .landing-page h1,
+  .landing-page h2,
+  .landing-page h3,
+  .landing-page h4 {
+    font-family: var(--landing-font-display);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.14;
+    color: var(--landing-ink);
+  }
+
+  .landing-page .landing-text-on-dark {
+    color: #ffffff;
+  }
+
+  .landing-page button,
+  .landing-page input,
+  .landing-page select,
+  .landing-page textarea {
+    font-family: var(--landing-font-ui);
+  }
+
+  .landing-page ::selection {
+    background: color-mix(in srgb, var(--landing-brass) 35%, transparent);
+    color: var(--landing-ink);
+  }
+
+  /* Section rhythm and shared components */
+  .landing-page .landing-hero {
+    background-color: var(--landing-night);
+    background-image:
+      radial-gradient(900px 480px at 82% 18%, color-mix(in srgb, var(--landing-brass) 16%, transparent), transparent 65%),
+      radial-gradient(700px 420px at 8% 92%, color-mix(in srgb, var(--brand-secondary, #3b76f6) 18%, transparent), transparent 68%),
+      linear-gradient(135deg, var(--landing-night) 0%, var(--landing-night-soft) 100%);
+  }
+
+  .landing-page .landing-hero-overlay {
+    background: linear-gradient(90deg, rgb(10 18 36 / 0.94) 0%, rgb(10 18 36 / 0.76) 55%, rgb(10 18 36 / 0.48) 100%);
+  }
+
+  .landing-page .landing-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--landing-brass) 32%, transparent);
+    background: var(--landing-brass-wash);
+    color: var(--landing-brass-dark);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .landing-page .landing-eyebrow-on-dark {
+    border-color: rgb(255 255 255 / 0.24);
+    background: rgb(255 255 255 / 0.08);
+    color: color-mix(in srgb, var(--landing-brass) 62%, white);
+  }
+
+  .landing-page .landing-section-title {
+    font-family: var(--landing-font-display);
+    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: var(--landing-ink);
+  }
+
+  .landing-page .landing-lede {
+    color: var(--landing-muted);
+    line-height: 1.75;
+  }
+
+  .landing-page .landing-card {
+    background: var(--landing-surface);
+    border: 1px solid var(--landing-line);
+    box-shadow: 0 12px 32px -24px rgb(10 18 36 / 0.45);
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  }
+
+  .landing-page .landing-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--landing-brass) 45%, var(--landing-line));
+    box-shadow: 0 20px 44px -26px rgb(10 18 36 / 0.55);
+  }
+
+  .landing-page .landing-icon-tile {
+    background: var(--landing-brass-wash);
+    color: var(--landing-brass-dark);
+    border: 1px solid color-mix(in srgb, var(--landing-brass) 22%, transparent);
+  }
+
+  .landing-page .landing-btn-primary {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--landing-brass) 92%, white), var(--landing-brass));
+    color: #1b1408;
+    font-weight: 700;
+    border-radius: 9999px;
+    box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--landing-brass) 70%, transparent);
+    transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+  }
+
+  .landing-page .landing-btn-primary:hover {
+    filter: brightness(1.05);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--landing-brass) 75%, transparent);
+  }
+
+  .landing-page .landing-btn-ghost {
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: rgb(255 255 255 / 0.07);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 9999px;
+    transition: background-color 200ms ease, transform 200ms ease;
+  }
+
+  .landing-page .landing-btn-ghost:hover {
+    background: rgb(255 255 255 / 0.16);
+    transform: translateY(-2px);
+  }
+
+  .landing-page .landing-hero-dot {
+    background: rgb(255 255 255 / 0.42);
+    transition: width 250ms ease, background-color 250ms ease;
+  }
+
+  .landing-page .landing-hero-dot-active {
+    background: var(--landing-brass);
+  }
+
+  .landing-page .landing-photo-overlay {
+    background: linear-gradient(0deg, rgb(10 18 36 / 0.82) 0%, rgb(10 18 36 / 0.18) 55%, transparent 100%);
+  }
+
+  .landing-page .landing-category-overlay {
+    background: linear-gradient(0deg, rgb(10 18 36 / 0.92) 0%, rgb(10 18 36 / 0.42) 52%, transparent 100%);
   }
 }
 

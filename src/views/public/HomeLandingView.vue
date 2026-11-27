@@ -1,37 +1,37 @@
 <template>
-  <div class="landing-page font-sans bg-white text-slate-800 antialiased selection:bg-amber-500 selection:text-white">
-    <!-- Hero Carousel Slider (matches index.html) -->
-    <section class="relative bg-slate-950 overflow-hidden min-h-[580px] lg:min-h-[640px] flex items-center">
+  <div class="landing-page min-h-screen bg-[var(--landing-canvas)] text-[var(--landing-ink)] antialiased">
+    <!-- Hero Carousel Slider -->
+    <section class="landing-hero relative overflow-hidden min-h-[600px] lg:min-h-[660px] flex items-center" aria-label="Academy highlights">
       <!-- Carousel Slide -->
       <transition name="fade" mode="out-in">
         <div :key="currentSlideIndex" class="absolute inset-0 z-0">
           <img :src="currentSlide.image" :alt="currentSlide.title" class="w-full h-full object-cover object-center transform scale-105 transition-transform duration-1000 ease-out" />
-          <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-900/60"></div>
+          <div class="landing-hero-overlay absolute inset-0"></div>
         </div>
       </transition>
 
       <!-- Slide Content -->
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+      <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
         <div class="max-w-3xl">
           <!-- Animated Badge -->
-          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-6">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="landing-eyebrow landing-eyebrow-on-dark mb-7">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--landing-brass)] animate-pulse"></span>
             {{ currentSlide.badge }}
           </span>
 
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-white tracking-tight leading-tight mb-6">
+          <h1 class="landing-text-on-dark text-4xl sm:text-5xl lg:text-6xl font-semibold mb-6">
             {{ currentSlide.title }}
           </h1>
 
-          <p class="text-lg sm:text-xl text-slate-200 mb-8 font-normal leading-relaxed max-w-2xl">
+          <p class="text-base sm:text-lg lg:text-xl text-white/80 mb-9 leading-relaxed max-w-2xl font-normal">
             {{ currentSlide.subtitle }}
           </p>
 
-          <div class="flex flex-wrap items-center gap-4">
-            <router-link :to="currentSlide.cta_primary_link || '/courses'" class="px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-base transition-all shadow-lg shadow-amber-500/30 hover:shadow-xl hover:scale-105">
+          <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+            <router-link :to="currentSlide.cta_primary_link || '/courses'" class="landing-btn-primary inline-flex items-center justify-center px-7 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base">
               {{ currentSlide.cta_primary_text || 'Explore Courses' }}
             </router-link>
-            <router-link :to="currentSlide.cta_secondary_link || '/register'" class="px-8 py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-base border border-white/20 backdrop-blur-sm transition-all hover:scale-105">
+            <router-link :to="currentSlide.cta_secondary_link || '/register'" class="landing-btn-ghost inline-flex items-center justify-center px-7 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base">
               {{ currentSlide.cta_secondary_text || 'Join Now' }}
             </router-link>
           </div>
@@ -39,91 +39,100 @@
       </div>
 
       <!-- Slider Controls & Indicators -->
-      <div class="absolute bottom-6 left-0 right-0 z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <div class="absolute bottom-6 left-0 right-0 z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between" role="group" aria-label="Hero carousel controls">
         <!-- Dots -->
         <div class="flex items-center gap-2">
-          <button v-for="(slide, idx) in slides" :key="slide.id" @click="setSlide(idx)" class="h-2.5 rounded-full transition-all" :class="idx === currentSlideIndex ? 'w-8 bg-amber-400' : 'w-2.5 bg-white/40 hover:bg-white/70'"></button>
+          <button
+            v-for="(slide, idx) in slides"
+            :key="slide.id"
+            type="button"
+            @click="setSlide(idx)"
+            class="h-2.5 rounded-full landing-hero-dot"
+            :class="idx === currentSlideIndex ? 'w-8 landing-hero-dot-active' : 'w-2.5 hover:bg-white/70'"
+            :aria-label="`Show slide ${idx + 1}: ${slide.title}`"
+            :aria-current="idx === currentSlideIndex ? 'true' : undefined"
+          ></button>
         </div>
 
         <!-- Arrows -->
         <div class="flex items-center gap-2">
-          <button @click="prevSlide" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+          <button type="button" @click="prevSlide" aria-label="Previous slide" class="landing-btn-ghost w-10 h-10 inline-flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
           </button>
-          <button @click="nextSlide" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+          <button type="button" @click="nextSlide" aria-label="Next slide" class="landing-btn-ghost w-10 h-10 inline-flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Services Highlights (4 Cards - matches index.html) -->
-    <section class="py-16 bg-slate-50 relative -mt-8 z-20">
+    <!-- Services Highlights -->
+    <section class="py-16 lg:py-20 bg-[var(--landing-canvas)] relative z-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div v-for="(service, sIdx) in servicesList" :key="sIdx" class="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all border border-slate-100 hover:-translate-y-1 group">
-            <div class="w-14 h-14 rounded-xl bg-amber-50 group-hover:bg-amber-500 text-amber-600 group-hover:text-white flex items-center justify-center mb-6 transition-colors shadow-inner">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          <div v-for="(service, sIdx) in servicesList" :key="sIdx" class="landing-card h-full rounded-2xl p-7 lg:p-8 flex flex-col group">
+            <div class="landing-icon-tile w-14 h-14 rounded-xl flex items-center justify-center mb-6 shrink-0">
               <svg v-if="sIdx === 0" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-5.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" /></svg>
               <svg v-else-if="sIdx === 1" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
               <svg v-else-if="sIdx === 2" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
               <svg v-else class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>
             </div>
-            <h3 class="text-xl font-bold text-slate-900 mb-2">{{ service.title }}</h3>
-            <p class="text-sm text-slate-600 leading-relaxed">{{ service.description }}</p>
+            <h3 class="text-xl mb-2">{{ service.title }}</h3>
+            <p class="landing-lede text-sm leading-relaxed">{{ service.description }}</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- About Section (matches index.html) -->
-    <section class="py-20 bg-white">
+    <!-- About Section -->
+    <section class="py-20 lg:py-24 bg-[var(--landing-surface)]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <!-- Image -->
-          <div class="lg:col-span-6 relative">
-            <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-slate-50">
-              <img :src="aboutBlock.image || 'https://images.unsplash.com/photo-1514119412350-e174d90d280e?auto=format&fit=crop&w=800&q=80'" alt="Conservatory Rehearsal" class="w-full h-[460px] object-cover object-center" />
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+          <div class="lg:col-span-6">
+            <div class="relative rounded-3xl overflow-hidden shadow-xl border border-[var(--landing-line)]">
+              <img :src="aboutBlock.image || 'https://images.unsplash.com/photo-1514119412350-e174d90d280e?auto=format&fit=crop&w=800&q=80'" alt="Conservatory Rehearsal" class="w-full h-[400px] lg:h-[480px] object-cover object-center" />
+              <div class="landing-photo-overlay absolute inset-0"></div>
               <!-- Floating Pill -->
-              <div class="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-slate-100 shadow-lg flex items-center justify-between">
-                <div>
-                  <span class="block text-xs uppercase font-bold text-amber-600">Kilimani, Nairobi Campus</span>
-                  <span class="text-sm font-bold text-slate-900">Acoustic Recital Hall & Coaching Studios</span>
+              <div class="absolute bottom-5 left-5 right-5 sm:bottom-6 sm:left-6 sm:right-6 bg-white/95 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-[var(--landing-line)] shadow-lg flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                  <span class="block text-[11px] uppercase font-bold tracking-wider text-[var(--landing-brass-dark)]">Kilimani, Nairobi Campus</span>
+                  <span class="block text-sm font-semibold text-[var(--landing-ink)] truncate">Acoustic Recital Hall & Coaching Studios</span>
                 </div>
-                <div class="text-amber-500 font-extrabold text-2xl">★ 4.9</div>
+                <div class="shrink-0 font-semibold text-xl text-[var(--landing-brass-dark)] tabular-nums">★ 4.9</div>
               </div>
             </div>
           </div>
 
           <!-- Narrative Text -->
-          <div class="lg:col-span-6 space-y-6">
-            <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 border border-amber-200/50 px-3.5 py-1 rounded-full">
+          <div class="lg:col-span-6 space-y-5">
+            <span class="landing-eyebrow">
               {{ aboutBlock.tag || 'About Us' }}
             </span>
-            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-slate-900 tracking-tight leading-tight">
+            <h2 class="landing-section-title max-w-xl">
               {{ aboutBlock.title || 'Welcome to Bariton Music Academy' }}
             </h2>
-            <p class="text-base text-slate-600 leading-relaxed font-normal">
+            <p class="landing-lede text-base">
               {{ aboutBlock.lead || 'Founded in Nairobi, Kenya, Bariton Music Academy is dedicated to nurturing world-class musical talent across classical disciplines, contemporary African jazz, and sacred gospel traditions.' }}
             </p>
-            <p class="text-base text-slate-600 leading-relaxed">
+            <p class="landing-lede text-base">
               {{ aboutBlock.body || 'Whether you are a beginner picking up your first instrument or an advanced musician preparing for international conservatory auditions, our modular curriculum and 1-on-1 tutoring ensure steady, measurable artistic growth.' }}
             </p>
 
             <!-- Checklist Features -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-2">
               <div v-for="(feat, fIdx) in (aboutBlock.features || defaultAboutFeatures)" :key="fIdx" class="flex items-center gap-2.5">
-                <div class="w-5 h-5 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
+                <div class="landing-icon-tile w-5 h-5 rounded-full flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
                 </div>
-                <span class="text-sm font-semibold text-slate-700">{{ feat }}</span>
+                <span class="text-sm font-medium text-[var(--landing-ink)]">{{ feat }}</span>
               </div>
             </div>
 
-            <div class="pt-4">
-              <router-link to="/about" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold transition-all shadow-md hover:shadow-lg">
+            <div class="pt-3">
+              <router-link to="/about" class="landing-btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm">
                 <span>Learn More About Us</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
               </router-link>
             </div>
           </div>
@@ -131,21 +140,21 @@
       </div>
     </section>
 
-    <!-- Categories Section (matches index.html) -->
-    <section class="py-20 bg-slate-50">
+    <!-- Categories Section -->
+    <section class="py-20 lg:py-24 bg-[var(--landing-canvas)]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-14">
-          <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-100/50 px-3 py-1 rounded-full mb-3">Categories</span>
-          <h2 class="text-3xl sm:text-4xl font-serif font-bold text-slate-900 tracking-tight">Instrument Syllabi & Disciplines</h2>
+        <div class="text-center max-w-2xl mx-auto mb-12 lg:mb-14">
+          <span class="landing-eyebrow mb-4">Categories</span>
+          <h2 class="landing-section-title">Instrument Syllabi & Disciplines</h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <router-link v-for="(cat, cIdx) in categoriesList" :key="cIdx" to="/courses" class="group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all aspect-[4/5] flex items-end p-6 border border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          <router-link v-for="(cat, cIdx) in categoriesList" :key="cIdx" to="/courses" class="landing-card group relative rounded-2xl overflow-hidden aspect-[4/5] flex items-end p-6">
             <img :src="cat.image" :alt="cat.title" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-700 ease-out" />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent"></div>
+            <div class="landing-category-overlay absolute inset-0"></div>
             <div class="relative z-10 w-full">
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-950/60 backdrop-blur-sm px-2.5 py-1 rounded-md">{{ cat.count_text }}</span>
-              <h3 class="text-xl font-serif font-bold text-white mt-2 group-hover:text-amber-400 transition-colors">{{ cat.title }}</h3>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--landing-brass)] bg-black/35 backdrop-blur-sm px-2.5 py-1 rounded-md">{{ cat.count_text }}</span>
+              <h3 class="landing-text-on-dark text-xl mt-2 group-hover:text-[var(--landing-brass)] transition-colors">{{ cat.title }}</h3>
             </div>
           </router-link>
         </div>
@@ -153,51 +162,51 @@
     </section>
 
     <!-- Popular Courses Catalog Spotlight -->
-    <section class="py-20 bg-white">
+    <section class="py-20 lg:py-24 bg-[var(--landing-surface)]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row items-center justify-between mb-12 gap-4">
+        <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between mb-12">
           <div>
-            <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full mb-2">Curriculum</span>
-            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-slate-900 tracking-tight">Featured Conservatory Courses</h2>
+            <span class="landing-eyebrow mb-4">Curriculum</span>
+            <h2 class="landing-section-title">Featured Conservatory Courses</h2>
           </div>
-          <router-link to="/courses" class="text-sm font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1">
+          <router-link to="/courses" class="shrink-0 self-start md:self-end inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--landing-brass-dark)] hover:opacity-75">
             <span>Browse All Courses</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
           </router-link>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div v-for="course in featuredCourses" :key="course.id" class="bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl hover:border-amber-500/30 transition-all flex flex-col justify-between group">
-            <div class="relative aspect-[16/10] overflow-hidden bg-slate-900">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <div v-for="course in featuredCourses" :key="course.id" class="landing-card h-full rounded-3xl overflow-hidden flex flex-col group">
+            <div class="relative aspect-[16/10] overflow-hidden bg-[var(--landing-night)]">
               <img :src="resolveMediaUrl(course.thumbnail_url || course.thumbnail_path || course.image_url) || extractFirstImageUrl(course.description) || 'https://images.unsplash.com/photo-1520523839898-507127b31130?auto=format&fit=crop&w=600&q=80'" :alt="course.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div class="absolute top-4 right-4 bg-slate-950/80 backdrop-blur-sm text-amber-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+              <div class="absolute top-4 right-4 bg-black/65 backdrop-blur-sm text-[var(--landing-brass)] text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                 {{ course.level ? course.level.toUpperCase() : 'CONSERVATORY' }}
               </div>
             </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
+            <div class="p-6 flex-1 flex flex-col">
               <div>
-                <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+                <div class="flex items-center justify-between text-xs font-medium text-[var(--landing-muted)] mb-3">
                   <span>{{ course.modules_count || 3 }} Modules</span>
-                  <div class="flex items-center text-amber-500 gap-1">
+                  <div class="flex items-center text-[var(--landing-brass-dark)] gap-1">
                     <span>★★★★★</span>
-                    <span class="text-slate-400 text-[11px]">(128)</span>
+                    <span class="text-[var(--landing-muted)] text-[11px] tabular-nums">(128)</span>
                   </div>
                 </div>
-                <h3 class="text-xl font-serif font-bold text-slate-900 mb-2 group-hover:text-amber-600 transition-colors line-clamp-1">
+                <h3 class="text-xl mb-2 group-hover:text-[var(--landing-brass-dark)] transition-colors line-clamp-1">
                   {{ course.title }}
                 </h3>
-                <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-4">
+                <p class="landing-lede text-xs line-clamp-2">
                   {{ course.short_description || stripRichTextToPlain(course.description) }}
                 </p>
               </div>
-              <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-                <div>
-                  <span class="text-[10px] uppercase text-slate-400 font-bold block">Complete Bundle</span>
-                  <span class="text-lg font-bold text-slate-900">
+              <div class="mt-auto pt-5 border-t border-[var(--landing-line)] flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <span class="text-[10px] uppercase tracking-wider text-[var(--landing-muted)] font-bold block">Complete Bundle</span>
+                  <span class="text-lg font-semibold text-[var(--landing-ink)] tabular-nums whitespace-nowrap">
                     {{ course.pricing ? 'KES ' + course.pricing.bundle_price_formatted : formatKes(course.price_kes || 1500000) }}
                   </span>
                 </div>
-                <router-link :to="`/courses/${course.slug}`" class="px-5 py-2 rounded-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-slate-950 text-xs font-bold transition-all shadow-sm hover:shadow-md">
+                <router-link :to="`/courses/${course.slug}`" class="landing-btn-primary shrink-0 px-5 py-2 text-xs">
                   Enroll Now
                 </router-link>
               </div>
@@ -207,48 +216,48 @@
       </div>
     </section>
 
-    <!-- Faculty Instructors Section (matches index.html) -->
-    <section class="py-20 bg-slate-50">
+    <!-- Faculty Instructors Section -->
+    <section class="py-20 lg:py-24 bg-[var(--landing-canvas)]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-14">
-          <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-100/50 px-3 py-1 rounded-full mb-3">Instructors</span>
-          <h2 class="text-3xl sm:text-4xl font-serif font-bold text-slate-900 tracking-tight">Meet Our Master Faculty</h2>
+        <div class="text-center max-w-2xl mx-auto mb-12 lg:mb-14">
+          <span class="landing-eyebrow mb-4">Instructors</span>
+          <h2 class="landing-section-title">Meet Our Master Faculty</h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div v-for="(inst, iIdx) in instructorsList" :key="iIdx" class="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
-            <div class="aspect-[4/5] overflow-hidden bg-slate-900 relative">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          <div v-for="(inst, iIdx) in instructorsList" :key="iIdx" class="landing-card h-full rounded-2xl overflow-hidden flex flex-col group">
+            <div class="aspect-[4/5] overflow-hidden bg-[var(--landing-night)] relative shrink-0">
               <img :src="inst.image" :alt="inst.name" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
             </div>
-            <div class="p-6 text-center">
-              <h3 class="text-lg font-serif font-bold text-slate-900 mb-1 group-hover:text-amber-600 transition-colors">{{ inst.name }}</h3>
-              <p class="text-xs font-bold text-amber-600 mb-1">{{ inst.designation }}</p>
-              <p class="text-xs text-slate-500">{{ inst.specialty }}</p>
+            <div class="p-6 text-center flex-1 flex flex-col justify-center">
+              <h3 class="text-lg mb-1 group-hover:text-[var(--landing-brass-dark)] transition-colors">{{ inst.name }}</h3>
+              <p class="text-xs font-semibold text-[var(--landing-brass-dark)] mb-1">{{ inst.designation }}</p>
+              <p class="landing-lede text-xs">{{ inst.specialty }}</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Testimonials Section (matches index.html) -->
-    <section class="py-20 bg-white">
+    <!-- Testimonials Section -->
+    <section class="py-20 lg:py-24 bg-[var(--landing-surface)]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-14">
-          <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full mb-3">Testimonials</span>
-          <h2 class="text-3xl sm:text-4xl font-serif font-bold text-slate-900 tracking-tight">What Our Students Say</h2>
+        <div class="text-center max-w-2xl mx-auto mb-12 lg:mb-14">
+          <span class="landing-eyebrow mb-4">Testimonials</span>
+          <h2 class="landing-section-title">What Our Students Say</h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div v-for="(t, tIdx) in testimonialsList" :key="tIdx" class="bg-slate-50 rounded-2xl p-8 border border-slate-100 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="text-amber-500 mb-4">★★★★★</div>
-              <p class="text-slate-700 text-sm leading-relaxed italic mb-6">"{{ t.quote }}"</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <div v-for="(t, tIdx) in testimonialsList" :key="tIdx" class="landing-card rounded-2xl p-7 lg:p-8 flex flex-col">
+            <div class="flex-1">
+              <div class="text-[var(--landing-brass-dark)] tracking-widest mb-5" role="img" aria-label="Five out of five stars">★★★★★</div>
+              <p class="landing-lede text-sm italic">"{{ t.quote }}"</p>
             </div>
-            <div class="flex items-center gap-3 pt-4 border-t border-slate-200/60">
-              <img :src="t.avatar" :alt="t.name" class="w-12 h-12 rounded-full object-cover border-2 border-amber-500/40" />
-              <div>
-                <h4 class="text-sm font-bold text-slate-900">{{ t.name }}</h4>
-                <p class="text-xs text-slate-500">{{ t.role }}</p>
+            <div class="flex items-center gap-3 mt-7 pt-5 border-t border-[var(--landing-line)]">
+              <img :src="t.avatar" :alt="t.name" class="w-12 h-12 rounded-full object-cover border-2 border-[var(--landing-brass)]/40 shrink-0" />
+              <div class="min-w-0">
+                <h4 class="text-sm font-semibold truncate">{{ t.name }}</h4>
+                <p class="landing-lede text-xs truncate">{{ t.role }}</p>
               </div>
             </div>
           </div>
