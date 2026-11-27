@@ -1,7 +1,7 @@
 # Bariton Web Frontend State & Architecture
 
 **Current Phase Completed**: Phase 9 (CMS engine, public website templates, and light workspaces for all role dashboards).  
-**Platform Status**: All 9 Phases Complete. 119 Vitest tests pass across 20 suites and 84 Pest backend tests pass across 756 assertions; production build succeeds.  
+**Platform Status**: All 9 Phases Complete. 119 Vitest tests pass across 20 suites and 85 Pest backend tests pass across 758 assertions; production build succeeds.  
 **Last Updated**: November 2026
 
 ---
@@ -91,7 +91,7 @@
   - One-on-One Tutoring & Shifts (`TutoringPackagesView.vue`, `StudentTutoringView.vue`, `InstructorTutoringScheduleView.vue`)
   - Multi-Role Dashboards & CMS Engine (`AdminDashboardView.vue`, `FinanceDashboardView.vue`, `ContactView.vue`, `CmsPagesListView.vue`)
   - Light Dashboard Theme & Error States (`dashboard_theme_and_errors.test.js`)
-- **Backend Pest Feature Tests**: 84 passed (84) across 756 assertions with 0 failures across all phases, end-to-end integration walkthroughs, CMS endpoints, and security/contract regressions.
+- **Backend Pest Feature Tests**: 85 passed (85) across 758 assertions with 0 failures across all phases, end-to-end integration walkthroughs, CMS endpoints, and security/contract regressions.
 - **Pass Rate**: 100%
 - **Production Build**: Clean bundle in `dist/` built in **~4s** (large PDF worker chunks are intentionally lazy-loaded).
 
