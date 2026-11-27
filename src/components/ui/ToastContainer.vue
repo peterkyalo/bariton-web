@@ -5,7 +5,11 @@ const ui = useUiStore()
 </script>
 
 <template>
-  <div class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4">
+  <div
+    class="dashboard-light fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"
+    aria-live="polite"
+    aria-atomic="false"
+  >
     <TransitionGroup
       enter-active-class="transition duration-300 ease-out"
       enter-from-class="transform translate-y-4 opacity-0"
@@ -18,6 +22,7 @@ const ui = useUiStore()
         v-for="toast in ui.toasts"
         :key="toast.id"
         class="pointer-events-auto flex items-start gap-3 p-4 rounded-xl border shadow-xl backdrop-blur-md transition"
+        :role="toast.type === 'error' ? 'alert' : 'status'"
         :class="{
           'bg-ink-900/95 border-success-500/30 text-white': toast.type === 'success',
           'bg-ink-900/95 border-danger-500/30 text-white': toast.type === 'error',
@@ -32,6 +37,7 @@ const ui = useUiStore()
         <p class="text-sm font-medium leading-snug flex-1">{{ toast.message }}</p>
         <button
           type="button"
+          aria-label="Dismiss notification"
           class="text-ink-400 hover:text-white transition text-xs shrink-0 p-1"
           @click="ui.dismiss(toast.id)"
         >

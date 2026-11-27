@@ -3,13 +3,21 @@ import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useDashboardStore } from '@/stores/dashboard'
+import { useUiStore } from '@/stores/ui'
 
 const auth = useAuthStore()
 const dashboardStore = useDashboardStore()
+const ui = useUiStore()
 
-onMounted(async () => {
-  await dashboardStore.fetchCoordinatorMetrics()
-})
+async function loadMetrics() {
+  try {
+    await dashboardStore.fetchCoordinatorMetrics()
+  } catch (err) {
+    ui.toast(dashboardStore.error || 'Failed to load coordinator metrics.', 'error')
+  }
+}
+
+onMounted(loadMetrics)
 
 function formatDate(d) {
   if (!d) return '—'
@@ -52,6 +60,23 @@ function formatDate(d) {
     <div v-if="dashboardStore.loading" class="py-16 text-center text-ink-400">
       <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-400 mx-auto mb-3"></div>
       Loading event capacity registries and attendee rosters...
+    </div>
+
+    <!-- Load failure with retry -->
+    <div
+      v-else-if="dashboardStore.error"
+      class="rounded-2xl border border-rose-300 bg-rose-50 p-6 text-center"
+      role="alert"
+    >
+      <p class="text-sm font-semibold">Unable to load the event command center</p>
+      <p class="text-xs mt-1">{{ dashboardStore.error }}</p>
+      <button
+        type="button"
+        class="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold hover:bg-slate-100"
+        @click="loadMetrics"
+      >
+        Try again
+      </button>
     </div>
 
     <div v-else-if="dashboardStore.coordinatorMetrics" class="space-y-8">

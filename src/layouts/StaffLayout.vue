@@ -67,7 +67,9 @@ const filteredMenu = computed(() => {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#060913] via-[#091022] to-[#0c152c] text-slate-100 font-serif">
+  <div
+    class="dashboard-light min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#060913] via-[#091022] to-[#0c152c] text-slate-100 font-serif"
+  >
     <!-- Mobile Drawer Overlay -->
     <div
       v-if="ui.sidebarOpen"
@@ -101,6 +103,7 @@ const filteredMenu = computed(() => {
 
         <button
           type="button"
+          aria-label="Close menu"
           class="lg:hidden p-1.5 text-slate-400 hover:text-white"
           @click="ui.toggleSidebar(false)"
         >
@@ -133,6 +136,7 @@ const filteredMenu = computed(() => {
           <input
             v-model="sidebarFilter"
             type="text"
+            aria-label="Search menu"
             placeholder="Search menu..."
             class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60 transition"
           />
@@ -154,9 +158,12 @@ const filteredMenu = computed(() => {
             :key="item.label"
             :to="item.to"
             class="flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-200 group border"
-            :class="isActive(item.to)
-              ? 'bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border-amber-400/35 text-amber-200 font-bold shadow-sm'
-              : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60'"
+            :class="[
+              isActive(item.to)
+                ? 'bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border-amber-400/35 text-amber-200 font-bold shadow-sm'
+                : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60',
+              { 'dashboard-nav-active': isActive(item.to) },
+            ]"
             @click="ui.toggleSidebar(false)"
           >
             <svg
@@ -204,6 +211,7 @@ const filteredMenu = computed(() => {
             class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"
             @click="ui.toggleSidebar(!ui.sidebarOpen)"
             title="Toggle Sidebar"
+            aria-label="Toggle sidebar"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -226,6 +234,7 @@ const filteredMenu = computed(() => {
             to="/admin/notifications"
             class="relative p-1.5 text-slate-400 hover:text-white transition"
             title="Notifications"
+            aria-label="Notifications"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />

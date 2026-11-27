@@ -3,9 +3,11 @@ import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useDashboardStore } from '@/stores/dashboard'
+import { useUiStore } from '@/stores/ui'
 
 const auth = useAuthStore()
 const dashboardStore = useDashboardStore()
+const ui = useUiStore()
 
 const fromDate = ref('')
 const toDate = ref('')
@@ -21,16 +23,21 @@ onMounted(async () => {
 })
 
 async function applyFilters() {
-  await dashboardStore.fetchAdminMetrics({
-    from: fromDate.value || undefined,
-    to: toDate.value || undefined,
-  })
+  try {
+    await dashboardStore.fetchAdminMetrics({
+      from: fromDate.value || undefined,
+      to: toDate.value || undefined,
+    })
+  } catch (err) {
+    ui.toast(dashboardStore.error || 'Failed to load executive metrics.', 'error')
+  }
 }
 
 function setPreset(days) {
   const now = new Date()
   if (days === 'all') {
-    fromDate.value = '2026-01-01'
+    const startOfYear = new Date(now.getFullYear(), 0, 1)
+    fromDate.value = startOfYear.toISOString().split('T')[0]
   } else {
     const past = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
     fromDate.value = past.toISOString().split('T')[0]
@@ -47,7 +54,7 @@ async function handleExportCsv() {
       to: toDate.value || undefined,
     })
   } catch (err) {
-    alert('Failed to generate CSV export.')
+    ui.toast('Failed to generate CSV export. Please try again.', 'error')
   } finally {
     exportLoading.value = false
   }
@@ -59,7 +66,7 @@ function formatMoney(amount) {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="dashboard-light space-y-6">
     <!-- AdminLTE 4 Content Header & Breadcrumbs -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
       <div>
@@ -149,6 +156,7 @@ function formatMoney(amount) {
               <input
                 type="date"
                 v-model="fromDate"
+                aria-label="From date"
                 class="bg-transparent border-none text-xs text-white focus:outline-none"
               />
             </div>
@@ -157,6 +165,7 @@ function formatMoney(amount) {
               <input
                 type="date"
                 v-model="toDate"
+                aria-label="To date"
                 class="bg-transparent border-none text-xs text-white focus:outline-none"
               />
             </div>
@@ -175,6 +184,23 @@ function formatMoney(amount) {
     <div v-if="dashboardStore.loading" class="py-16 text-center text-ink-400">
       <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-brass-400 mx-auto mb-3"></div>
       <p class="text-xs">Aggregating multi-gateway financial and academic data...</p>
+    </div>
+
+    <!-- Load failure with retry -->
+    <div
+      v-else-if="dashboardStore.error"
+      class="rounded-2xl border border-rose-300 bg-rose-50 p-6 text-center"
+      role="alert"
+    >
+      <p class="text-sm font-semibold">Unable to load dashboard metrics</p>
+      <p class="text-xs mt-1">{{ dashboardStore.error }}</p>
+      <button
+        type="button"
+        class="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold hover:bg-slate-100"
+        @click="applyFilters"
+      >
+        Try again
+      </button>
     </div>
 
     <!-- Main AdminLTE 4 Content Dashboard -->
@@ -302,10 +328,10 @@ function formatMoney(amount) {
               <table class="w-full text-left text-xs">
                 <thead>
                   <tr class="border-b border-slate-800 bg-slate-950/40 text-ink-400 uppercase text-[10px] font-semibold tracking-wider">
-                    <th class="px-4 py-2.5">Gateway</th>
-                    <th class="px-4 py-2.5">Transactions</th>
-                    <th class="px-4 py-2.5">Volume Share</th>
-                    <th class="px-4 py-2.5 text-right">Total KES</th>
+                    <th scope="col" class="px-4 py-2.5">Gateway</th>
+                    <th scope="col" class="px-4 py-2.5">Transactions</th>
+                    <th scope="col" class="px-4 py-2.5">Volume Share</th>
+                    <th scope="col" class="px-4 py-2.5 text-right">Total KES</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/60">

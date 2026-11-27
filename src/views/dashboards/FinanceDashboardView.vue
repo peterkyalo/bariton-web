@@ -3,9 +3,11 @@ import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useDashboardStore } from '@/stores/dashboard'
+import { useUiStore } from '@/stores/ui'
 
 const auth = useAuthStore()
 const dashboardStore = useDashboardStore()
+const ui = useUiStore()
 
 const fromDate = ref('')
 const toDate = ref('')
@@ -20,10 +22,14 @@ onMounted(async () => {
 })
 
 async function applyFilters() {
-  await dashboardStore.fetchFinanceMetrics({
-    from: fromDate.value || undefined,
-    to: toDate.value || undefined,
-  })
+  try {
+    await dashboardStore.fetchFinanceMetrics({
+      from: fromDate.value || undefined,
+      to: toDate.value || undefined,
+    })
+  } catch (err) {
+    ui.toast(dashboardStore.error || 'Failed to load finance metrics.', 'error')
+  }
 }
 
 function setPreset(days) {
@@ -42,7 +48,7 @@ async function handleExportCsv() {
       to: toDate.value || undefined,
     })
   } catch (err) {
-    alert('Failed to export finance ledger.')
+    ui.toast('Failed to export finance ledger. Please try again.', 'error')
   } finally {
     exportLoading.value = false
   }
@@ -65,7 +71,7 @@ function formatDatetime(dt) {
 </script>
 
 <template>
-  <div class="space-y-8">
+  <div class="dashboard-light space-y-8">
     <!-- Header Hero Banner -->
     <div class="glass p-6 sm:p-8 border-brass-400/20 rounded-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
       <div>
@@ -103,14 +109,14 @@ function formatDatetime(dt) {
         <button @click="setPreset(90)" class="px-2.5 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-ink-200">Last 90 Days</button>
       </div>
 
-      <div class="flex items-center gap-3 w-full md:w-auto">
+      <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
         <div class="flex items-center gap-2">
           <span class="text-ink-400">From:</span>
-          <input type="date" v-model="fromDate" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
+          <input type="date" v-model="fromDate" aria-label="From date" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
         </div>
         <div class="flex items-center gap-2">
           <span class="text-ink-400">To:</span>
-          <input type="date" v-model="toDate" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
+          <input type="date" v-model="toDate" aria-label="To date" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
         </div>
         <button @click="applyFilters" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded font-medium">Filter</button>
       </div>
@@ -120,6 +126,23 @@ function formatDatetime(dt) {
     <div v-if="dashboardStore.loading" class="py-16 text-center text-ink-400">
       <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-emerald-400 mx-auto mb-3"></div>
       Loading financial ledger and payment settlements...
+    </div>
+
+    <!-- Load failure with retry -->
+    <div
+      v-else-if="dashboardStore.error"
+      class="rounded-2xl border border-rose-300 bg-rose-50 p-6 text-center"
+      role="alert"
+    >
+      <p class="text-sm font-semibold">Unable to load the financial ledger</p>
+      <p class="text-xs mt-1">{{ dashboardStore.error }}</p>
+      <button
+        type="button"
+        class="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold hover:bg-slate-100"
+        @click="applyFilters"
+      >
+        Try again
+      </button>
     </div>
 
     <!-- Metrics Content -->
@@ -182,9 +205,9 @@ function formatDatetime(dt) {
           <table class="w-full text-left text-xs text-ink-300">
             <thead class="bg-slate-950/70 text-ink-400 uppercase border-b border-white/10">
               <tr>
-                <th class="py-3 px-4">Date</th>
-                <th class="py-3 px-4">Transactions</th>
-                <th class="py-3 px-4 text-right">Daily Inflow (KES)</th>
+                <th scope="col" class="py-3 px-4">Date</th>
+                <th scope="col" class="py-3 px-4">Transactions</th>
+                <th scope="col" class="py-3 px-4 text-right">Daily Inflow (KES)</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-white/5">
@@ -213,12 +236,12 @@ function formatDatetime(dt) {
           <table class="w-full text-left text-xs text-ink-300">
             <thead class="bg-slate-950/70 text-ink-400 uppercase border-b border-white/10">
               <tr>
-                <th class="py-3 px-4">Date & Time</th>
-                <th class="py-3 px-4">Student</th>
-                <th class="py-3 px-4">Receipt #</th>
-                <th class="py-3 px-4">Method</th>
-                <th class="py-3 px-4">Amount</th>
-                <th class="py-3 px-4">Status</th>
+                <th scope="col" class="py-3 px-4">Date & Time</th>
+                <th scope="col" class="py-3 px-4">Student</th>
+                <th scope="col" class="py-3 px-4">Receipt #</th>
+                <th scope="col" class="py-3 px-4">Method</th>
+                <th scope="col" class="py-3 px-4">Amount</th>
+                <th scope="col" class="py-3 px-4">Status</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-white/5">

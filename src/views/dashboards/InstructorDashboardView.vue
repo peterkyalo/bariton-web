@@ -3,16 +3,16 @@ import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useDashboardStore } from '@/stores/dashboard'
+import { useUiStore } from '@/stores/ui'
 
 const auth = useAuthStore()
 const dashboardStore = useDashboardStore()
+const ui = useUiStore()
 
 const activeGradingTab = ref('assignments')
 const showAssignmentBanner = ref(true)
 
-onMounted(async () => {
-  await dashboardStore.fetchInstructorMetrics()
-})
+onMounted(loadMetrics)
 
 function formatDatetime(dt) {
   if (!dt) return '—'
@@ -46,10 +46,18 @@ function getInitials(name) {
 }
 
 const metrics = computed(() => dashboardStore.instructorMetrics || {})
+
+async function loadMetrics() {
+  try {
+    await dashboardStore.fetchInstructorMetrics()
+  } catch (err) {
+    ui.toast(dashboardStore.error || 'Failed to load instructor metrics.', 'error')
+  }
+}
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="dashboard-light space-y-6">
     <!-- ============================================== -->
     <!-- CONTENT HEADER & BREADCRUMBS                   -->
     <!-- ============================================== -->
@@ -99,6 +107,23 @@ const metrics = computed(() => dashboardStore.instructorMetrics || {})
     <div v-if="dashboardStore.loading" class="py-20 text-center text-slate-400">
       <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-gold-400 mx-auto mb-3"></div>
       <p class="text-xs font-medium">Synchronizing faculty queues, student tutoring sessions, and curricula...</p>
+    </div>
+
+    <!-- Load failure with retry -->
+    <div
+      v-else-if="dashboardStore.error"
+      class="rounded-2xl border border-rose-300 bg-rose-50 p-6 text-center"
+      role="alert"
+    >
+      <p class="text-sm font-semibold">Unable to load your faculty workspace</p>
+      <p class="text-xs mt-1">{{ dashboardStore.error }}</p>
+      <button
+        type="button"
+        class="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold hover:bg-slate-100"
+        @click="loadMetrics"
+      >
+        Try again
+      </button>
     </div>
 
     <div v-else-if="metrics" class="space-y-6">
@@ -306,10 +331,10 @@ const metrics = computed(() => dashboardStore.instructorMetrics || {})
                 <table class="w-full text-left text-xs">
                   <thead>
                     <tr class="border-b border-slate-800 bg-slate-950/60 text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
-                      <th class="px-5 py-3">Student</th>
-                      <th class="px-5 py-3">Curriculum Focus</th>
-                      <th class="px-5 py-3">Scheduled Time (EAT)</th>
-                      <th class="px-5 py-3 text-right">Venue / Action</th>
+                      <th scope="col" class="px-5 py-3">Student</th>
+                      <th scope="col" class="px-5 py-3">Curriculum Focus</th>
+                      <th scope="col" class="px-5 py-3">Scheduled Time (EAT)</th>
+                      <th scope="col" class="px-5 py-3 text-right">Venue / Action</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-800/60">
@@ -600,7 +625,7 @@ const metrics = computed(() => dashboardStore.instructorMetrics || {})
               </RouterLink>
 
               <RouterLink
-                to="/instructor/rubrics"
+                to="/instructor/grading"
                 class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-gold-500/40 transition group"
               >
                 <div class="flex items-center gap-3">
@@ -608,8 +633,8 @@ const metrics = computed(() => dashboardStore.instructorMetrics || {})
                     📜
                   </div>
                   <div>
-                    <div class="text-xs font-bold text-white group-hover:text-gold-300 transition">Rubric Criteria Library</div>
-                    <div class="text-[10px] text-slate-400">Manage pitch, timing & artistry weights</div>
+                    <div class="text-xs font-bold text-white group-hover:text-gold-300 transition">Assignment Rubrics & Grading</div>
+                    <div class="text-[10px] text-slate-400">Evaluate submissions with faculty rubrics</div>
                   </div>
                 </div>
                 <span class="text-slate-500 group-hover:text-gold-400 transition">&rarr;</span>

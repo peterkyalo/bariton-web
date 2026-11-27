@@ -165,7 +165,7 @@ const routes = [
     path: '/verify-email',
     name: 'verify-email',
     component: VerifyEmailView,
-    meta: { layout: AuthLayout },
+    meta: { layout: AuthLayout, auth: true },
   },
   {
     path: '/guardian/confirm',

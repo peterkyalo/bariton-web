@@ -65,7 +65,9 @@ async function handleResendVerification() {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#060913] via-[#091022] to-[#0c152c] text-slate-100 font-serif">
+  <div
+    class="dashboard-light min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#060913] via-[#091022] to-[#0c152c] text-slate-100 font-serif"
+  >
     <!-- Mobile Drawer Overlay -->
     <div
       v-if="ui.sidebarOpen"
@@ -122,9 +124,12 @@ async function handleResendVerification() {
             :key="item.to"
             :to="item.to"
             class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200 group border"
-            :class="isActive(item)
-              ? 'bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border-amber-400/35 text-amber-200 font-bold shadow-sm'
-              : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60'"
+            :class="[
+              isActive(item)
+                ? 'bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border-amber-400/35 text-amber-200 font-bold shadow-sm'
+                : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60',
+              { 'dashboard-nav-active': isActive(item) },
+            ]"
             @click="ui.toggleSidebar(false)"
           >
             <svg

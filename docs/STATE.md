@@ -1,13 +1,13 @@
 # Bariton Web Frontend State & Architecture
 
-**Current Phase Completed**: Phase 8 (Multi-role analytics dashboards, CSV export tools, message templates admin editor, student notification preferences, and production deployment build).  
-**Platform Status**: All 8 Phases Complete (100% test coverage with 66 Vitest unit tests passing across 11 test suites; production build generated in 1.34s).  
-**Last Updated**: October 2026
+**Current Phase Completed**: Phase 9 (CMS engine, public website templates, and light workspaces for all role dashboards).  
+**Platform Status**: All 9 Phases Complete. 119 Vitest tests pass across 20 suites and 77 Pest backend tests pass across 739 assertions; production build succeeds.  
+**Last Updated**: November 2026
 
 ---
 
 ## 1. Stack & Architecture
-- **Framework**: Vue 3 (Composition API `<script setup>`), Vite 6
+- **Framework**: Vue 3 (Composition API `<script setup>`), Vite 8
 - **Routing**: Vue Router 4 with navigation guards enforcing authentication, permissions, and 2FA compliance.
 - **State Management**: Pinia (`useAuthStore`, `useCoursesStore`, `useOrdersStore`, `useAssignmentsStore`, `useExamsStore`, `useEventsStore`, `useTutoringStore`, `useDashboardStore`, `useNotificationTemplateStore`, `useUsersStore`, `useSettingsStore`, `useAuditStore`, `useUiStore`).
 - **Styling**: Tailwind CSS v4 via `@tailwindcss/vite` with Bariton bespoke luxury brand system.
@@ -83,16 +83,17 @@
 
 ## 3. Automated Tests & Build Verification
 - **Test Runner**: Vitest 5.x (Frontend) & Pest PHP 3.x (Backend)
-- **Frontend Test Files**: 17 passed (17)
-- **Frontend Unit & Component Tests**: 94 passed (94), including dedicated view test suites for:
+- **Frontend Test Files**: 20 passed (20)
+- **Frontend Unit & Component Tests**: 119 passed (119), including dedicated view test suites for:
   - Finance Operations (`FinanceCashEntryView.vue`, `FinancePaymentsView.vue`, `FinanceRefundsView.vue`)
   - Academic Assessment & Credentials (`CertificateVerificationView.vue`, `StudentCertificatesView.vue`, `InstructorGradingQueueView.vue`, `StudentAssignmentView.vue`)
   - Physical Bootcamps & Workshops (`EventsCatalogView.vue`, `StudentEventBookingsView.vue`, `CoordinatorEventAttendeesView.vue`)
   - One-on-One Tutoring & Shifts (`TutoringPackagesView.vue`, `StudentTutoringView.vue`, `InstructorTutoringScheduleView.vue`)
   - Multi-Role Dashboards & CMS Engine (`AdminDashboardView.vue`, `FinanceDashboardView.vue`, `ContactView.vue`, `CmsPagesListView.vue`)
-- **Backend Pest Feature Tests**: 64 passed (64) across 618 assertions with 0 failures across all 8 phases, end-to-end integration walkthroughs, and CMS endpoints.
+  - Light Dashboard Theme & Error States (`dashboard_theme_and_errors.test.js`)
+- **Backend Pest Feature Tests**: 77 passed (77) across 739 assertions with 0 failures across all phases, end-to-end integration walkthroughs, and CMS endpoints.
 - **Pass Rate**: 100%
-- **Production Build**: Clean bundle in `dist/` built in **2.16s**.
+- **Production Build**: Clean bundle in `dist/` built in **~4s** (large PDF worker chunks are intentionally lazy-loaded).
 
 ---
 
@@ -106,4 +107,5 @@
   - **Navy Aliases**: `--color-navy-*` tokens mapped 1:1 to `--color-ink-*` to eliminate missing token fallbacks across 14+ views.
   - **Refined Slate**: Dark `--color-slate-*` (`slate-950`, `slate-900`, `slate-850`, `slate-800`) mapped to conservatory sapphire midnight tones.
   - **Acoustic Brass & Warm Gold**: `--color-brass-50` through `--color-brass-900` (`#dea644`, `#ecbd5c`, `#c8913a`), with `--color-gold-*` and `--color-amber-*` aliased directly to the bespoke metallic brass palette.
+- **Light Dashboard Workspaces**: Student, instructor, finance, and admin dashboards (plus all pages rendered inside `StudentLayout` / `StaffLayout`) are scoped under `.dashboard-light`, declared in the first CSS cascade layer so white surfaces and black text override the dark branded utilities. Brand colors remain as accents (borders, icons, progress fills). Public pages retain the dark conservatory theme.
 

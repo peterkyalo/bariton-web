@@ -1,3 +1,6 @@
+/* Register the dashboard-light layer before Tailwind so its important overrides win. */
+@layer dashboard-light, theme, base, components, utilities;
+
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------
@@ -556,6 +559,149 @@
 }
 .prose-invert h2 {
   color: #fbbf24;
+}
+
+/* ---------------------------------------------------------------
+   Light workspaces: student, instructor, finance and admin dashboards.
+   Scoped to .dashboard-light so the public site and other staff pages
+   keep the conservatory's dark branding. Declared in the first cascade
+   layer so these rules also beat Tailwind's !important utilities.
+---------------------------------------------------------------- */
+@layer dashboard-light {
+  .dashboard-light {
+    color-scheme: light !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+
+  /* Black text everywhere inside a light dashboard, including headings and badges. */
+  .dashboard-light * {
+    color: #000000 !important;
+  }
+
+  .dashboard-light a {
+    color: #000000 !important;
+    text-decoration: none;
+  }
+  .dashboard-light a:hover {
+    text-decoration: underline;
+  }
+
+  /* Structural surfaces */
+  .dashboard-light aside,
+  .dashboard-light header,
+  .dashboard-light main,
+  .dashboard-light .glass,
+  .dashboard-light .adminlte-card,
+  .dashboard-light .adminlte-card-header,
+  .dashboard-light .adminlte-card-body,
+  .dashboard-light .adminlte-card-footer,
+  .dashboard-light .small-box,
+  .dashboard-light .small-box-footer,
+  .dashboard-light .info-box,
+  .dashboard-light table,
+  .dashboard-light thead,
+  .dashboard-light tr,
+  .dashboard-light th,
+  .dashboard-light td {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-color: #e5e7eb !important;
+    box-shadow: none !important;
+  }
+
+  /* Neutralise dark/translucent utility backgrounds (but keep progress-bar fills). */
+  .dashboard-light :is(
+    [class*="bg-ink"],
+    [class*="bg-slate"],
+    [class*="bg-[#"],
+    [class*="bg-black"],
+    [class*="bg-white/"],
+    [class*="bg-brass"],
+    [class*="bg-gold"],
+    [class*="bg-amber"],
+    [class*="bg-blue"],
+    [class*="bg-emerald"],
+    [class*="bg-indigo"],
+    [class*="bg-cyan"],
+    [class*="bg-purple"],
+    [class*="bg-rose"],
+    [class*="bg-danger"],
+    [class*="bg-success"],
+    [class*="bg-warning"]
+  ):not([style*="width"]) {
+    background-color: #ffffff !important;
+    background-image: none !important;
+  }
+
+  /* Progress-bar tracks need a visible neutral rail behind their coloured fills. */
+  .dashboard-light [class*="bg-slate"][class*="rounded-full"][class*="overflow-hidden"] {
+    background-color: #e5e7eb !important;
+  }
+
+  /* Keep the drawer scrim readable on mobile. */
+  .dashboard-light .fixed.inset-0[class*="bg-black"] {
+    background-color: rgb(0 0 0 / 0.5) !important;
+  }
+
+  /* Form controls and buttons */
+  .dashboard-light button,
+  .dashboard-light input,
+  .dashboard-light select,
+  .dashboard-light textarea {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+  }
+  .dashboard-light button:hover {
+    background-color: #f3f4f6 !important;
+  }
+  .dashboard-light input::placeholder,
+  .dashboard-light textarea::placeholder {
+    color: #6b7280 !important;
+  }
+
+  /* Borders and row dividers */
+  .dashboard-light :is([class*="border-white/"], [class*="border-slate"], [class*="border-ink"]) {
+    border-color: #e5e7eb !important;
+  }
+  .dashboard-light :is([class*="divide-white"], [class*="divide-slate"]) {
+    border-color: #e5e7eb !important;
+  }
+  .dashboard-light tr:hover {
+    background-color: #f9fafb !important;
+  }
+  .dashboard-light nav a:hover {
+    background-color: #f3f4f6 !important;
+  }
+
+  /* Accents are kept as borders/icons rather than dark card fills. */
+  .dashboard-light .small-box,
+  .dashboard-light .adminlte-card {
+    border: 1px solid #e5e7eb !important;
+    border-left: 4px solid var(--accent, var(--card-accent, var(--brand-primary))) !important;
+  }
+  .dashboard-light .small-box::before,
+  .dashboard-light .adminlte-card::before {
+    background: var(--accent, var(--card-accent, var(--brand-primary))) !important;
+  }
+  .dashboard-light .small-box::after {
+    background: none !important;
+  }
+  .dashboard-light .small-box-icon {
+    color: var(--accent, var(--brand-primary)) !important;
+    opacity: 0.75;
+  }
+  .dashboard-light .dashboard-nav-active {
+    background-color: #f3f4f6 !important;
+    border-left: 3px solid var(--brand-primary) !important;
+  }
+  .dashboard-light .skeleton {
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%) !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

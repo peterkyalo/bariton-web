@@ -1,28 +1,58 @@
 <script setup>
-import { onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useCoursesStore } from '@/stores/courses'
 import { useExamsStore } from '@/stores/exams'
+import { useUiStore } from '@/stores/ui'
 
 const auth = useAuthStore()
 const coursesStore = useCoursesStore()
 const examsStore = useExamsStore()
+const ui = useUiStore()
 
-onMounted(async () => {
-  try {
-    await Promise.allSettled([
-      coursesStore.fetchStudentEnrollments(),
-      examsStore.fetchStudentCertificates(),
-    ])
-  } catch (e) {
-    // Graceful handling
+const loading = ref(true)
+const loadError = ref('')
+
+async function loadData() {
+  loading.value = true
+  loadError.value = ''
+  const results = await Promise.allSettled([
+    coursesStore.fetchStudentEnrollments(),
+    examsStore.fetchStudentCertificates(),
+  ])
+  if (results.some((result) => result.status === 'rejected')) {
+    loadError.value = 'Some of your learning data could not be loaded.'
+    ui.toast(loadError.value, 'error')
   }
-})
+  loading.value = false
+}
+
+onMounted(loadData)
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="dashboard-light space-y-6">
+    <!-- Loading / error feedback -->
+    <div v-if="loading" class="py-10 text-center text-sm" role="status">
+      <div class="animate-spin rounded-full h-9 w-9 border-t-2 border-b-2 border-brass-400 mx-auto mb-3"></div>
+      Loading your courses and certificates...
+    </div>
+    <div
+      v-else-if="loadError"
+      class="rounded-2xl border border-rose-300 bg-rose-50 p-5 flex flex-col sm:flex-row items-center justify-between gap-3"
+      role="alert"
+    >
+      <span class="text-sm">{{ loadError }}</span>
+      <button
+        type="button"
+        class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold hover:bg-slate-100"
+        @click="loadData"
+      >
+        Try again
+      </button>
+    </div>
+
     <!-- AdminLTE 4 Content Header & Breadcrumbs -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
       <div>

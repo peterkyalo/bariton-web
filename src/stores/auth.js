@@ -112,7 +112,7 @@ export const useAuthStore = defineStore('auth', {
     },
 
     updatePassword(payload) {
-      return http.put('/auth/user/password', payload)
+      return http.put('/me/password', payload)
     },
 
     // Two-factor authentication
