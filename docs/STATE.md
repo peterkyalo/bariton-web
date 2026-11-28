@@ -1,7 +1,7 @@
 # Bariton Web Frontend State & Architecture
 
 **Current Phase Completed**: Phase 9 (CMS engine, public website templates, and light workspaces for all role dashboards).  
-**Platform Status**: All 9 Phases Complete. 139 Vitest tests pass across 25 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
+**Platform Status**: All 9 Phases Complete. 142 Vitest tests pass across 26 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
 **Last Updated**: November 2026
 
 ---
@@ -84,7 +84,7 @@
 ## 3. Automated Tests & Build Verification
 - **Test Runner**: Vitest 5.x (Frontend) & Pest PHP 3.x (Backend)
 - **Frontend Test Files**: 25 passed (25)
-- **Frontend Unit & Component Tests**: 139 passed (139), including dedicated view test suites for:
+- **Frontend Unit & Component Tests**: 142 passed (142), including dedicated view test suites for:
   - Finance Operations (`FinanceCashEntryView.vue`, `FinancePaymentsView.vue`, `FinanceRefundsView.vue`)
   - Academic Assessment & Credentials (`CertificateVerificationView.vue`, `StudentCertificatesView.vue`, `InstructorGradingQueueView.vue`, `StudentAssignmentView.vue`)
   - Physical Bootcamps & Workshops (`EventsCatalogView.vue`, `StudentEventBookingsView.vue`, `CoordinatorEventAttendeesView.vue`) — hero contrast, fully clickable bootcamp cards, booking roster
@@ -93,6 +93,7 @@
   - Dashboard Shells & Accessibility (`dashboard_shells.test.js`) — semantic shell classes, collapsible sidebar, Escape dismissal, nested-route active states, fixed independently scrolling sidebar without menu search, aligned account-menu rows, AdminLTE-style hide-on-scroll top bar
   - Light Dashboard Theme & Error States (`dashboard_theme_and_errors.test.js`)
   - Public Landing Theme & Accessibility (`landing_page.test.js`) — readable dark hero cards, fully clickable featured course cards, carousel controls
+  - Shared Card & Button System (`site_card_button_system.test.js`) — pointer/hover affordance, light student event cards, status text contrast, no hover washes at rest
   - Modernized Public Pages (`public_pages.test.js`) — footer contact actions, labelled contact fields, CMS slug changes, verification failures
   - Dashboard Data Contracts (`dashboard_data_contracts.test.js`) — minor-unit money, gateway/status fields, EAT date defaults, light coordinator shell
   - Notification UI (`notification_ui.test.js`) — structured toasts and friendly retry panels for catalog/tutoring load failures
@@ -105,7 +106,7 @@
 ## 4. Design System, Colors & Professional Typography Hierarchy
 - **Typography Tokens**:
   - Site-wide `--font-sans`, `--font-display`, `--font-serif`, and `--font-mono` are intentionally mapped to `"Times New Roman", Times, serif` for a consistent conservatory voice.
-  - Every page rendered by `GuestLayout` receives the `.public-shell` layer: `--landing-font-ui` (`Inter`/`Segoe UI`/system sans) for body, controls, and metadata, and `--landing-font-display` (Iowan Old Style/Palatino/Georgia serif) for headings, on a warm ivory/navy/brass canvas. Shared primitives (`.landing-container`, `.landing-panel`, `.landing-card`, `.landing-btn-*`) keep the landing, about, contact, team, testimonial, CMS, catalogue, and verification pages visually consistent. Every hero uses a dark navy/brass surface with enforced light text, and every card uses a white or explicitly dark surface with readable foreground text. Buttons across the site share hover, focus, and disabled states. All course and bootcamp cards include a stretched link so the whole card opens its detail page while nested CTAs stay clickable. Dashboards remain scoped to `.dashboard-light`.
+  - Every page rendered by `GuestLayout` receives the `.public-shell` layer: `--landing-font-ui` (`Inter`/`Segoe UI`/system sans) for body, controls, and metadata, and `--landing-font-display` (Iowan Old Style/Palatino/Georgia serif) for headings, on a warm ivory/navy/brass canvas. Shared primitives (`.landing-container`, `.landing-panel`, `.landing-card`, `.landing-btn-*`) keep the landing, about, contact, team, testimonial, CMS, catalogue, and verification pages visually consistent. Every hero uses a dark navy/brass surface with enforced light text, and every card uses a white or explicitly dark surface with readable foreground text. Dashboard cards, including student bootcamp/workshop bookings, are normalized to white surfaces with black text and readable status colors; hover-only washes no longer appear at rest. Buttons and CTA links across the site share hover, focus, and disabled states, with a pointer cursor for every enabled control. All course and bootcamp cards include a stretched link so the whole card opens its detail page while nested CTAs stay clickable. Dashboards remain scoped to `.dashboard-light`.
   - Every page rendered by `StudentLayout` or `StaffLayout` receives the `.dashboard-light` layer: `--dashboard-font-ui` (modern system sans) for body and controls, `--dashboard-font-display` (Iowan Old Style/Palatino serif) for titles, tabular numerals for metrics, and white/black surfaces with brass accents. Shared primitives (`.dashboard-shell`, `.dashboard-sidebar`, `.dashboard-topbar`, `.dashboard-btn-*`, `.dashboard-badge-*`, `.dashboard-panel`, `.dashboard-table`) unify all five role dashboards. The sidebar stays fixed with its own scroll region on desktop; page headings use a restrained white-to-ivory gradient while keeping black text, and the top bar hides while scrolling down and reappears on scroll up.
 - **Color Palette & Aliases**:
   - **Midnight Sapphire / Ink Canvas**: `--color-ink-950` (`#070a16`), `--color-ink-900` (`#0b1020`), `--color-ink-850` (`#10162b`), `--color-ink-800` (`#151c36`).

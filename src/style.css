@@ -202,8 +202,17 @@
    Utilities (can be composed with @apply)
 ---------------------------------------------------------------- */
 @utility btn {
-  @apply relative inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+  @apply relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
     transition duration-200 select-none disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98];
+}
+
+button:not(:disabled),
+:is(a, button)[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+:is(button, a[href]):not(:disabled):not([aria-disabled="true"]):hover {
+  filter: brightness(1.05);
 }
 
 @utility badge {
@@ -601,6 +610,100 @@
     color: #000000 !important;
     font-family: var(--dashboard-font-ui) !important;
     letter-spacing: normal !important;
+  }
+
+  /* Authored dark cards inside a light dashboard become light and legible. */
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/70"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/60"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/40"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/60"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/80"] {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+
+  /* Authored dark input pills become light, readable dashboard chips. */
+  .dashboard-light [class~="bg-slate-800"]:not([style*="width"]) {
+    background-color: var(--dashboard-subtle) !important;
+    border-color: var(--dashboard-line) !important;
+  }
+
+  /* Dark-card dividers should not disappear on a white surface. */
+  .dashboard-light :is(hr, div)[class~="border-slate-800"],
+  .dashboard-light [class~="border-slate-800"] {
+    border-color: var(--dashboard-line) !important;
+  }
+
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/70"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/60"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/40"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/60"] {
+    border-color: var(--dashboard-line) !important;
+  }
+
+  /* Status copy stays visible while the rest of the workspace remains black. */
+  .dashboard-light [class~="text-emerald-300"],
+  .dashboard-light [class~="text-emerald-400"],
+  .dashboard-light [class~="text-emerald-500"],
+  .dashboard-light [class~="text-emerald-600"],
+  .dashboard-light [class~="text-emerald-700"],
+  .dashboard-light [class~="text-success-300"],
+  .dashboard-light [class~="text-success-400"] {
+    color: #047857 !important;
+  }
+
+  .dashboard-light [class~="text-blue-300"],
+  .dashboard-light [class~="text-blue-400"],
+  .dashboard-light [class~="text-blue-500"],
+  .dashboard-light [class~="text-blue-600"],
+  .dashboard-light [class~="text-blue-700"],
+  .dashboard-light [class~="text-info-300"],
+  .dashboard-light [class~="text-info-400"] {
+    color: #1d4ed8 !important;
+  }
+
+  .dashboard-light [class~="text-amber-300"],
+  .dashboard-light [class~="text-amber-400"],
+  .dashboard-light [class~="text-amber-500"],
+  .dashboard-light [class~="text-amber-600"],
+  .dashboard-light [class~="text-amber-700"],
+  .dashboard-light [class~="text-gold-300"],
+  .dashboard-light [class~="text-gold-400"],
+  .dashboard-light [class~="text-gold-500"],
+  .dashboard-light [class~="text-warning-300"],
+  .dashboard-light [class~="text-warning-400"] {
+    color: #92400e !important;
+  }
+
+  .dashboard-light [class~="text-rose-300"],
+  .dashboard-light [class~="text-rose-400"],
+  .dashboard-light [class~="text-rose-500"],
+  .dashboard-light [class~="text-rose-600"],
+  .dashboard-light [class~="text-rose-700"],
+  .dashboard-light [class~="text-red-300"],
+  .dashboard-light [class~="text-red-400"],
+  .dashboard-light [class~="text-red-500"],
+  .dashboard-light [class~="text-danger-300"],
+  .dashboard-light [class~="text-danger-400"],
+  .dashboard-light [class~="text-danger-500"],
+  .dashboard-light [class~="text-danger-600"] {
+    color: #b91c1c !important;
+  }
+
+  .dashboard-light [class~="text-indigo-300"],
+  .dashboard-light [class~="text-indigo-400"],
+  .dashboard-light [class~="text-indigo-500"],
+  .dashboard-light [class~="text-indigo-600"] {
+    color: #4338ca !important;
+  }
+
+  .dashboard-light [class~="text-brass-300"],
+  .dashboard-light [class~="text-brass-400"],
+  .dashboard-light [class~="text-brass-500"],
+  .dashboard-light [class~="text-brass-600"],
+  .dashboard-light [class~="text-brass-700"] {
+    color: var(--dashboard-accent-ink) !important;
   }
 
   .dashboard-light :is(h1, h2, h3, h4, h5, h6) {
@@ -1310,29 +1413,120 @@
     background-color: color-mix(in srgb, var(--brand-primary) 86%, black) !important;
   }
 
-  .dashboard-light [class*="bg-emerald-500/"]:not([style*="width"]),
-  .dashboard-light [class*="bg-emerald-400/"]:not([style*="width"]) {
+  .dashboard-light button:not(:disabled),
+  .dashboard-light :is(a, button)[role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer !important;
+  }
+
+  /* Keep solid action fills visible instead of neutralizing them to white. */
+  .dashboard-light :is(a, button)[class~="bg-gold-500"],
+  .dashboard-light :is(a, button)[class~="bg-amber-500"],
+  .dashboard-light :is(a, button)[class~="bg-brass-500"],
+  .dashboard-light :is(a, button)[class~="bg-brass-400"],
+  .dashboard-light :is(a, button)[class~="bg-blue-600"],
+  .dashboard-light :is(a, button)[class~="bg-emerald-500"],
+  .dashboard-light :is(a, button)[class~="bg-emerald-600"],
+  .dashboard-light :is(a, button)[class~="bg-indigo-600"],
+  .dashboard-light :is(a, button)[class~="bg-red-500"],
+  .dashboard-light :is(a, button)[class~="bg-red-600"],
+  .dashboard-light :is(a, button)[class~="bg-rose-600"],
+  .dashboard-light :is(a, button)[class~="bg-danger-600"],
+  .dashboard-light :is(a, button)[class~="bg-success-600"],
+  .dashboard-light :is(a, button)[class~="bg-sky-500"] {
+    background-color: var(--brand-primary) !important;
+    background-image: none !important;
+    border-color: var(--brand-primary) !important;
+    color: #000000 !important;
+    box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--brand-primary) 90%, black) !important;
+  }
+
+  .dashboard-light :is(a, button)[class~="bg-gold-500"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-amber-500"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-brass-500"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-brass-400"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-blue-600"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-emerald-500"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-emerald-600"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-indigo-600"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-red-500"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-red-600"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-rose-600"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-danger-600"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-success-600"]:hover,
+  .dashboard-light :is(a, button)[class~="bg-sky-500"]:hover {
+    background-color: color-mix(in srgb, var(--brand-primary) 82%, black) !important;
+    color: #000000 !important;
+  }
+
+  /* Match exact status tokens so hover:bg-* utilities are not applied at rest. */
+  .dashboard-light [class~="bg-emerald-500/10"],
+  .dashboard-light [class~="bg-emerald-500/15"],
+  .dashboard-light [class~="bg-emerald-500/20"],
+  .dashboard-light [class~="bg-emerald-500/25"],
+  .dashboard-light [class~="bg-emerald-500/30"],
+  .dashboard-light [class~="bg-emerald-500/40"],
+  .dashboard-light [class~="bg-emerald-600/20"],
+  .dashboard-light [class~="bg-emerald-600/30"] {
     background-color: var(--dashboard-success-wash) !important;
     background-image: none !important;
   }
 
-  .dashboard-light [class*="bg-blue-500/"]:not([style*="width"]),
-  .dashboard-light [class*="bg-blue-400/"]:not([style*="width"]) {
+  .dashboard-light [class~="bg-blue-500/10"],
+  .dashboard-light [class~="bg-blue-500/15"],
+  .dashboard-light [class~="bg-blue-500/20"],
+  .dashboard-light [class~="bg-blue-500/25"],
+  .dashboard-light [class~="bg-blue-500/30"],
+  .dashboard-light [class~="bg-blue-600/20"],
+  .dashboard-light [class~="bg-blue-600/30"] {
     background-color: var(--dashboard-info-wash) !important;
     background-image: none !important;
   }
 
-  .dashboard-light [class*="bg-amber-500/"]:not([style*="width"]),
-  .dashboard-light [class*="bg-amber-400/"]:not([style*="width"]),
-  .dashboard-light [class*="bg-brass-400/"]:not([style*="width"]) {
+  .dashboard-light [class~="bg-amber-500/10"],
+  .dashboard-light [class~="bg-amber-500/15"],
+  .dashboard-light [class~="bg-amber-500/20"],
+  .dashboard-light [class~="bg-amber-500/25"],
+  .dashboard-light [class~="bg-amber-500/30"],
+  .dashboard-light [class~="bg-brass-400/10"],
+  .dashboard-light [class~="bg-brass-400/20"],
+  .dashboard-light [class~="bg-brass-500/10"],
+  .dashboard-light [class~="bg-brass-500/15"],
+  .dashboard-light [class~="bg-brass-500/20"],
+  .dashboard-light [class~="bg-gold-500/15"],
+  .dashboard-light [class~="bg-gold-500/20"],
+  .dashboard-light [class~="bg-gold-500/25"] {
     background-color: var(--dashboard-warning-wash) !important;
     background-image: none !important;
   }
 
-  .dashboard-light [class*="bg-rose-500/"]:not([style*="width"]),
-  .dashboard-light [class*="bg-rose-400/"]:not([style*="width"]) {
+  .dashboard-light [class~="bg-rose-500/10"],
+  .dashboard-light [class~="bg-rose-500/15"],
+  .dashboard-light [class~="bg-rose-500/20"],
+  .dashboard-light [class~="bg-rose-500/25"],
+  .dashboard-light [class~="bg-rose-500/30"],
+  .dashboard-light [class~="bg-rose-500/40"],
+  .dashboard-light [class~="bg-red-500/15"],
+  .dashboard-light [class~="bg-red-500/20"],
+  .dashboard-light [class~="bg-red-500/30"],
+  .dashboard-light [class~="bg-danger-500/10"],
+  .dashboard-light [class~="bg-danger-500/20"] {
     background-color: var(--dashboard-danger-wash) !important;
     background-image: none !important;
+  }
+
+  .dashboard-light [class~="bg-indigo-500/10"],
+  .dashboard-light [class~="bg-indigo-500/15"],
+  .dashboard-light [class~="bg-indigo-500/20"],
+  .dashboard-light [class~="bg-indigo-500/25"],
+  .dashboard-light [class~="bg-indigo-500/30"],
+  .dashboard-light [class~="bg-indigo-600/20"],
+  .dashboard-light [class~="bg-indigo-600/30"] {
+    background-color: var(--dashboard-info-wash) !important;
+    background-image: none !important;
+  }
+
+  .dashboard-light [class*="hover:bg-"]:hover {
+    background-color: #f3f4f6 !important;
   }
 
   .dashboard-light :is(span, div)[class*="bg-emerald-500"]:not([class*="/"]):not([style*="width"]) {
@@ -1379,13 +1573,24 @@
     background-color: var(--dashboard-danger-wash) !important;
   }
 
-  /* One card language for every role, including the glass KPI variants. */
-  .dashboard-light :is(.small-box, .adminlte-card, .glass) {
+  /* One card language for every role, including the glass KPI variants and
+     student booking/event cards that were authored with dark utilities. */
+  .dashboard-light :is(.small-box, .adminlte-card, .glass, .info-box, .dashboard-panel, .dashboard-card),
+  .dashboard-light main :is(div, article, section)[class~="border"][class*="rounded-"][class*="p-"] {
     border: 1px solid var(--dashboard-line) !important;
     border-radius: 1rem !important;
     background-color: #ffffff !important;
     background-image: none !important;
     box-shadow: 0 1px 2px rgb(15 23 42 / 0.03), 0 18px 36px -32px rgb(15 23 42 / 0.45) !important;
+    color: #000000 !important;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  .dashboard-light :is(.small-box, .adminlte-card, .glass, .info-box, .dashboard-panel, .dashboard-card):hover,
+  .dashboard-light main :is(div, article, section)[class~="border"][class*="rounded-"][class*="p-"]:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--brand-primary) 42%, var(--dashboard-line)) !important;
+    box-shadow: 0 2px 4px rgb(15 23 42 / 0.04), 0 22px 44px -30px rgb(15 23 42 / 0.5) !important;
   }
 
   .dashboard-light :is(.small-box, .adminlte-card)::before {
@@ -1614,6 +1819,7 @@
   }
 
   .catalog-page.catalog-page.catalog-page :is(a, button) {
+    cursor: pointer;
     transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
   }
 
@@ -1946,6 +2152,7 @@
   }
 
   .public-shell :is(a, button) {
+    cursor: pointer;
     transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
   }
 

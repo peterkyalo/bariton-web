@@ -156,6 +156,7 @@ describe('Phase 6: Physical Bootcamps & Workshops Views Testing', () => {
       await wrapper.vm.$nextTick()
 
       expect(wrapper.text()).toContain('My Bootcamps & Workshops')
+      expect(wrapper.findAll('[class~="bg-navy-900/70"]').length).toBeGreaterThanOrEqual(2)
       expect(wrapper.text()).toContain('Seat Hold Active for Chamber Strings Workshop')
       expect(wrapper.text()).toContain('Pay KES 21,000 Now')
       expect(wrapper.text()).toContain('Jazz Improvisation Intensive')

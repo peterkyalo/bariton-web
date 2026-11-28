@@ -1,0 +1,33 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const css = readFileSync(resolve(process.cwd(), 'src/style.css'), 'utf8').replace(/\s+/g, ' ')
+
+describe('Shared card and button system', () => {
+  it('gives every enabled button and CTA a pointer cursor and hover feedback', () => {
+    expect(css).toContain('button:not(:disabled), :is(a, button)[role="button"]:not([aria-disabled="true"]) { cursor: pointer; }')
+    expect(css).toContain(':is(button, a[href]):not(:disabled):not([aria-disabled="true"]):hover { filter: brightness(1.05); }')
+    expect(css).toContain('.catalog-page.catalog-page.catalog-page :is(a, button) { cursor: pointer;')
+    expect(css).toContain('.public-shell :is(a, button) { cursor: pointer;')
+    expect(css).toContain('.dashboard-light button:not(:disabled), .dashboard-light :is(a, button)[role="button"]:not([aria-disabled="true"]) { cursor: pointer !important; }')
+  })
+
+  it('renders student event cards as light dashboard cards with readable status text', () => {
+    expect(css).toContain('.dashboard-light :is(main, section, article, div)[class~="bg-navy-900/70"]')
+    expect(css).toContain('.dashboard-light [class~="bg-slate-800"]:not([style*="width"])')
+    expect(css).toContain('.dashboard-light [class~="border-slate-800"] { border-color: var(--dashboard-line) !important; }')
+    expect(css).toContain('.dashboard-light [class~="text-emerald-300"]')
+    expect(css).toContain('.dashboard-light [class~="text-amber-300"]')
+    expect(css).toContain('.dashboard-light [class~="text-rose-300"]')
+  })
+
+  it('does not apply hover washes to cards at rest and gives cards a hover state', () => {
+    expect(css).toContain('.dashboard-light [class~="bg-emerald-500/10"]')
+    expect(css).toContain('.dashboard-light [class~="bg-amber-500/10"]')
+    expect(css).toContain('.dashboard-light [class~="bg-rose-500/10"]')
+    expect(css).toContain('.dashboard-light main :is(div, article, section)[class~="border"][class*="rounded-"][class*="p-"]:hover')
+    expect(css).toContain('.catalog-page.catalog-page.catalog-page .catalog-card:hover, .catalog-page.catalog-page.catalog-page .catalog-card:focus-within')
+    expect(css).toContain('.public-shell .landing-card:hover, .public-shell .landing-card:focus-within')
+  })
+})
