@@ -22,6 +22,14 @@ describe('Shared card and button system', () => {
     expect(css).toContain('.dashboard-light [class~="text-rose-300"]')
   })
 
+  it('uses AdminLTE 4-inspired shell tokens for the control bar and KPI cards', () => {
+    expect(css).toContain('.dashboard-light .dashboard-topbar::before')
+    expect(css).toContain('.dashboard-light .dashboard-page-heading nav[aria-label="Breadcrumb"]')
+    expect(css).toContain('.dashboard-light .small-box[class*="from-blue"]')
+    expect(css).toContain('.dashboard-light .small-box-icon')
+    expect(css).toContain('.dashboard-light .adminlte-card-title svg')
+  })
+
   it('does not apply hover washes to cards at rest and gives cards a hover state', () => {
     expect(css).toContain('.dashboard-light [class~="bg-emerald-500/10"]')
     expect(css).toContain('.dashboard-light [class~="bg-amber-500/10"]')

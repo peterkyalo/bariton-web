@@ -196,11 +196,6 @@ async function handleResendVerification() {
           </svg>
         </button>
 
-        <div class="hidden items-center gap-3 lg:flex">
-          <span class="dashboard-chip">Student Portal</span>
-          <span class="dashboard-topbar-link is-active">Bariton Conservatory</span>
-        </div>
-
         <div class="relative">
           <button
             type="button"

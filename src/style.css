@@ -1856,6 +1856,165 @@ button:not(:disabled),
     z-index: 20 !important;
   }
 
+  /* -------------------------------------------------------------
+     AdminLTE 4-inspired refinements: compact control bar, content
+     header, accent-coded KPI boxes, and familiar card headers.
+  ------------------------------------------------------------- */
+  .dashboard-light .dashboard-sidebar-header {
+    padding-inline: 1rem !important;
+  }
+
+  .dashboard-light .dashboard-brand-mark {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    border-radius: 0.625rem !important;
+    font-size: 0.875rem !important;
+  }
+
+  .dashboard-light .dashboard-section-label {
+    margin-top: 0.35rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .dashboard-light .dashboard-nav-link {
+    min-height: 2.5rem;
+    border-radius: 0.5rem !important;
+    font-size: 12.5px !important;
+  }
+
+  .dashboard-light .dashboard-nav-link:hover {
+    transform: translateX(2px);
+    background-color: #f8f9fb !important;
+  }
+
+  .dashboard-light .dashboard-nav-link.is-active {
+    background-color: var(--dashboard-brass-wash) !important;
+  }
+
+  .dashboard-light .dashboard-topbar::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--brand-primary), transparent 24%);
+    opacity: 0.65;
+  }
+
+  .dashboard-light .dashboard-page-heading {
+    position: relative !important;
+    padding: 1.15rem 1.4rem !important;
+    border-radius: 0.75rem !important;
+  }
+
+  .dashboard-light .dashboard-page-heading::before {
+    content: '';
+    position: absolute;
+    inset-block: 1rem;
+    left: 0;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--brand-primary);
+  }
+
+  .dashboard-light .dashboard-page-heading nav[aria-label="Breadcrumb"] {
+    gap: 0.4rem;
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  .dashboard-light .dashboard-page-heading nav[aria-label="Breadcrumb"] span[aria-hidden="true"] {
+    opacity: 0.45;
+  }
+
+  .dashboard-light .small-box {
+    --dashboard-box-accent: var(--brand-primary);
+  }
+
+  .dashboard-light .small-box[class*="from-blue"],
+  .dashboard-light .small-box[class*="bg-blue"] {
+    --dashboard-box-accent: #2563eb;
+  }
+
+  .dashboard-light .small-box[class*="from-emerald"],
+  .dashboard-light .small-box[class*="bg-emerald"] {
+    --dashboard-box-accent: #059669;
+  }
+
+  .dashboard-light .small-box[class*="from-amber"],
+  .dashboard-light .small-box[class*="bg-amber"] {
+    --dashboard-box-accent: #d97706;
+  }
+
+  .dashboard-light .small-box[class*="from-indigo"],
+  .dashboard-light .small-box[class*="bg-indigo"] {
+    --dashboard-box-accent: #4f46e5;
+  }
+
+  .dashboard-light .small-box[class*="from-rose"],
+  .dashboard-light .small-box[class*="bg-rose"] {
+    --dashboard-box-accent: #e11d48;
+  }
+
+  .dashboard-light .small-box::before {
+    background: linear-gradient(90deg, var(--dashboard-box-accent), transparent 82%) !important;
+    opacity: 0.9;
+  }
+
+  .dashboard-light .small-box::after {
+    background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--dashboard-box-accent) 12%, transparent), transparent 58%) !important;
+  }
+
+  .dashboard-light .small-box-icon {
+    top: 1rem !important;
+    right: 1rem !important;
+    display: flex;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--dashboard-box-accent) 26%, white) !important;
+    border-radius: 0.75rem !important;
+    background-color: color-mix(in srgb, var(--dashboard-box-accent) 10%, white) !important;
+    color: var(--dashboard-box-accent) !important;
+    opacity: 1 !important;
+  }
+
+  .dashboard-light .small-box-icon svg {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+  }
+
+  .dashboard-light .small-box-footer {
+    color: var(--dashboard-box-accent) !important;
+    font-weight: 700;
+    opacity: 1;
+  }
+
+  .dashboard-light .small-box-footer:hover {
+    background-color: color-mix(in srgb, var(--dashboard-box-accent) 10%, white) !important;
+  }
+
+  .dashboard-light .adminlte-card::before {
+    background: linear-gradient(90deg, var(--card-accent, var(--brand-primary)), transparent 78%) !important;
+    opacity: 0.85;
+  }
+
+  .dashboard-light .adminlte-card-header {
+    background: linear-gradient(90deg, #fbfbfc 0%, #ffffff 100%) !important;
+  }
+
+  .dashboard-light .adminlte-card-title svg {
+    color: var(--card-accent, var(--dashboard-accent-ink)) !important;
+  }
+
+  .dashboard-light .info-box-icon {
+    border: 1px solid color-mix(in srgb, var(--brand-primary) 24%, white) !important;
+    border-radius: 0.75rem !important;
+    background-color: var(--dashboard-brass-wash) !important;
+    color: var(--dashboard-accent-ink) !important;
+  }
+
   /* Light scrollbars for panels and long staff menus. */
   .dashboard-light ::-webkit-scrollbar {
     width: 8px;

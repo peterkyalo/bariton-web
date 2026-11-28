@@ -70,6 +70,15 @@ describe('Dashboard shells', () => {
     expect(toggle.attributes('aria-expanded')).toBe('false')
   })
 
+  it('keeps redundant portal branding out of the student top bar', () => {
+    const wrapper = mountShell(StudentLayout)
+    const topbar = wrapper.find('header.dashboard-topbar')
+
+    expect(topbar.text()).not.toContain('Student Portal')
+    expect(topbar.text()).not.toContain('Bariton Conservatory')
+    expect(topbar.text()).toContain('Test User')
+  })
+
   it('dismisses the drawer and user menu on Escape', async () => {
     const ui = useUiStore()
     ui.toggleSidebar(true)
