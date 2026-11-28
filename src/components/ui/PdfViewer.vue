@@ -43,6 +43,9 @@ const downloadSrc = computed(() => {
   return `${withDownload}${fragment ? `#${fragment}` : ''}`
 })
 
+const openSrc = computed(() => localBlobUrl.value || props.src)
+const effectiveDownloadSrc = computed(() => localBlobUrl.value || downloadSrc.value)
+
 const downloadFileName = computed(() => {
   const clean = (props.title || 'course-material.pdf').replace(/[^\w.\- ]+/g, '_')
   return clean.toLowerCase().endsWith('.pdf') ? clean : `${clean}.pdf`
@@ -191,7 +194,7 @@ onBeforeUnmount(releaseLocalPdf)
 
           <a
             data-testid="pdf-download-link"
-            :href="downloadSrc"
+            :href="effectiveDownloadSrc"
             :download="downloadFileName"
             :data-download-src="downloadSrc"
             :class="[
@@ -215,7 +218,8 @@ onBeforeUnmount(releaseLocalPdf)
 
           <a
             data-testid="pdf-open-new-tab"
-            :href="props.src"
+            :href="openSrc"
+            :data-open-src="props.src"
             target="_blank"
             rel="noopener noreferrer"
             class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer no-underline bg-white text-slate-800 border-slate-300 hover:bg-slate-100 transition flex items-center gap-1"
@@ -266,14 +270,14 @@ onBeforeUnmount(releaseLocalPdf)
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <a
-              :href="downloadSrc"
+              :href="effectiveDownloadSrc"
               :download="downloadFileName"
               class="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer no-underline"
             >
               Download PDF
             </a>
             <a
-              :href="props.src"
+              :href="openSrc"
               target="_blank"
               rel="noopener noreferrer"
               class="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer no-underline"

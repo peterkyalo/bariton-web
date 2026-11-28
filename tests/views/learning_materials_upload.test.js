@@ -213,7 +213,7 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
       expect(downloadLink.attributes('download')).toBe('Light Theme Score.pdf')
     })
 
-    it('prepares a same-origin blob viewer and exposes direct download/open links', async () => {
+    it('prepares a same-origin blob viewer and backs the viewer actions with that blob', async () => {
       const src = 'https://api.test/media/lessons/direct-pdf?expires=123&signature=abc'
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
         ok: true,
@@ -242,10 +242,12 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
 
         const downloadLink = wrapper.get('[data-testid="pdf-download-link"]')
         expect(downloadLink.attributes('data-download-src')).toBe(`${src}&download=1`)
-        expect(downloadLink.attributes('href')).toBe(`${src}&download=1`)
+        expect(downloadLink.attributes('href')).toBe('blob:local-pdf')
+        expect(downloadLink.attributes('download')).toBe('Direct Score.pdf')
 
         const openLink = wrapper.get('[data-testid="pdf-open-new-tab"]')
-        expect(openLink.attributes('href')).toBe(src)
+        expect(openLink.attributes('data-open-src')).toBe(src)
+        expect(openLink.attributes('href')).toBe('blob:local-pdf')
         expect(openLink.attributes('target')).toBe('_blank')
       } finally {
         fetchSpy.mockRestore()
