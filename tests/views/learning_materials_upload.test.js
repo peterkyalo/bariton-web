@@ -291,6 +291,29 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
       expect(openLink.attributes('href')).toBe('blob:local-pdf')
       expect(openLink.attributes('target')).toBe('_blank')
     })
+
+    it('retries a temporary fetch failure before showing an error', async () => {
+      fetchSpy
+        .mockRejectedValueOnce(new Error('temporary network failure'))
+        .mockResolvedValue({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) })
+
+      const wrapper = mount(PdfViewer, {
+        props: {
+          src: 'https://api.test/media/lessons/retry-pdf',
+          title: 'Retry Score.pdf',
+          dark: false,
+          defaultOpen: true,
+        },
+        global: { stubs: { teleport: true } },
+      })
+
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      await flushPromises()
+
+      expect(fetchSpy).toHaveBeenCalledTimes(2)
+      expect(wrapper.get('[data-testid="pdf-canvas"]').exists()).toBe(true)
+      expect(wrapper.text()).not.toContain('could not be rendered')
+    })
   })
 
   describe('MediaPanel.vue', () => {

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import Modal from './Modal.vue'
@@ -18,7 +18,7 @@ const props = defineProps({
 const isOpen = ref(props.defaultOpen)
 const isFullscreen = ref(false)
 const localBlobUrl = ref('')
-const pdfDocument = ref(null)
+const pdfDocument = shallowRef(null)
 const currentPage = ref(1)
 const pageCount = ref(0)
 const loadError = ref('')
@@ -107,6 +107,10 @@ async function changePage(delta) {
   await renderVisiblePages()
 }
 
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 async function prepareInlinePdf() {
   if (!props.src || typeof fetch !== 'function' || typeof URL.createObjectURL !== 'function') return
 
@@ -115,14 +119,24 @@ async function prepareInlinePdf() {
   loadError.value = ''
 
   try {
-    const response = await fetch(props.src, {
-      cache: 'no-store',
-      credentials: 'omit',
-      headers: { Accept: 'application/pdf' },
-    })
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    let bytes = null
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const response = await fetch(props.src, {
+          cache: 'no-store',
+          credentials: 'omit',
+          headers: { Accept: 'application/pdf' },
+        })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
-    const bytes = await response.arrayBuffer()
+        bytes = await response.arrayBuffer()
+        break
+      } catch (error) {
+        if (attempt === 2 || generation !== loadGeneration) throw error
+        await wait(300 * (attempt + 1))
+      }
+    }
+
     if (generation !== loadGeneration) return
 
     releaseLocalPdf()
@@ -141,8 +155,9 @@ async function prepareInlinePdf() {
     currentPage.value = 1
     isLoading.value = false
     await renderVisiblePages()
-  } catch (_) {
+  } catch (error) {
     if (generation === loadGeneration) {
+      if (import.meta.env.DEV) console.warn('[PdfViewer] Unable to render PDF:', error)
       loadError.value = 'The PDF could not be rendered. Use Open in New Tab or Download instead.'
       await destroyDocument()
     }
