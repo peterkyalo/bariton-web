@@ -312,38 +312,45 @@
         <!-- Unified Lesson Progress & Prev/Next Navigation Bar -->
         <div
           v-if="currentLesson"
-          class="w-full max-w-4xl mt-5 px-5 py-3.5 rounded-xl bg-navy-900/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3"
+          data-testid="lesson-navigation"
+          class="w-full max-w-4xl mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
         >
-          <div class="flex items-center gap-2">
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button
               type="button"
+              data-testid="prev-lesson"
               :disabled="!prevAccessibleLesson"
               @click="prevAccessibleLesson && selectLesson(prevAccessibleLesson)"
-              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition"
+              class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-amber-400 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
-              <span>Previous Lesson</span>
+              <span class="truncate">
+                {{ prevAccessibleLesson ? `Previous: ${prevAccessibleLesson.title}` : 'Previous Lesson' }}
+              </span>
             </button>
 
             <button
               type="button"
+              data-testid="next-lesson"
               :disabled="!nextAccessibleLesson"
               @click="nextAccessibleLesson && selectLesson(nextAccessibleLesson)"
-              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition"
+              class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-amber-400 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <span>Next Lesson</span>
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <span class="truncate">
+                {{ nextAccessibleLesson ? `Next: ${nextAccessibleLesson.title}` : 'Next Lesson' }}
+              </span>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
             </button>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div class="mt-3 flex justify-center border-t border-slate-100 pt-3">
             <span
               v-if="isLessonCompleted(currentLesson.id)"
-              class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -355,7 +362,7 @@
               type="button"
               @click="markCurrentLessonComplete"
               data-testid="mark-lesson-complete-btn"
-              class="px-4 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-amber-400"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -441,11 +448,14 @@
       </div>
 
       <!-- Right Column: Course Curriculum Card (4 cols on lg) -->
-      <div class="lg:col-span-4 adminlte-card card-outline-brass flex flex-col lg:sticky lg:top-20 overflow-hidden">
+      <div
+        data-testid="course-curriculum"
+        class="lg:col-span-4 adminlte-card card-outline-brass flex flex-col lg:sticky lg:top-20 overflow-hidden"
+      >
         <div class="adminlte-card-header">
           <div>
-            <h3 class="font-serif font-bold text-white text-base">Course Curriculum</h3>
-            <p class="text-xs text-slate-400">{{ enrollment?.course?.title }}</p>
+            <h3 class="font-serif font-bold text-slate-950 text-base">Course Curriculum</h3>
+            <p class="text-xs text-slate-600">{{ enrollment?.course?.title }}</p>
           </div>
           <span class="badge badge-gold text-xs font-bold">{{ courseProgressPercent }}%</span>
         </div>

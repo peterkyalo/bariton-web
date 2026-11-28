@@ -753,6 +753,7 @@ button:not(:disabled),
   /* Neutralise dark/translucent utility backgrounds (but keep progress-bar fills). */
   .dashboard-light :is(
     [class*="bg-ink"],
+    [class*="bg-navy"],
     [class*="bg-slate"],
     [class*="bg-[#"],
     [class*="bg-black"],
