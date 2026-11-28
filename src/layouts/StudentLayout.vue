@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
@@ -12,6 +12,30 @@ const route = useRoute()
 const resending = ref(false)
 const userMenuOpen = ref(false)
 const sidebarCollapsed = ref(false)
+const topbarHidden = ref(false)
+let lastScrollY = 0
+
+function handleDocumentScroll() {
+  const currentY = window.scrollY || window.pageYOffset || 0
+  if (currentY <= 64) {
+    topbarHidden.value = false
+  } else if (currentY > lastScrollY) {
+    topbarHidden.value = true
+    userMenuOpen.value = false
+  } else if (currentY < lastScrollY) {
+    topbarHidden.value = false
+  }
+  lastScrollY = currentY
+}
+
+onMounted(() => {
+  lastScrollY = window.scrollY || window.pageYOffset || 0
+  window.addEventListener('scroll', handleDocumentScroll, { passive: true })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleDocumentScroll)
+})
 
 function toggleSidebar() {
   sidebarCollapsed.value = !sidebarCollapsed.value
@@ -155,7 +179,10 @@ async function handleResendVerification() {
 
     <!-- Content -->
     <div class="flex min-w-0 flex-1 flex-col">
-      <header class="dashboard-topbar sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6">
+      <header
+        class="dashboard-topbar sticky top-0 z-30 flex h-16 items-center justify-between px-4 transition-transform duration-300 sm:px-6"
+        :class="{ 'is-hidden': topbarHidden }"
+      >
         <button
           type="button"
           class="dashboard-btn dashboard-btn-icon"

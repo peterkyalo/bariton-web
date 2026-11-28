@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
@@ -35,6 +36,7 @@ function mountShell(component) {
 
 describe('Dashboard shells', () => {
   beforeEach(() => {
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true })
     setActivePinia(createPinia())
     routeState.name = 'dashboard.student'
     routeState.path = '/student'
@@ -129,6 +131,27 @@ describe('Dashboard shells', () => {
       expect(items.map((item) => item.text())).toEqual(
         expect.arrayContaining([profileLabel, 'Sign Out']),
       )
+    }
+  })
+
+  it('hides the top bar on downward page scroll and restores it on scroll up', async () => {
+    const wrappers = [mountShell(StudentLayout), mountShell(StaffLayout)]
+
+    Object.defineProperty(window, 'scrollY', { value: 220, writable: true, configurable: true })
+    window.dispatchEvent(new Event('scroll'))
+    await nextTick()
+
+    for (const wrapper of wrappers) {
+      expect(wrapper.find('header.dashboard-topbar').classes()).toContain('is-hidden')
+    }
+
+    Object.defineProperty(window, 'scrollY', { value: 140, writable: true, configurable: true })
+    window.dispatchEvent(new Event('scroll'))
+    await nextTick()
+
+    for (const wrapper of wrappers) {
+      expect(wrapper.find('header.dashboard-topbar').classes()).not.toContain('is-hidden')
+      wrapper.unmount()
     }
   })
 })

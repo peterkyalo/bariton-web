@@ -2,8 +2,8 @@
   <div class="catalog-page courses-catalog-page min-h-screen bg-[#fbfaf7] font-sans text-slate-800 pb-20">
     <!-- Shared public catalog hero -->
     <header class="catalog-hero relative overflow-hidden bg-[#070d1c] text-white">
-      <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brass-500/15 blur-3xl"></div>
-      <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="catalog-glow-brass pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brass-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="catalog-glow-blue pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
 
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <nav aria-label="Breadcrumb" class="catalog-breadcrumb mb-6">
@@ -327,13 +327,15 @@ onMounted(() => {
     background-image: none !important;
   }
 
-  .catalog-hero.catalog-hero,
-  .catalog-hero.catalog-hero :is(h1, h2, h3, h4, p, span, a, li, ol, nav, div, small, strong) {
+  /* Prefix with .catalog-page so these declarations outrank the global
+     .dashboard-light neutralizer even when component CSS is emitted first. */
+  .catalog-page .catalog-hero.catalog-hero,
+  .catalog-page .catalog-hero.catalog-hero :is(h1, h2, h3, h4, p, span, a, li, ol, nav, div, small, strong) {
     color: #ffffff !important;
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
   }
 
-  .catalog-hero.catalog-hero {
+  .catalog-page .catalog-hero.catalog-hero {
     background-color: #070d1c !important;
     background-image:
       radial-gradient(760px 420px at 88% 0%, color-mix(in srgb, var(--brand-primary, #d49b38) 26%, transparent), transparent 68%),
@@ -342,26 +344,36 @@ onMounted(() => {
     box-shadow: 0 20px 45px -30px rgb(6 9 19 / 0.65) !important;
   }
 
-  .catalog-hero.catalog-hero .catalog-breadcrumb a {
+  .catalog-page .catalog-hero .catalog-glow-brass {
+    background-color: color-mix(in srgb, var(--brand-primary, #d49b38) 18%, transparent) !important;
+    background-image: none !important;
+  }
+
+  .catalog-page .catalog-hero .catalog-glow-blue {
+    background-color: rgb(37 99 235 / 0.14) !important;
+    background-image: none !important;
+  }
+
+  .catalog-page .catalog-hero.catalog-hero .catalog-breadcrumb a {
     color: rgb(255 255 255 / 0.82) !important;
   }
 
-  .catalog-hero.catalog-hero .catalog-breadcrumb [aria-hidden="true"] {
+  .catalog-page .catalog-hero.catalog-hero .catalog-breadcrumb [aria-hidden="true"] {
     color: rgb(255 255 255 / 0.5) !important;
   }
 
-  .catalog-hero.catalog-hero .catalog-breadcrumb a:hover,
-  .catalog-hero.catalog-hero .catalog-breadcrumb [aria-current="page"] {
+  .catalog-page .catalog-hero.catalog-hero .catalog-breadcrumb a:hover,
+  .catalog-page .catalog-hero.catalog-hero .catalog-breadcrumb [aria-current="page"] {
     color: #f6dcab !important;
   }
 
-  .catalog-hero.catalog-hero .catalog-eyebrow {
+  .catalog-page .catalog-hero.catalog-hero .catalog-eyebrow {
     background-color: rgb(6 9 19 / 0.42) !important;
     border-color: rgb(255 255 255 / 0.3) !important;
     color: #f6dcab !important;
   }
 
-  .catalog-hero.catalog-hero .catalog-lede {
+  .catalog-page .catalog-hero.catalog-hero .catalog-lede {
     color: rgb(255 255 255 / 0.86) !important;
   }
 
