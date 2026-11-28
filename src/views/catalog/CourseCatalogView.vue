@@ -1,7 +1,7 @@
 <template>
   <div class="catalog-page courses-catalog-page min-h-screen bg-[#fbfaf7] font-sans text-slate-800 pb-20">
     <!-- Shared public catalog hero -->
-    <header class="catalog-hero relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brass-900 text-white">
+    <header class="catalog-hero relative overflow-hidden bg-[#070d1c] text-white">
       <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brass-500/15 blur-3xl"></div>
       <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
 
@@ -327,33 +327,42 @@ onMounted(() => {
     background-image: none !important;
   }
 
-  .catalog-hero,
-  .catalog-hero :is(h1, h2, h3, h4, p, span, a, li, ol, nav, div, small, strong) {
+  .catalog-hero.catalog-hero,
+  .catalog-hero.catalog-hero :is(h1, h2, h3, h4, p, span, a, li, ol, nav, div, small, strong) {
     color: #ffffff !important;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
   }
 
-  .catalog-hero {
-    background-color: #0a1224 !important;
+  .catalog-hero.catalog-hero {
+    background-color: #070d1c !important;
     background-image:
-      radial-gradient(900px 480px at 82% 12%, color-mix(in srgb, var(--brand-primary, #d49b38) 24%, transparent), transparent 65%),
-      linear-gradient(135deg, #060913 0%, #14203b 52%, color-mix(in srgb, var(--brand-primary, #d49b38) 42%, #060913) 100%) !important;
-    border-color: color-mix(in srgb, var(--brand-primary, #d49b38) 24%, transparent) !important;
+      radial-gradient(760px 420px at 88% 0%, color-mix(in srgb, var(--brand-primary, #d49b38) 26%, transparent), transparent 68%),
+      linear-gradient(90deg, #060913 0%, #0b1428 52%, #101b34 100%) !important;
+    border-color: rgb(255 255 255 / 0.12) !important;
     box-shadow: 0 20px 45px -30px rgb(6 9 19 / 0.65) !important;
   }
 
-  .catalog-hero .catalog-breadcrumb a {
-    color: rgb(255 255 255 / 0.72) !important;
+  .catalog-hero.catalog-hero .catalog-breadcrumb a {
+    color: rgb(255 255 255 / 0.82) !important;
   }
 
-  .catalog-hero .catalog-breadcrumb a:hover,
-  .catalog-hero .catalog-breadcrumb [aria-current="page"] {
-    color: color-mix(in srgb, var(--brand-primary, #d49b38) 72%, #ffffff) !important;
+  .catalog-hero.catalog-hero .catalog-breadcrumb [aria-hidden="true"] {
+    color: rgb(255 255 255 / 0.5) !important;
   }
 
-  .catalog-hero .catalog-eyebrow {
-    background-color: rgb(255 255 255 / 0.08) !important;
-    border-color: rgb(255 255 255 / 0.24) !important;
-    color: color-mix(in srgb, var(--brand-primary, #d49b38) 72%, #ffffff) !important;
+  .catalog-hero.catalog-hero .catalog-breadcrumb a:hover,
+  .catalog-hero.catalog-hero .catalog-breadcrumb [aria-current="page"] {
+    color: #f6dcab !important;
+  }
+
+  .catalog-hero.catalog-hero .catalog-eyebrow {
+    background-color: rgb(6 9 19 / 0.42) !important;
+    border-color: rgb(255 255 255 / 0.3) !important;
+    color: #f6dcab !important;
+  }
+
+  .catalog-hero.catalog-hero .catalog-lede {
+    color: rgb(255 255 255 / 0.86) !important;
   }
 
   .catalog-card {

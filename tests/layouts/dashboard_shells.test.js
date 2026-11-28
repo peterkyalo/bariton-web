@@ -97,7 +97,7 @@ describe('Dashboard shells', () => {
     expect(activeLinks.every((link) => link.attributes('aria-current') === 'page')).toBe(true)
   })
 
-  it('uses document-flow sidebars without a staff menu search', () => {
+  it('keeps a fixed, independently scrolling sidebar without a staff menu search', () => {
     const staff = mountShell(StaffLayout)
     const student = mountShell(StudentLayout)
 
@@ -105,10 +105,30 @@ describe('Dashboard shells', () => {
 
     for (const wrapper of [staff, student]) {
       const sidebar = wrapper.find('#dashboard-sidebar')
-      expect(sidebar.classes()).toContain('lg:static')
-      expect(sidebar.classes()).not.toContain('lg:sticky')
-      expect(sidebar.classes()).not.toContain('lg:h-screen')
-      expect(wrapper.find('nav[aria-label]').classes()).toContain('lg:overflow-visible')
+      expect(sidebar.classes()).toContain('lg:sticky')
+      expect(sidebar.classes()).toContain('lg:top-0')
+      expect(sidebar.classes()).toContain('lg:h-screen')
+      expect(wrapper.find('nav[aria-label]').classes()).toContain('overflow-y-auto')
+      expect(wrapper.find('nav[aria-label]').classes()).not.toContain('lg:overflow-visible')
+    }
+  })
+
+  it('aligns profile and sign-out rows with matching icons in the account menu', async () => {
+    const staff = mountShell(StaffLayout)
+    const student = mountShell(StudentLayout)
+
+    for (const [wrapper, profileLabel] of [
+      [staff, 'Profile & 2FA Security'],
+      [student, 'Profile Settings'],
+    ]) {
+      await wrapper.find('[aria-haspopup="menu"]').trigger('click')
+      const items = wrapper.find('[role="menu"]').findAll('[role="menuitem"]')
+
+      expect(items).toHaveLength(2)
+      expect(items.every((item) => item.find('.dashboard-menu-icon').exists())).toBe(true)
+      expect(items.map((item) => item.text())).toEqual(
+        expect.arrayContaining([profileLabel, 'Sign Out']),
+      )
     }
   })
 })

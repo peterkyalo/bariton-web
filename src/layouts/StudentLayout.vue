@@ -90,7 +90,7 @@ async function handleResendVerification() {
     <!-- Left sidebar -->
     <aside
       id="dashboard-sidebar"
-      class="dashboard-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-all duration-300 lg:static lg:translate-x-0"
+      class="dashboard-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-all duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
       :class="[ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full', { 'is-collapsed': sidebarCollapsed }]"
     >
       <div class="dashboard-sidebar-header flex h-16 shrink-0 items-center justify-between border-b px-4">
@@ -123,7 +123,7 @@ async function handleResendVerification() {
       </div>
 
       <!-- Navigation -->
-      <nav class="flex-1 space-y-5 overflow-y-auto px-3 pb-4 lg:overflow-visible" aria-label="Student menu">
+      <nav class="flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Student menu">
         <div v-for="section in menu" :key="section.title" class="space-y-1">
           <div class="dashboard-section-label px-3">{{ section.title }}</div>
           <RouterLink
@@ -193,17 +193,29 @@ async function handleResendVerification() {
           <div
             v-if="userMenuOpen"
             role="menu"
+            aria-label="Account menu"
             @click="userMenuOpen = false"
-            class="dashboard-user-menu absolute right-0 top-full z-50 mt-2 py-1"
+            class="dashboard-user-menu absolute right-0 top-full z-50 mt-2 px-1 py-1"
           >
-            <div class="border-b px-3 py-2">
+            <div class="dashboard-menu-identity border-b px-3 py-2">
               <p class="text-xs font-semibold">{{ auth.user?.name }}</p>
               <p class="dashboard-muted truncate text-[10px]">{{ auth.user?.email }}</p>
             </div>
-            <RouterLink to="/profile" class="dashboard-menu-item">Profile Settings</RouterLink>
-            <button type="button" class="dashboard-menu-item flex w-full justify-between" @click="handleLogout">
+            <RouterLink to="/profile" class="dashboard-menu-item" role="menuitem">
+              <span class="dashboard-menu-icon" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </span>
+              <span>Profile Settings</span>
+            </RouterLink>
+            <button type="button" class="dashboard-menu-item" role="menuitem" @click="handleLogout">
+              <span class="dashboard-menu-icon" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 11-12.728 0M12 3v9" />
+                </svg>
+              </span>
               <span>Sign Out</span>
-              <span aria-hidden="true">⏻</span>
             </button>
           </div>
         </div>
