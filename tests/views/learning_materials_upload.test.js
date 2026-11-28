@@ -9,8 +9,9 @@ import { useCoursesStore } from '@/stores/courses'
 
 const pdfMocks = vi.hoisted(() => {
   const render = vi.fn(() => ({ promise: Promise.resolve() }))
+  const getViewport = vi.fn(() => ({ width: 600, height: 800 }))
   const getPage = vi.fn(async () => ({
-    getViewport: vi.fn(() => ({ width: 600, height: 800 })),
+    getViewport,
     render,
   }))
   const destroy = vi.fn(async () => {})
@@ -18,6 +19,7 @@ const pdfMocks = vi.hoisted(() => {
 
   return {
     render,
+    getViewport,
     getPage,
     destroy,
     getDocument: vi.fn(() => ({ promise: Promise.resolve(document) })),
@@ -46,6 +48,8 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
     createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:local-pdf')
     revokeObjectURLSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
     HTMLCanvasElement.prototype.getContext = vi.fn(() => ({}))
+    pdfMocks.getViewport.mockClear()
+    pdfMocks.render.mockClear()
   })
 
   afterEach(() => {
@@ -225,6 +229,104 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
       await wrapper.find('[data-testid="pdf-expand-btn"]').trigger('click')
       await flushPromises()
       expect(wrapper.get('[data-testid="pdf-fullscreen-canvas"]').exists()).toBe(true)
+    })
+
+    it('zooms pages in and out, resets, and shares the zoom level with the full-screen reader', async () => {
+      const wrapper = mount(PdfViewer, {
+        props: {
+          src: 'https://api.test/media/lessons/lesson-zoom-pdf',
+          title: 'Zoom Score.pdf',
+          defaultOpen: true,
+        },
+        global: { stubs: { teleport: true } },
+      })
+
+      await flushPromises()
+
+      const zoomLabel = () => wrapper.get('[data-testid="pdf-zoom-reset"]').text().trim()
+      expect(zoomLabel()).toBe('125%')
+      expect(pdfMocks.getViewport).toHaveBeenLastCalledWith({ scale: 1.25 })
+
+      await wrapper.get('[data-testid="pdf-zoom-in"]').trigger('click')
+      await flushPromises()
+      expect(zoomLabel()).toBe('150%')
+      expect(pdfMocks.getViewport).toHaveBeenLastCalledWith({ scale: 1.5 })
+
+      await wrapper.get('[data-testid="pdf-zoom-out"]').trigger('click')
+      await flushPromises()
+      expect(zoomLabel()).toBe('125%')
+      expect(pdfMocks.getViewport).toHaveBeenLastCalledWith({ scale: 1.25 })
+
+      await wrapper.get('[data-testid="pdf-zoom-reset"]').trigger('click')
+      await flushPromises()
+      expect(zoomLabel()).toBe('100%')
+      expect(pdfMocks.getViewport).toHaveBeenLastCalledWith({ scale: 1 })
+
+      await wrapper.get('[data-testid="pdf-expand-btn"]').trigger('click')
+      await flushPromises()
+      expect(wrapper.get('[data-testid="pdf-fullscreen-zoom-reset"]').text().trim()).toBe('100%')
+
+      await wrapper.get('[data-testid="pdf-fullscreen-zoom-in"]').trigger('click')
+      await flushPromises()
+      expect(wrapper.get('[data-testid="pdf-fullscreen-zoom-reset"]').text().trim()).toBe('125%')
+      expect(zoomLabel()).toBe('125%')
+      expect(pdfMocks.getViewport).toHaveBeenLastCalledWith({ scale: 1.25 })
+    })
+
+    it('keeps zoom within its limits and disables the limit controls', async () => {
+      const wrapper = mount(PdfViewer, {
+        props: {
+          src: 'https://api.test/media/lessons/lesson-zoom-limits.pdf',
+          defaultOpen: true,
+        },
+        global: { stubs: { teleport: true } },
+      })
+
+      await flushPromises()
+
+      for (let i = 0; i < 12; i += 1) {
+        await wrapper.get('[data-testid="pdf-zoom-in"]').trigger('click')
+      }
+      await flushPromises()
+      expect(wrapper.get('[data-testid="pdf-zoom-reset"]').text().trim()).toBe('300%')
+      expect(wrapper.get('[data-testid="pdf-zoom-in"]').attributes('disabled')).toBeDefined()
+
+      for (let i = 0; i < 16; i += 1) {
+        await wrapper.get('[data-testid="pdf-zoom-out"]').trigger('click')
+      }
+      await flushPromises()
+      expect(wrapper.get('[data-testid="pdf-zoom-reset"]').text().trim()).toBe('50%')
+      expect(wrapper.get('[data-testid="pdf-zoom-out"]').attributes('disabled')).toBeDefined()
+    })
+
+    it('expands into a viewport-sized reader with zoom controls and a working close button', async () => {
+      const originalOverflow = document.body.style.overflow
+      const wrapper = mount(PdfViewer, {
+        props: {
+          src: 'https://api.test/media/lessons/lesson-big-reader.pdf',
+          title: 'Large Score.pdf',
+          defaultOpen: true,
+        },
+        global: { stubs: { teleport: true } },
+      })
+
+      await flushPromises()
+      await wrapper.get('[data-testid="pdf-expand-btn"]').trigger('click')
+      await flushPromises()
+
+      const shell = wrapper.get('[data-testid="pdf-fullscreen-shell"]')
+      expect(shell.classes()).toContain('fixed')
+      expect(shell.classes()).toContain('inset-0')
+      expect(shell.classes()).toContain('z-[80]')
+      expect(wrapper.get('[data-testid="pdf-fullscreen-canvas"]').exists()).toBe(true)
+      expect(wrapper.get('[data-testid="pdf-fullscreen-zoom-in"]').exists()).toBe(true)
+      expect(document.body.style.overflow).toBe('hidden')
+
+      await wrapper.get('[data-testid="pdf-fullscreen-close"]').trigger('click')
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      await flushPromises()
+      expect(wrapper.find('[data-testid="pdf-fullscreen-shell"]').exists()).toBe(false)
+      expect(document.body.style.overflow).toBe(originalOverflow)
     })
 
     it('renders a light canvas reader and offers real open/download links', async () => {

@@ -2,9 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
-import Modal from './Modal.vue'
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
+
+const MIN_ZOOM = 0.5
+const MAX_ZOOM = 3
+const ZOOM_STEP = 0.25
 
 const props = defineProps({
   src: { type: String, required: true },
@@ -23,9 +26,12 @@ const currentPage = ref(1)
 const pageCount = ref(0)
 const loadError = ref('')
 const isLoading = ref(false)
+const zoom = ref(1.25)
 const canvasRef = ref(null)
 const fullscreenCanvasRef = ref(null)
 let loadGeneration = 0
+let previousBodyOverflow = ''
+const renderTasks = new WeakMap()
 
 const formattedSize = computed(() => {
   if (!props.fileSizeBytes) return ''
@@ -51,6 +57,9 @@ const openSrc = computed(() => localBlobUrl.value || props.src)
 const effectiveDownloadSrc = computed(() => localBlobUrl.value || downloadSrc.value)
 const canGoPrevious = computed(() => currentPage.value > 1)
 const canGoNext = computed(() => currentPage.value < pageCount.value)
+const zoomPercent = computed(() => `${Math.round(zoom.value * 100)}%`)
+const canZoomIn = computed(() => zoom.value < MAX_ZOOM)
+const canZoomOut = computed(() => zoom.value > MIN_ZOOM)
 
 const downloadFileName = computed(() => {
   const clean = (props.title || 'course-material.pdf').replace(/[^\w.\- ]+/g, '_')
@@ -78,19 +87,46 @@ async function destroyDocument() {
   }
 }
 
+function cancelCanvasRender(canvas) {
+  const task = renderTasks.get(canvas)
+  if (task && typeof task.cancel === 'function') {
+    try {
+      task.cancel()
+    } catch (_) {
+      // The previous render already finished; a fresh render can start safely.
+    }
+  }
+  renderTasks.delete(canvas)
+}
+
 async function renderCanvas(canvas, pageNumber) {
-  const document = pdfDocument.value
-  if (!canvas || !document) return
+  const pdfDoc = pdfDocument.value
+  if (!canvas || !pdfDoc) return
 
   const context = canvas.getContext?.('2d')
   if (!context) return
 
-  const page = await document.getPage(pageNumber)
-  const viewport = page.getViewport({ scale: 1.25 })
-  canvas.width = Math.floor(viewport.width)
-  canvas.height = Math.floor(viewport.height)
+  cancelCanvasRender(canvas)
 
-  await page.render({ canvasContext: context, viewport }).promise
+  let task = null
+  try {
+    const page = await pdfDoc.getPage(pageNumber)
+    if (pdfDocument.value !== pdfDoc) return
+
+    const viewport = page.getViewport({ scale: zoom.value })
+    canvas.width = Math.floor(viewport.width)
+    canvas.height = Math.floor(viewport.height)
+
+    task = page.render({ canvasContext: context, viewport })
+    renderTasks.set(canvas, task)
+    await task.promise
+  } catch (error) {
+    if (error?.name !== 'RenderingCancelledException' && import.meta.env.DEV) {
+      console.warn('[PdfViewer] Unable to render page:', error)
+    }
+  } finally {
+    if (task && renderTasks.get(canvas) === task) renderTasks.delete(canvas)
+  }
 }
 
 async function renderVisiblePages() {
@@ -107,9 +143,54 @@ async function changePage(delta) {
   await renderVisiblePages()
 }
 
+function clampZoom(value) {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(value * 100) / 100))
+}
+
+async function changeZoom(delta) {
+  const next = clampZoom(zoom.value + delta)
+  if (next === zoom.value) return
+  zoom.value = next
+  await renderVisiblePages()
+}
+
+async function resetZoom() {
+  if (zoom.value === 1) return
+  zoom.value = 1
+  await renderVisiblePages()
+}
+
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
+
+function onFullscreenKeydown(event) {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    isFullscreen.value = false
+  }
+}
+
+function openFullscreen() {
+  isFullscreen.value = true
+}
+
+function closeFullscreen() {
+  isFullscreen.value = false
+}
+
+watch(isFullscreen, (open) => {
+  if (typeof document === 'undefined') return
+
+  if (open) {
+    previousBodyOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onFullscreenKeydown)
+  } else {
+    document.body.style.overflow = previousBodyOverflow
+    document.removeEventListener('keydown', onFullscreenKeydown)
+  }
+})
 
 async function prepareInlinePdf() {
   if (!props.src || typeof fetch !== 'function' || typeof URL.createObjectURL !== 'function') return
@@ -203,8 +284,14 @@ onMounted(async () => {
 
 onBeforeUnmount(async () => {
   loadGeneration += 1
+  if (canvasRef.value) cancelCanvasRender(canvasRef.value)
+  if (fullscreenCanvasRef.value) cancelCanvasRender(fullscreenCanvasRef.value)
   releaseLocalPdf()
   await destroyDocument()
+  if (isFullscreen.value) {
+    document.body.style.overflow = previousBodyOverflow
+    document.removeEventListener('keydown', onFullscreenKeydown)
+  }
 })
 </script>
 
@@ -274,8 +361,8 @@ onBeforeUnmount(async () => {
                 ? 'bg-navy-900 border-slate-700 text-slate-300 hover:text-white hover:border-slate-600'
                 : 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200',
             ]"
-            title="Read in full-screen modal"
-            @click="isFullscreen = true"
+            title="Open the PDF in a full-screen reader"
+            @click="openFullscreen"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -338,13 +425,13 @@ onBeforeUnmount(async () => {
         v-if="isOpen"
         :class="['text-[11px]', dark ? 'text-slate-400' : 'text-slate-500']"
       >
-        Use the page controls below to read the score. Open in New Tab and Download use the same loaded file.
+        Use the zoom and page controls below to read the score. Expand opens a full-screen reader with the same zoom level. Open in New Tab and Download use the same loaded file.
       </p>
     </div>
 
     <div
       v-if="isOpen"
-      :class="['w-full relative bg-slate-100', heightClass]"
+      :class="['w-full relative bg-slate-100 flex flex-col', heightClass]"
       data-testid="pdf-inline-container"
     >
       <div v-if="isLoading" class="absolute inset-0 flex items-center justify-center text-sm font-semibold text-slate-600">
@@ -362,77 +449,56 @@ onBeforeUnmount(async () => {
         </button>
       </div>
 
-      <div v-else class="w-full h-full overflow-auto flex flex-col items-center gap-3 p-4">
-        <canvas
-          ref="canvasRef"
-          data-testid="pdf-canvas"
-          class="max-w-full h-auto bg-white shadow-sm rounded border border-slate-200"
-        ></canvas>
-
-        <div v-if="pageCount > 0" class="sticky bottom-0 flex items-center gap-3 px-3 py-2 rounded-lg bg-white border border-slate-200 shadow-sm">
-          <button
-            type="button"
-            data-testid="pdf-prev-page"
-            :disabled="!canGoPrevious"
-            class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            @click="changePage(-1)"
-          >
-            Previous page
-          </button>
-          <span class="text-xs font-semibold text-slate-700">Page {{ currentPage }} of {{ pageCount }}</span>
-          <button
-            type="button"
-            data-testid="pdf-next-page"
-            :disabled="!canGoNext"
-            class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            @click="changePage(1)"
-          >
-            Next page
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <Modal :open="isFullscreen" :show="isFullscreen" max-width="max-w-6xl" @close="isFullscreen = false">
-      <div class="p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-700">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold uppercase text-xs">PDF Reader</span>
-            <h3 class="text-base sm:text-lg font-serif font-bold text-white truncate">{{ title }}</h3>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <a
-              :href="effectiveDownloadSrc"
-              :download="downloadFileName"
-              class="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer no-underline"
-            >
-              Download PDF
-            </a>
-            <a
-              :href="openSrc"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer no-underline"
-            >
-              Open in New Tab
-            </a>
-            <button type="button" class="btn btn-primary text-xs py-1.5 px-3 font-bold cursor-pointer" @click="isFullscreen = false">
-              Close Reader
-            </button>
-          </div>
-        </div>
-
-        <div class="w-full rounded-xl overflow-hidden border border-slate-700 bg-slate-100 min-h-[70vh] flex flex-col items-center gap-3 p-4">
-          <canvas
-            ref="fullscreenCanvasRef"
-            data-testid="pdf-fullscreen-canvas"
-            class="max-w-full h-auto bg-white shadow-sm rounded border border-slate-200"
-          ></canvas>
-
-          <div v-if="pageCount > 0" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-white border border-slate-200">
+      <template v-else>
+        <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white border-b border-slate-200">
+          <div class="flex items-center gap-1.5" role="group" aria-label="PDF zoom controls">
             <button
               type="button"
+              data-testid="pdf-zoom-out"
+              :disabled="!canZoomOut"
+              title="Zoom out"
+              aria-label="Zoom out"
+              class="w-8 h-8 rounded-md bg-slate-100 border border-slate-300 text-lg leading-none font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              @click="changeZoom(-ZOOM_STEP)"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              data-testid="pdf-zoom-reset"
+              title="Reset zoom to 100%"
+              aria-label="Reset zoom to 100%"
+              class="min-w-[3.5rem] px-2 py-1 rounded-md bg-white border border-slate-300 text-xs font-bold tabular-nums text-slate-700 hover:bg-slate-100 cursor-pointer"
+              @click="resetZoom"
+            >
+              {{ zoomPercent }}
+            </button>
+            <button
+              type="button"
+              data-testid="pdf-zoom-in"
+              :disabled="!canZoomIn"
+              title="Zoom in"
+              aria-label="Zoom in"
+              class="w-8 h-8 rounded-md bg-slate-100 border border-slate-300 text-lg leading-none font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              @click="changeZoom(ZOOM_STEP)"
+            >
+              +
+            </button>
+          </div>
+          <span class="text-[11px] text-slate-500 hidden sm:inline">Scroll to read — zoom is shared with the full-screen reader</span>
+        </div>
+
+        <div class="flex-1 min-h-0 w-full overflow-auto flex flex-col items-center gap-3 p-4">
+          <canvas
+            ref="canvasRef"
+            data-testid="pdf-canvas"
+            class="block h-auto bg-white shadow-sm rounded border border-slate-200"
+          ></canvas>
+
+          <div v-if="pageCount > 0" class="sticky bottom-0 flex items-center gap-3 px-3 py-2 rounded-lg bg-white border border-slate-200 shadow-sm">
+            <button
+              type="button"
+              data-testid="pdf-prev-page"
               :disabled="!canGoPrevious"
               class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               @click="changePage(-1)"
@@ -442,6 +508,7 @@ onBeforeUnmount(async () => {
             <span class="text-xs font-semibold text-slate-700">Page {{ currentPage }} of {{ pageCount }}</span>
             <button
               type="button"
+              data-testid="pdf-next-page"
               :disabled="!canGoNext"
               class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               @click="changePage(1)"
@@ -450,7 +517,144 @@ onBeforeUnmount(async () => {
             </button>
           </div>
         </div>
-      </div>
-    </Modal>
+      </template>
+    </div>
+
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <section
+          v-if="isFullscreen"
+          data-testid="pdf-fullscreen-shell"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="`Full screen PDF reader: ${title}`"
+          class="dashboard-light fixed inset-0 z-[80] flex flex-col bg-slate-100 text-slate-800"
+        >
+          <header class="shrink-0 flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 sm:px-5 bg-navy-950 border-b border-white/10 text-white">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold uppercase text-[10px] shrink-0">PDF Reader</span>
+              <h3 class="text-sm sm:text-base font-serif font-bold truncate" :title="title">{{ title }}</h3>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+              <div class="flex items-center gap-1.5" role="group" aria-label="PDF zoom controls">
+                <button
+                  type="button"
+                  data-testid="pdf-fullscreen-zoom-out"
+                  :disabled="!canZoomOut"
+                  title="Zoom out"
+                  aria-label="Zoom out"
+                  class="w-8 h-8 rounded-md bg-white/10 border border-white/20 text-lg leading-none font-bold text-white hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  @click="changeZoom(-ZOOM_STEP)"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  data-testid="pdf-fullscreen-zoom-reset"
+                  title="Reset zoom to 100%"
+                  aria-label="Reset zoom to 100%"
+                  class="min-w-[3.5rem] px-2 py-1 rounded-md bg-white/10 border border-white/20 text-xs font-bold tabular-nums text-white hover:bg-white/20 cursor-pointer"
+                  @click="resetZoom"
+                >
+                  {{ zoomPercent }}
+                </button>
+                <button
+                  type="button"
+                  data-testid="pdf-fullscreen-zoom-in"
+                  :disabled="!canZoomIn"
+                  title="Zoom in"
+                  aria-label="Zoom in"
+                  class="w-8 h-8 rounded-md bg-white/10 border border-white/20 text-lg leading-none font-bold text-white hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  @click="changeZoom(ZOOM_STEP)"
+                >
+                  +
+                </button>
+              </div>
+
+              <a
+                data-testid="pdf-fullscreen-download"
+                :href="effectiveDownloadSrc"
+                :download="downloadFileName"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 border border-white/20 text-white hover:bg-white/20 cursor-pointer no-underline"
+              >
+                Download PDF
+              </a>
+              <a
+                data-testid="pdf-fullscreen-open"
+                :href="openSrc"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 border border-white/20 text-white hover:bg-white/20 cursor-pointer no-underline"
+              >
+                Open in New Tab
+              </a>
+              <button
+                type="button"
+                data-testid="pdf-fullscreen-close"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 hover:bg-sky-400 cursor-pointer"
+                @click="closeFullscreen"
+              >
+                Close Reader
+              </button>
+            </div>
+          </header>
+
+          <div class="flex-1 min-h-0 w-full overflow-auto flex flex-col items-center gap-3 p-3 sm:p-5">
+            <div v-if="isLoading" class="flex items-center justify-center py-16 text-sm font-semibold text-slate-600">
+              Loading PDF…
+            </div>
+
+            <div v-else-if="loadError" class="flex flex-col items-center justify-center gap-3 p-6 text-center">
+              <p class="text-sm font-semibold text-red-700">{{ loadError }}</p>
+              <button
+                type="button"
+                class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                @click="prepareInlinePdf"
+              >
+                Retry
+              </button>
+            </div>
+
+            <template v-else>
+              <canvas
+                ref="fullscreenCanvasRef"
+                data-testid="pdf-fullscreen-canvas"
+                class="block h-auto bg-white shadow-lg rounded border border-slate-200"
+              ></canvas>
+
+              <div v-if="pageCount > 0" class="sticky bottom-0 flex items-center gap-3 px-3 py-2 rounded-lg bg-white border border-slate-200 shadow-sm">
+                <button
+                  type="button"
+                  data-testid="pdf-fullscreen-prev-page"
+                  :disabled="!canGoPrevious"
+                  class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  @click="changePage(-1)"
+                >
+                  Previous page
+                </button>
+                <span class="text-xs font-semibold text-slate-700">Page {{ currentPage }} of {{ pageCount }}</span>
+                <button
+                  type="button"
+                  data-testid="pdf-fullscreen-next-page"
+                  :disabled="!canGoNext"
+                  class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  @click="changePage(1)"
+                >
+                  Next page
+                </button>
+              </div>
+            </template>
+          </div>
+        </section>
+      </Transition>
+    </Teleport>
   </div>
 </template>
