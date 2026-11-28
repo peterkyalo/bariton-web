@@ -30,6 +30,14 @@ describe('Shared card and button system', () => {
     expect(css).toContain('.dashboard-light .adminlte-card-title svg')
   })
 
+  it('enhances the logged-in account chip and shared dashboard details', () => {
+    expect(css).toContain('.dashboard-light .dashboard-user-chip')
+    expect(css).toContain('.dashboard-light .dashboard-user-presence')
+    expect(css).toContain('.dashboard-light .dashboard-user-chip[aria-expanded="true"] .dashboard-user-chevron')
+    expect(css).toContain('.dashboard-light .dashboard-badge::before')
+    expect(css).toContain('.dashboard-light .dashboard-table tbody tr:hover td')
+  })
+
   it('does not apply hover washes to cards at rest and gives cards a hover state', () => {
     expect(css).toContain('.dashboard-light [class~="bg-emerald-500/10"]')
     expect(css).toContain('.dashboard-light [class~="bg-amber-500/10"]')

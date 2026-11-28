@@ -79,6 +79,17 @@ describe('Dashboard shells', () => {
     expect(topbar.text()).toContain('Test User')
   })
 
+  it('renders an enhanced account chip with role and presence dot', () => {
+    const wrapper = mountShell(StudentLayout)
+    const chip = wrapper.find('.dashboard-user-chip')
+
+    expect(chip.attributes('aria-haspopup')).toBe('menu')
+    expect(chip.text()).toContain('Test User')
+    expect(chip.text()).toContain('(Student)')
+    expect(chip.find('.dashboard-user-name').exists()).toBe(true)
+    expect(chip.find('.dashboard-user-presence').exists()).toBe(true)
+  })
+
   it('dismisses the drawer and user menu on Escape', async () => {
     const ui = useUiStore()
     ui.toggleSidebar(true)

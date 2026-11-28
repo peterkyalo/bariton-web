@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
@@ -12,6 +12,10 @@ const router = useRouter()
 const userMenuOpen = ref(false)
 const sidebarCollapsed = ref(false)
 const topbarHidden = ref(false)
+const userRoleLabel = computed(() => {
+  const role = auth.roles?.[0] || 'Staff'
+  return role.charAt(0).toUpperCase() + role.slice(1)
+})
 let lastScrollY = 0
 
 function handleDocumentScroll() {
@@ -223,16 +227,22 @@ function getMenuIcon(iconName) {
           <div class="relative">
             <button
               type="button"
-              class="dashboard-btn"
+              class="dashboard-btn dashboard-user-chip"
               aria-haspopup="menu"
               :aria-expanded="userMenuOpen ? 'true' : 'false'"
               @click="userMenuOpen = !userMenuOpen"
             >
-              <span class="dashboard-avatar flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
-                {{ auth.user?.name?.charAt(0) || 'U' }}
+              <span class="dashboard-user-avatar-wrap relative">
+                <span class="dashboard-avatar flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
+                  {{ auth.user?.name?.charAt(0) || 'U' }}
+                </span>
+                <span class="dashboard-user-presence" aria-hidden="true"></span>
               </span>
-              <span class="hidden text-sm font-semibold md:inline">{{ auth.user?.name }}</span>
-              <svg class="hidden h-3.5 w-3.5 md:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <span class="dashboard-user-meta hidden text-left md:flex">
+                <span class="dashboard-user-name">{{ auth.user?.name }}</span>
+                <span class="dashboard-user-role">({{ userRoleLabel }})</span>
+              </span>
+              <svg class="dashboard-user-chevron hidden h-3.5 w-3.5 md:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>

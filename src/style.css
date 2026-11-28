@@ -2015,6 +2015,149 @@ button:not(:disabled),
     color: var(--dashboard-accent-ink) !important;
   }
 
+  /* Shared micro-interactions that give every workspace a consistent feel. */
+  .dashboard-light .dashboard-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -14px rgb(15 23 42 / 0.7) !important;
+  }
+
+  .dashboard-light .dashboard-alert {
+    border-radius: 0.75rem !important;
+    box-shadow: inset 3px 0 0 var(--brand-primary) !important;
+  }
+
+  .dashboard-light .dashboard-alert-danger {
+    box-shadow: inset 3px 0 0 #dc2626 !important;
+  }
+
+  .dashboard-light .dashboard-badge {
+    gap: 0.35rem;
+  }
+
+  .dashboard-light .dashboard-badge::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background-color: #9ca3af;
+  }
+
+  .dashboard-light .dashboard-badge-accent::before {
+    background-color: var(--brand-primary);
+  }
+
+  .dashboard-light .dashboard-badge-success::before {
+    background-color: #059669;
+  }
+
+  .dashboard-light .dashboard-badge-info::before {
+    background-color: #2563eb;
+  }
+
+  .dashboard-light .dashboard-badge-warning::before {
+    background-color: #d97706;
+  }
+
+  .dashboard-light .dashboard-badge-danger::before {
+    background-color: #dc2626;
+  }
+
+  .dashboard-light .dashboard-table th {
+    border-bottom: 1px solid var(--dashboard-line) !important;
+  }
+
+  .dashboard-light .dashboard-table tbody tr:nth-child(even) td {
+    background-color: #fcfcfd !important;
+  }
+
+  .dashboard-light .dashboard-table tbody tr:hover td {
+    background-color: #fffdf8 !important;
+  }
+
+  .dashboard-light .dashboard-state {
+    background: linear-gradient(135deg, #ffffff 0%, #fffdf8 100%) !important;
+  }
+
+  /* Enhanced account chip on the right of the control bar. */
+  .dashboard-light .dashboard-user-chip {
+    gap: 0.55rem;
+    border-color: color-mix(in srgb, var(--brand-primary) 22%, var(--dashboard-line)) !important;
+    border-radius: 9999px !important;
+    background: linear-gradient(90deg, #ffffff 0%, #fffdf8 100%) !important;
+    padding: 0.3rem 0.55rem 0.3rem 0.35rem !important;
+    box-shadow: 0 6px 18px -14px rgb(15 23 42 / 0.7) !important;
+  }
+
+  .dashboard-light .dashboard-user-chip:hover {
+    transform: translateY(-1px);
+    border-color: var(--brand-primary) !important;
+    background: #fffdf8 !important;
+  }
+
+  .dashboard-light .dashboard-user-avatar-wrap {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  .dashboard-light .dashboard-user-chip .dashboard-avatar {
+    width: 1.85rem !important;
+    height: 1.85rem !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand-primary) 35%, white) !important;
+  }
+
+  .dashboard-light .dashboard-user-presence {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 0.55rem;
+    height: 0.55rem;
+    border: 2px solid #ffffff !important;
+    border-radius: 999px;
+    background-color: #059669 !important;
+    box-shadow: 0 0 0 1px #d1fae5 !important;
+  }
+
+  .dashboard-light .dashboard-user-meta {
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .dashboard-light .dashboard-user-name {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .dashboard-light .dashboard-user-role {
+    margin-top: 0.1rem;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+
+  .dashboard-light .dashboard-user-chevron {
+    opacity: 0.5;
+    transition: transform 160ms ease !important;
+  }
+
+  .dashboard-light .dashboard-user-chip[aria-expanded="true"] .dashboard-user-chevron {
+    transform: rotate(180deg);
+  }
+
+  .dashboard-light .dashboard-menu-identity {
+    margin: 0.25rem;
+    border-radius: 0.5rem !important;
+    background: linear-gradient(90deg, #fffdf8 0%, #ffffff 100%) !important;
+    padding: 0.65rem 0.75rem;
+  }
+
   /* Light scrollbars for panels and long staff menus. */
   .dashboard-light ::-webkit-scrollbar {
     width: 8px;
