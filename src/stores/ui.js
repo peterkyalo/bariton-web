@@ -2,6 +2,13 @@ import { defineStore } from 'pinia'
 
 let nextId = 1
 
+const defaultTitles = {
+  success: 'All set',
+  error: 'Something went wrong',
+  warning: 'Please note',
+  info: 'Good to know',
+}
+
 export const useUiStore = defineStore('ui', {
   state: () => ({
     toasts: [],
@@ -9,9 +16,19 @@ export const useUiStore = defineStore('ui', {
   }),
 
   actions: {
-    toast(message, type = 'success', timeout = 4000) {
+    toast(message, type = 'success', timeout = 4000, options = {}) {
       const id = nextId++
-      this.toasts.push({ id, message, type })
+      const normalizedType = defaultTitles[type] ? type : 'info'
+      const title = options.title || defaultTitles[normalizedType]
+
+      this.toasts.push({
+        id,
+        type: normalizedType,
+        title,
+        message: message || '',
+        timeout,
+      })
+
       if (timeout) setTimeout(() => this.dismiss(id), timeout)
       return id
     },
@@ -20,9 +37,15 @@ export const useUiStore = defineStore('ui', {
       if (typeof payload === 'string') {
         return this.toast(payload)
       }
-      const { type = 'info', title = '', message = '', timeout = 4000 } = payload
-      const text = title ? (message ? `${title}: ${message}` : title) : message
-      return this.toast(text, type, timeout)
+      const {
+        type = 'info',
+        title = '',
+        message = '',
+        detail = '',
+        timeout = 4000,
+      } = payload
+
+      return this.toast(detail || message, type, timeout, { title })
     },
     dismiss(id) {
       this.toasts = this.toasts.filter((t) => t.id !== id)

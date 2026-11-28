@@ -103,17 +103,13 @@
         </div>
 
         <!-- Error state -->
-        <div
+        <PublicErrorState
           v-else-if="coursesStore.error"
-          role="alert"
-          class="catalog-card mx-auto max-w-xl rounded-2xl border border-rose-200 bg-white px-6 py-12 text-center shadow-sm"
-        >
-          <h3 class="font-serif text-xl font-bold text-slate-900">We couldn't load the catalog</h3>
-          <p class="mt-2 text-sm text-slate-600">{{ coursesStore.error }}</p>
-          <button type="button" class="catalog-cta mt-6 rounded-xl px-6 py-2.5 text-sm font-bold" @click="resetFilters">
-            Try Again
-          </button>
-        </div>
+          title="We couldn't load the catalog"
+          :message="coursesStore.error"
+          retry-label="Try Again"
+          @retry="resetFilters"
+        />
 
         <!-- Empty state -->
         <div
@@ -245,6 +241,7 @@ import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCoursesStore } from '@/stores/courses'
 import { resolveMediaUrl, extractFirstImageUrl, stripRichTextToPlain } from '@/lib/richText'
+import PublicErrorState from '@/components/ui/PublicErrorState.vue'
 
 const coursesStore = useCoursesStore()
 const searchQuery = ref('')

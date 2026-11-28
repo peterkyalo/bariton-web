@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTutoringStore } from '../../stores/tutoring'
 import { useAuthStore } from '../../stores/auth'
+import PublicErrorState from '@/components/ui/PublicErrorState.vue'
 
 const router = useRouter()
 const tutoringStore = useTutoringStore()
@@ -11,16 +12,18 @@ const authStore = useAuthStore()
 const loading = ref(false)
 const selectedCurrency = ref('KES')
 
-onMounted(async () => {
+async function loadPackages() {
   loading.value = true
   try {
     await tutoringStore.fetchPackages()
-  } catch (e) {
+  } catch {
     // handled in store
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadPackages)
 
 const packages = computed(() => tutoringStore.packages)
 
@@ -118,14 +121,15 @@ function handleBookPackage(pkg) {
         </div>
 
         <!-- Error -->
-        <div
+        <PublicErrorState
           v-else-if="tutoringStore.error"
-          role="alert"
-          class="catalog-card mx-auto max-w-xl rounded-2xl border border-rose-200 bg-white px-6 py-14 text-center shadow-sm"
-        >
-          <h2 class="font-serif text-xl font-bold text-slate-900">We couldn't load tutoring packages</h2>
-          <p class="mt-2 text-sm text-slate-600">{{ tutoringStore.error }}</p>
-        </div>
+          title="We couldn't load tutoring packages"
+          :message="tutoringStore.error"
+          retry-label="Try Again"
+          back-href="/"
+          back-label="Return Home"
+          @retry="loadPackages"
+        />
 
         <!-- Packages -->
         <div v-else-if="packages.length > 0" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -38,14 +38,15 @@
       </div>
 
       <!-- Error -->
-      <div
+      <PublicErrorState
         v-else-if="eventsStore.error"
-        role="alert"
-        class="catalog-card mx-auto max-w-xl rounded-2xl border border-rose-200 bg-white px-6 py-14 text-center shadow-sm"
-      >
-        <h2 class="font-serif text-xl font-bold text-slate-900">We couldn't load upcoming events</h2>
-        <p class="mt-2 text-sm text-slate-600">{{ eventsStore.error }}</p>
-      </div>
+        title="We couldn't load upcoming events"
+        :message="eventsStore.error"
+        retry-label="Try Again"
+        back-href="/"
+        back-label="Return Home"
+        @retry="loadEvents"
+      />
 
       <!-- Empty -->
       <div
@@ -175,12 +176,19 @@
 <script setup>
 import { onMounted } from 'vue';
 import { useEventsStore } from '../../stores/events';
+import PublicErrorState from '@/components/ui/PublicErrorState.vue';
 
 const eventsStore = useEventsStore();
 
-onMounted(async () => {
-  await eventsStore.fetchEvents();
-});
+async function loadEvents() {
+  try {
+    await eventsStore.fetchEvents();
+  } catch {
+    // The store exposes the error state rendered above.
+  }
+}
+
+onMounted(loadEvents);
 
 function formatCurrency(cents) {
   return (cents / 100).toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });

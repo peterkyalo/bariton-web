@@ -1,7 +1,7 @@
 # Bariton Web Frontend State & Architecture
 
 **Current Phase Completed**: Phase 9 (CMS engine, public website templates, and light workspaces for all role dashboards).  
-**Platform Status**: All 9 Phases Complete. 129 Vitest tests pass across 23 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
+**Platform Status**: All 9 Phases Complete. 132 Vitest tests pass across 24 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
 **Last Updated**: November 2026
 
 ---
@@ -11,7 +11,7 @@
 - **Routing**: Vue Router 4 with navigation guards enforcing authentication, permissions, and 2FA compliance.
 - **State Management**: Pinia (`useAuthStore`, `useCoursesStore`, `useOrdersStore`, `useAssignmentsStore`, `useExamsStore`, `useEventsStore`, `useTutoringStore`, `useDashboardStore`, `useNotificationTemplateStore`, `useUsersStore`, `useSettingsStore`, `useAuditStore`, `useUiStore`).
 - **Styling**: Tailwind CSS v4 via `@tailwindcss/vite` with Bariton bespoke luxury brand system.
-- **HTTP Client**: Axios with `withCredentials: true`, CSRF bootstrap, 419 session refresh, 423 2FA interceptor, and global error toasts.
+- **HTTP Client**: Axios with `withCredentials: true`, CSRF bootstrap, 419 session refresh, 423 2FA interceptor, and global notifications. Structured toasts use white cards with status icons/titles/progress; public catalog failures use a shared retry panel (`PublicErrorState.vue`) instead of a bare "Server Error" line.
 - **Pricing & Currency**: `src/lib/pricing.js` supporting dual currency display (KES & USD with rounding up to the next cent) and bundle upgrade calculation.
 
 ---
@@ -83,8 +83,8 @@
 
 ## 3. Automated Tests & Build Verification
 - **Test Runner**: Vitest 5.x (Frontend) & Pest PHP 3.x (Backend)
-- **Frontend Test Files**: 23 passed (23)
-- **Frontend Unit & Component Tests**: 129 passed (129), including dedicated view test suites for:
+- **Frontend Test Files**: 24 passed (24)
+- **Frontend Unit & Component Tests**: 132 passed (132), including dedicated view test suites for:
   - Finance Operations (`FinanceCashEntryView.vue`, `FinancePaymentsView.vue`, `FinanceRefundsView.vue`)
   - Academic Assessment & Credentials (`CertificateVerificationView.vue`, `StudentCertificatesView.vue`, `InstructorGradingQueueView.vue`, `StudentAssignmentView.vue`)
   - Physical Bootcamps & Workshops (`EventsCatalogView.vue`, `StudentEventBookingsView.vue`, `CoordinatorEventAttendeesView.vue`)
@@ -94,6 +94,7 @@
   - Public Landing Theme & Accessibility (`landing_page.test.js`)
   - Modernized Public Pages (`public_pages.test.js`) — footer contact actions, labelled contact fields, CMS slug changes, verification failures
   - Dashboard Data Contracts (`dashboard_data_contracts.test.js`) — minor-unit money, gateway/status fields, EAT date defaults, light coordinator shell
+  - Notification UI (`notification_ui.test.js`) — structured toasts and friendly retry panels for catalog/tutoring load failures
 - **Backend Pest Feature Tests**: 94 passed (94) across 785 assertions with 0 failures across all phases, end-to-end integration walkthroughs, CMS endpoints, and security/contract regressions.
 - **Pass Rate**: 100%
 - **Production Build**: Clean bundle in `dist/` built in **~4s** (large PDF worker chunks are intentionally lazy-loaded).
