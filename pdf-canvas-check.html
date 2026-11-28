@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDF canvas audit</title>
+  </head>
+  <body style="margin:0;padding:24px;font-family:Arial,sans-serif;background:#fff">
+    <div id="app"></div>
+    <script type="module">
+      import { createApp, h } from 'vue'
+      import PdfViewer from '/src/components/ui/PdfViewer.vue'
+
+      createApp({
+        render: () => h(PdfViewer, {
+          src: 'http://127.0.0.1:8000/api/v1/media/lessons/788e0abd-408f-455d-be84-2dbc2b46a2ae?expires=1795866147&signature=aab352ec44037b2664ebf321169f12c67792a02f2b3212c055a42cf67830834f',
+          title: 'DETAILED MDAS ADVERT 22.09.2026.pdf',
+          fileSizeBytes: 829693,
+          dark: false,
+          defaultOpen: true,
+        }),
+      }).mount('#app')
+    </script>
+  </body>
+</html>
