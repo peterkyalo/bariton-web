@@ -32,15 +32,15 @@ function formatDate(d) {
 <template>
   <div class="dashboard-light space-y-8">
     <!-- Header Hero Banner -->
-    <div class="glass p-6 sm:p-8 border-brass-400/20 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div class="dashboard-hero glass p-6 sm:p-8 border-brass-400/20 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-2">
+        <div class="dashboard-badge dashboard-badge-info inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-2">
           Physical Events & Bootcamps Coordination
         </div>
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+        <h1 class="dashboard-page-title text-2xl sm:text-3xl font-semibold tracking-tight text-white">
           Events Command Center: {{ auth.user?.name }}
         </h1>
-        <p class="text-xs text-ink-300 mt-1 max-w-xl">
+        <p class="dashboard-page-subtitle text-xs text-ink-300 mt-1 max-w-xl">
           Supervise physical masterclasses, track real-time venue seat capacities, monitor campus accommodation packages, and check in attendees at venue reception.
         </p>
       </div>
@@ -48,7 +48,7 @@ function formatDate(d) {
       <div class="flex items-center gap-3">
         <RouterLink
           to="/coordinator/events"
-          class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg transition-all flex items-center gap-2"
+          class="dashboard-btn dashboard-btn-primary px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg transition-all flex items-center gap-2"
         >
           <span>Attendee Check-In Roster</span>
           <span>📋</span>

@@ -1,7 +1,7 @@
 # Bariton Web Frontend State & Architecture
 
 **Current Phase Completed**: Phase 9 (CMS engine, public website templates, and light workspaces for all role dashboards).  
-**Platform Status**: All 9 Phases Complete. 132 Vitest tests pass across 24 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
+**Platform Status**: All 9 Phases Complete. 135 Vitest tests pass across 25 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
 **Last Updated**: November 2026
 
 ---
@@ -83,13 +83,14 @@
 
 ## 3. Automated Tests & Build Verification
 - **Test Runner**: Vitest 5.x (Frontend) & Pest PHP 3.x (Backend)
-- **Frontend Test Files**: 24 passed (24)
-- **Frontend Unit & Component Tests**: 132 passed (132), including dedicated view test suites for:
+- **Frontend Test Files**: 25 passed (25)
+- **Frontend Unit & Component Tests**: 135 passed (135), including dedicated view test suites for:
   - Finance Operations (`FinanceCashEntryView.vue`, `FinancePaymentsView.vue`, `FinanceRefundsView.vue`)
   - Academic Assessment & Credentials (`CertificateVerificationView.vue`, `StudentCertificatesView.vue`, `InstructorGradingQueueView.vue`, `StudentAssignmentView.vue`)
   - Physical Bootcamps & Workshops (`EventsCatalogView.vue`, `StudentEventBookingsView.vue`, `CoordinatorEventAttendeesView.vue`)
   - One-on-One Tutoring & Shifts (`TutoringPackagesView.vue`, `StudentTutoringView.vue`, `InstructorTutoringScheduleView.vue`)
   - Multi-Role Dashboards & CMS Engine (`AdminDashboardView.vue`, `FinanceDashboardView.vue`, `ContactView.vue`, `CmsPagesListView.vue`)
+  - Dashboard Shells & Accessibility (`dashboard_shells.test.js`) — semantic shell classes, collapsible sidebar, Escape dismissal, nested-route active states
   - Light Dashboard Theme & Error States (`dashboard_theme_and_errors.test.js`)
   - Public Landing Theme & Accessibility (`landing_page.test.js`)
   - Modernized Public Pages (`public_pages.test.js`) — footer contact actions, labelled contact fields, CMS slug changes, verification failures
@@ -105,6 +106,7 @@
 - **Typography Tokens**:
   - Site-wide `--font-sans`, `--font-display`, `--font-serif`, and `--font-mono` are intentionally mapped to `"Times New Roman", Times, serif` for a consistent conservatory voice.
   - Every page rendered by `GuestLayout` receives the `.public-shell` layer: `--landing-font-ui` (`Inter`/`Segoe UI`/system sans) for body, controls, and metadata, and `--landing-font-display` (Iowan Old Style/Palatino/Georgia serif) for headings, on a warm ivory/navy/brass canvas. Shared primitives (`.landing-container`, `.landing-panel`, `.landing-card`, `.landing-btn-*`) keep the landing, about, contact, team, testimonial, CMS, catalogue, and verification pages visually consistent. Dashboards remain scoped to `.dashboard-light`.
+  - Every page rendered by `StudentLayout` or `StaffLayout` receives the `.dashboard-light` layer: `--dashboard-font-ui` (modern system sans) for body and controls, `--dashboard-font-display` (Iowan Old Style/Palatino serif) for titles, tabular numerals for metrics, and white/black surfaces with brass accents. Shared primitives (`.dashboard-shell`, `.dashboard-sidebar`, `.dashboard-topbar`, `.dashboard-btn-*`, `.dashboard-badge-*`, `.dashboard-panel`, `.dashboard-table`) unify all five role dashboards.
 - **Color Palette & Aliases**:
   - **Midnight Sapphire / Ink Canvas**: `--color-ink-950` (`#070a16`), `--color-ink-900` (`#0b1020`), `--color-ink-850` (`#10162b`), `--color-ink-800` (`#151c36`).
   - **Navy Aliases**: `--color-navy-*` tokens mapped 1:1 to `--color-ink-*` to eliminate missing token fallbacks across 14+ views.

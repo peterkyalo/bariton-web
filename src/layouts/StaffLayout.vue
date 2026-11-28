@@ -11,6 +11,17 @@ const router = useRouter()
 
 const sidebarFilter = ref('')
 const userMenuOpen = ref(false)
+const sidebarCollapsed = ref(false)
+
+function toggleSidebar() {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  ui.toggleSidebar(!ui.sidebarOpen)
+}
+
+function handleEscape() {
+  userMenuOpen.value = false
+  ui.toggleSidebar(false)
+}
 
 async function handleLogout() {
   await auth.logout()
@@ -19,7 +30,16 @@ async function handleLogout() {
 }
 
 function isActive(to) {
-  if (to.name && route.name === to.name) return true
+  if (!to) return false
+  if (typeof to === 'string') {
+    return route.path === to || route.path.startsWith(`${to}/`)
+  }
+  if (to.name) {
+    const currentName = String(route.name || '')
+    const targetName = String(to.name)
+    if (currentName === targetName || currentName.startsWith(`${targetName}.`)) return true
+    return (route.matched || []).some((matched) => String(matched.name) === targetName)
+  }
   return false
 }
 
@@ -68,238 +88,183 @@ const filteredMenu = computed(() => {
 
 <template>
   <div
-    class="dashboard-light min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#060913] via-[#091022] to-[#0c152c] text-slate-100 font-serif"
+    class="dashboard-light dashboard-shell flex min-h-screen flex-col lg:flex-row"
+    @keydown.escape.window="handleEscape"
   >
-    <!-- Mobile Drawer Overlay -->
+    <!-- Mobile drawer scrim -->
     <div
       v-if="ui.sidebarOpen"
-      class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm lg:hidden"
+      class="fixed inset-0 z-40 bg-black/50 lg:hidden"
       @click="ui.toggleSidebar(false)"
     ></div>
 
-    <!-- ============================================== -->
-    <!-- ADMINLTE 4: MAIN SIDEBAR (sidebar-dark)        -->
-    <!-- ============================================== -->
+    <!-- Left sidebar -->
     <aside
-      class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0a1022]/95 backdrop-blur-xl border-r border-amber-500/15 flex flex-col transition-transform duration-300 lg:static lg:translate-x-0 shadow-2xl"
-      :class="ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+      id="dashboard-sidebar"
+      class="dashboard-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-all duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+      :class="[ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full', { 'is-collapsed': sidebarCollapsed }]"
     >
-      <!-- Brand Logo Header -->
-      <div class="h-16 px-4 border-b border-slate-800/80 flex items-center justify-between bg-gradient-to-r from-[#070b18] to-[#0d152b]">
-        <RouterLink to="/" class="flex items-center gap-3 group">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 flex items-center justify-center font-bold text-slate-950 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
-            ♬
-          </div>
-          <div>
+      <div class="dashboard-sidebar-header flex h-16 shrink-0 items-center justify-between border-b px-4">
+        <RouterLink to="/" class="group flex items-center gap-3">
+          <div class="dashboard-brand-mark flex h-9 w-9 items-center justify-center rounded-xl text-base font-bold">♬</div>
+          <div class="dashboard-sidebar-label">
             <div class="flex items-center gap-1.5">
-              <span class="font-bold text-base tracking-wider text-white uppercase leading-none">Bariton</span>
-              <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 tracking-wider">
-                Staff
-              </span>
+              <span class="text-base font-bold uppercase leading-none tracking-wide">Bariton</span>
+              <span class="dashboard-chip px-1.5 py-0.5 text-[9px]">Staff</span>
             </div>
-            <span class="text-[10px] font-semibold tracking-widest uppercase text-amber-400/80 block mt-0.5">Conservatory</span>
+            <span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-widest opacity-55">Conservatory</span>
           </div>
         </RouterLink>
-
         <button
           type="button"
+          class="dashboard-btn dashboard-btn-icon lg:hidden"
           aria-label="Close menu"
-          class="lg:hidden p-1.5 text-slate-400 hover:text-white"
           @click="ui.toggleSidebar(false)"
         >
           ✕
         </button>
       </div>
 
-      <!-- User Panel (AdminLTE 4) -->
-      <div class="p-3.5 border-b border-slate-800/80 bg-[#0c1428]/90">
-        <div class="flex items-center gap-3">
-          <div class="relative shrink-0">
-            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-bold flex items-center justify-center text-sm shadow-md ring-2 ring-amber-400/25">
-              {{ auth.user?.name?.charAt(0) || 'U' }}
-            </div>
-            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-slate-900" title="Online"></span>
+      <!-- User card -->
+      <div class="dashboard-user-card m-3 flex shrink-0 items-center gap-3 rounded-xl border p-3">
+        <div class="relative shrink-0">
+          <div class="dashboard-avatar flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold">
+            {{ auth.user?.name?.charAt(0) || 'U' }}
           </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-sm font-bold text-white truncate">{{ auth.user?.name }}</div>
-            <div class="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Online · {{ auth.roles?.[0] || 'Staff' }}</span>
-            </div>
-          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" title="Online"></span>
+        </div>
+        <div class="dashboard-sidebar-label min-w-0 flex-1">
+          <div class="truncate text-sm font-bold">{{ auth.user?.name }}</div>
+          <div class="dashboard-muted truncate text-[11px]">Online · {{ auth.roles?.[0] || 'Staff' }}</div>
         </div>
       </div>
 
-      <!-- Quick Search In Sidebar -->
-      <div class="p-2.5 border-b border-slate-800/60">
+      <!-- Menu search -->
+      <div class="dashboard-sidebar-label border-b px-3 pb-3">
         <div class="relative">
           <input
             v-model="sidebarFilter"
             type="text"
             aria-label="Search menu"
             placeholder="Search menu..."
-            class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60 transition"
+            class="dashboard-input pr-9"
           />
-          <span class="absolute right-2.5 top-2 text-slate-500 text-xs">🔍</span>
+          <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs opacity-55" aria-hidden="true">⌕</span>
         </div>
       </div>
 
-      <!-- AdminLTE 4 Sidebar Navigation Menu -->
-      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+      <!-- Navigation -->
+      <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Staff menu">
         <div v-for="section in filteredMenu" :key="section.title" class="space-y-1">
-          <!-- Section Header -->
-          <div class="px-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400/70 mb-1.5">
-            {{ section.title }}
-          </div>
-
-          <!-- Menu Items -->
+          <div class="dashboard-section-label px-3">{{ section.title }}</div>
           <RouterLink
             v-for="item in section.items"
             :key="item.label"
             :to="item.to"
-            class="flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-200 group border"
-            :class="[
-              isActive(item.to)
-                ? 'bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border-amber-400/35 text-amber-200 font-bold shadow-sm'
-                : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60',
-              { 'dashboard-nav-active': isActive(item.to) },
-            ]"
+            class="dashboard-nav-link"
+            :class="{ 'is-active': isActive(item.to) }"
+            :aria-current="isActive(item.to) ? 'page' : null"
             @click="ui.toggleSidebar(false)"
           >
-            <svg
-              class="w-4 h-4 shrink-0 transition-colors"
-              :class="isActive(item.to) ? 'text-amber-400' : 'text-slate-400 group-hover:text-amber-300'"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="getMenuIcon(item.icon)" />
-            </svg>
+            <span class="dashboard-nav-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="getMenuIcon(item.icon)" />
+              </svg>
+            </span>
             <span class="truncate">{{ item.label }}</span>
           </RouterLink>
         </div>
+        <p v-if="!filteredMenu.length" class="dashboard-state px-3 py-6 text-xs">No menu items match “{{ sidebarFilter }}”.</p>
       </nav>
 
-      <!-- Sidebar Footer (System Version & Logout) -->
-      <div class="p-3 border-t border-slate-800/80 bg-[#070b18] flex items-center justify-between text-xs">
-        <RouterLink to="/profile" class="text-slate-400 hover:text-amber-300 transition flex items-center gap-1.5 font-medium">
-          <span>⚙</span>
-          <span>Preferences</span>
+      <div class="dashboard-sidebar-footer flex shrink-0 items-center justify-between gap-2 border-t p-3">
+        <RouterLink to="/profile" class="dashboard-btn flex-1" title="Preferences">
+          <span aria-hidden="true">⚙</span>
+          <span class="dashboard-sidebar-label">Preferences</span>
         </RouterLink>
-        <button
-          type="button"
-          class="text-rose-400 hover:text-rose-300 transition flex items-center gap-1 font-bold"
-          title="Sign Out"
-          @click="handleLogout"
-        >
-          <span>Sign Out</span>
-          <span>⏻</span>
+        <button type="button" class="dashboard-btn dashboard-btn-icon" title="Sign Out" aria-label="Sign Out" @click="handleLogout">
+          <span aria-hidden="true">⏻</span>
         </button>
       </div>
     </aside>
 
-    <!-- ============================================== -->
-    <!-- CONTENT WRAPPER WITH TOP NAVBAR                -->
-    <!-- ============================================== -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- AdminLTE 4 Top Navbar (app-header) -->
-      <header class="h-16 border-b border-slate-800/80 bg-[#080d1d]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-sm">
-        <!-- Left: Toggle & Quick Links -->
-        <div class="flex items-center gap-4">
+    <!-- Content -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="dashboard-topbar sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6">
+        <div class="flex items-center gap-3">
           <button
             type="button"
-            class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"
-            @click="ui.toggleSidebar(!ui.sidebarOpen)"
+            class="dashboard-btn dashboard-btn-icon"
             title="Toggle Sidebar"
             aria-label="Toggle sidebar"
+            aria-controls="dashboard-sidebar"
+            :aria-expanded="!sidebarCollapsed ? 'true' : 'false'"
+            @click="toggleSidebar"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-
-          <nav class="hidden sm:flex items-center gap-3 text-sm font-medium text-slate-300">
-            <RouterLink to="/" class="hover:text-amber-300 transition">Public Site</RouterLink>
-            <span class="text-slate-700">|</span>
-            <RouterLink to="/courses" class="hover:text-amber-300 transition">Catalog</RouterLink>
-            <span class="text-slate-700">|</span>
-            <RouterLink to="/events" class="hover:text-amber-300 transition">Events</RouterLink>
+          <nav class="hidden items-center gap-4 sm:flex" aria-label="Quick links">
+            <RouterLink to="/" class="dashboard-topbar-link" :class="{ 'is-active': route.path === '/' }">Public Site</RouterLink>
+            <RouterLink to="/courses" class="dashboard-topbar-link" :class="{ 'is-active': route.path.startsWith('/courses') }">Catalog</RouterLink>
+            <RouterLink to="/events" class="dashboard-topbar-link" :class="{ 'is-active': route.path.startsWith('/events') }">Events</RouterLink>
           </nav>
         </div>
 
-        <!-- Right: Notifications, Quick Search, User Menu -->
-        <div class="flex items-center gap-3">
-          <!-- Notification Bell Mockup -->
-          <RouterLink
-            to="/admin/notifications"
-            class="relative p-1.5 text-slate-400 hover:text-white transition"
-            title="Notifications"
-            aria-label="Notifications"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="flex items-center gap-2">
+          <RouterLink to="/admin/notifications" class="dashboard-btn dashboard-btn-icon relative" title="Notifications" aria-label="Notifications">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
-            <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-blue-500"></span>
+            <span class="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-blue-500"></span>
           </RouterLink>
 
-          <!-- User Profile Dropdown -->
           <div class="relative">
             <button
               type="button"
+              class="dashboard-btn"
+              aria-haspopup="menu"
+              :aria-expanded="userMenuOpen ? 'true' : 'false'"
               @click="userMenuOpen = !userMenuOpen"
-              class="flex items-center gap-2 p-1 rounded-lg hover:bg-slate-800 transition"
             >
-              <div class="w-7 h-7 rounded-full bg-brass-400 text-slate-950 font-bold flex items-center justify-center text-xs">
+              <span class="dashboard-avatar flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
                 {{ auth.user?.name?.charAt(0) || 'U' }}
-              </div>
-              <span class="hidden md:inline text-xs font-semibold text-white">{{ auth.user?.name }}</span>
-              <svg class="w-3.5 h-3.5 text-slate-400 hidden md:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              </span>
+              <span class="hidden text-sm font-semibold md:inline">{{ auth.user?.name }}</span>
+              <svg class="hidden h-3.5 w-3.5 md:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
-
-            <!-- Dropdown Menu -->
             <div
               v-if="userMenuOpen"
+              role="menu"
               @click="userMenuOpen = false"
-              class="absolute right-0 mt-2 w-48 bg-[#0f172a] border border-slate-800 rounded-xl shadow-2xl py-1 z-50 text-xs"
+              class="dashboard-user-menu absolute right-0 top-full z-50 mt-2 py-1"
             >
-              <div class="px-3 py-2 border-b border-slate-800">
-                <p class="font-semibold text-white">{{ auth.user?.name }}</p>
-                <p class="text-[10px] text-slate-400 truncate">{{ auth.user?.email }}</p>
+              <div class="border-b px-3 py-2">
+                <p class="text-xs font-semibold">{{ auth.user?.name }}</p>
+                <p class="dashboard-muted truncate text-[10px]">{{ auth.user?.email }}</p>
               </div>
-              <RouterLink to="/profile" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                Profile & 2FA Security
-              </RouterLink>
-              <div class="border-t border-slate-800 my-1"></div>
-              <button
-                @click="handleLogout"
-                class="w-full text-left px-3 py-2 text-rose-400 hover:bg-rose-500/10 transition flex items-center justify-between"
-              >
+              <RouterLink to="/profile" class="dashboard-menu-item">Profile & 2FA Security</RouterLink>
+              <button type="button" class="dashboard-menu-item flex w-full justify-between" @click="handleLogout">
                 <span>Sign Out</span>
-                <span>⏻</span>
+                <span aria-hidden="true">⏻</span>
               </button>
             </div>
           </div>
         </div>
       </header>
 
-      <!-- Mandatory 2FA Reminder Banner -->
-      <div
-        v-if="auth.needsTwoFactorSetup"
-        class="bg-rose-500/15 border-b border-rose-500/30 px-4 py-2 text-xs text-rose-300 flex flex-wrap items-center justify-between gap-2"
-      >
-        <div class="flex items-center gap-2">
-          <span>🔒</span>
-          <span>Security Alert: Two-Factor Authentication (TOTP) is required for staff roles. Most operations remain locked until configured.</span>
-        </div>
-        <RouterLink to="/profile" class="px-3 py-1 rounded bg-rose-500 text-white font-bold text-xs hover:bg-rose-400 transition">
-          Configure 2FA
-        </RouterLink>
+      <div v-if="auth.needsTwoFactorSetup" class="dashboard-alert dashboard-alert-danger px-4 py-2.5 sm:px-6" role="alert">
+        <span class="flex items-center gap-2">
+          <span aria-hidden="true">🔒</span>
+          <span>Two-factor authentication is required for staff roles. Most operations remain locked until it is configured.</span>
+        </span>
+        <RouterLink to="/profile" class="dashboard-btn dashboard-btn-primary">Configure 2FA</RouterLink>
       </div>
 
-      <!-- Main Layout Body -->
-      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+      <main class="dashboard-main mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
         <slot></slot>
       </main>
     </div>

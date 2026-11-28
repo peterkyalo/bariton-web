@@ -61,20 +61,20 @@ async function loadMetrics() {
     <!-- ============================================== -->
     <!-- CONTENT HEADER & BREADCRUMBS                   -->
     <!-- ============================================== -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+    <div class="dashboard-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
       <div>
         <div class="flex items-center gap-2.5">
-          <h1 class="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight flex items-center gap-3">
+          <h1 class="dashboard-page-title text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight flex items-center gap-3">
             <span>Instructor Studio</span>
           </h1>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-500/15 text-gold-400 border border-gold-500/30">
+          <span class="dashboard-badge dashboard-badge-accent px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-500/15 text-gold-400 border border-gold-500/30">
             Academic Faculty
           </span>
-          <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+          <span class="dashboard-badge hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
             Nairobi Campus (EAT)
           </span>
         </div>
-        <p class="text-xs text-slate-400 mt-1">
+        <p class="dashboard-page-subtitle text-xs text-slate-400 mt-1">
           Faculty Masterclass & Tutoring Operations · Welcome back, <strong class="text-white">{{ auth.user?.name }}</strong>
         </p>
       </div>
@@ -83,7 +83,7 @@ async function loadMetrics() {
       <div class="flex items-center gap-2.5">
         <RouterLink
           to="/instructor/tutoring"
-          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm"
+          class="dashboard-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm"
         >
           <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -93,7 +93,7 @@ async function loadMetrics() {
 
         <RouterLink
           to="/instructor/grading"
-          class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs transition flex items-center gap-1.5 shadow-lg shadow-gold-500/20"
+          class="dashboard-btn dashboard-btn-primary px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs transition flex items-center gap-1.5 shadow-lg shadow-gold-500/20"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />

@@ -5,6 +5,7 @@ import http from '@/lib/http'
 import { useAuthStore } from '@/stores/auth'
 import { useDashboardStore } from '@/stores/dashboard'
 import AdminDashboardView from '@/views/dashboards/AdminDashboardView.vue'
+import CoordinatorDashboardView from '@/views/dashboards/CoordinatorDashboardView.vue'
 import FinanceDashboardView from '@/views/dashboards/FinanceDashboardView.vue'
 import InstructorDashboardView from '@/views/dashboards/InstructorDashboardView.vue'
 import StudentDashboardView from '@/views/dashboards/StudentDashboardView.vue'
@@ -39,6 +40,7 @@ describe('Light dashboard workspaces', () => {
   it('applies the light theme class to every role dashboard', () => {
     const views = [
       AdminDashboardView,
+      CoordinatorDashboardView,
       FinanceDashboardView,
       InstructorDashboardView,
       StudentDashboardView,

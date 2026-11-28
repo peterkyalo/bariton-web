@@ -54,17 +54,17 @@ onMounted(loadData)
     </div>
 
     <!-- AdminLTE 4 Content Header & Breadcrumbs -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+    <div class="dashboard-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
       <div>
         <div class="flex items-center gap-2.5">
-          <h1 class="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight flex items-center gap-3">
+          <h1 class="dashboard-page-title text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight flex items-center gap-3">
             <span>Student Learning Portal</span>
           </h1>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30">
+          <span class="dashboard-badge dashboard-badge-info px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30">
             Conservatory Scholar
           </span>
         </div>
-        <p class="text-xs text-slate-400 mt-1">
+        <p class="dashboard-page-subtitle text-xs text-slate-400 mt-1">
           Welcome back, <strong class="text-white">{{ auth.user?.name }}</strong> · Conservatory Curriculum & Certification Portal
         </p>
       </div>
@@ -72,10 +72,10 @@ onMounted(loadData)
       <!-- Breadcrumbs -->
       <nav class="flex items-center gap-1.5 text-xs text-ink-400" aria-label="Breadcrumb">
         <RouterLink to="/" class="hover:text-brass-300 transition-colors">Home</RouterLink>
-        <span>/</span>
+        <span aria-hidden="true">/</span>
         <span class="text-ink-500">Dashboard</span>
-        <span>/</span>
-        <span class="text-blue-400 font-semibold">Student Portal</span>
+        <span aria-hidden="true">/</span>
+        <span class="text-blue-400 font-semibold" aria-current="page">Student Portal</span>
       </nav>
     </div>
 
@@ -222,7 +222,7 @@ onMounted(loadData)
                   </span>
                   <RouterLink
                     :to="`/student/courses/${enrollment.uuid}/player`"
-                    class="px-3 py-1.5 rounded-lg bg-brass-400 text-slate-950 font-bold text-xs hover:bg-brass-300 transition"
+                    class="dashboard-btn dashboard-btn-primary px-3 py-1.5 rounded-lg bg-brass-400 text-slate-950 font-bold text-xs hover:bg-brass-300 transition"
                   >
                     Resume Lesson
                   </RouterLink>
@@ -250,7 +250,7 @@ onMounted(loadData)
             </p>
             <RouterLink
               to="/courses"
-              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-brass-500 to-brass-600 text-slate-950 font-bold text-xs shadow-lg hover:from-brass-400 transition"
+              class="dashboard-btn dashboard-btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-brass-500 to-brass-600 text-slate-950 font-bold text-xs shadow-lg hover:from-brass-400 transition"
             >
               <span>Explore Course Catalog</span>
               <span>&rarr;</span>

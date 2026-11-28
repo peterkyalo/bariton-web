@@ -11,6 +11,17 @@ const route = useRoute()
 
 const resending = ref(false)
 const userMenuOpen = ref(false)
+const sidebarCollapsed = ref(false)
+
+function toggleSidebar() {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  ui.toggleSidebar(!ui.sidebarOpen)
+}
+
+function handleEscape() {
+  userMenuOpen.value = false
+  ui.toggleSidebar(false)
+}
 
 const menu = [
   {
@@ -66,33 +77,33 @@ async function handleResendVerification() {
 
 <template>
   <div
-    class="dashboard-light min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#060913] via-[#091022] to-[#0c152c] text-slate-100 font-serif"
+    class="dashboard-light dashboard-shell min-h-screen flex flex-col lg:flex-row"
+    @keydown.escape.window="handleEscape"
   >
-    <!-- Mobile Drawer Overlay -->
+    <!-- Mobile drawer scrim -->
     <div
       v-if="ui.sidebarOpen"
-      class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm lg:hidden"
+      class="fixed inset-0 z-40 bg-black/50 lg:hidden"
       @click="ui.toggleSidebar(false)"
     ></div>
 
-    <!-- Left Sidebar -->
+    <!-- Left sidebar -->
     <aside
-      class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0a1022]/95 backdrop-blur-xl border-r border-amber-500/15 flex flex-col transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shadow-2xl"
-      :class="ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+      id="dashboard-sidebar"
+      class="dashboard-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-all duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+      :class="[ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full', { 'is-collapsed': sidebarCollapsed }]"
     >
-      <div class="h-16 px-4 border-b border-slate-800/80 flex items-center justify-between bg-gradient-to-r from-[#070b18] to-[#0d152b] shrink-0">
-        <RouterLink to="/student" class="flex items-center gap-3 group" @click="ui.toggleSidebar(false)">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 flex items-center justify-center font-bold text-slate-950 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
-            ♬
-          </div>
-          <div>
-            <span class="font-bold text-base tracking-wider text-white uppercase block leading-none">Bariton</span>
-            <span class="text-[10px] font-semibold tracking-widest uppercase text-amber-400 block mt-0.5">Conservatory</span>
+      <div class="dashboard-sidebar-header flex h-16 shrink-0 items-center justify-between border-b px-4">
+        <RouterLink to="/student" class="group flex items-center gap-3" @click="ui.toggleSidebar(false)">
+          <div class="dashboard-brand-mark flex h-9 w-9 items-center justify-center rounded-xl text-base font-bold">♬</div>
+          <div class="dashboard-sidebar-label">
+            <span class="block text-base font-bold uppercase leading-none tracking-wide">Bariton</span>
+            <span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-widest opacity-55">Conservatory</span>
           </div>
         </RouterLink>
         <button
           type="button"
-          class="lg:hidden p-1.5 text-slate-400 hover:text-white"
+          class="dashboard-btn dashboard-btn-icon lg:hidden"
           aria-label="Close menu"
           @click="ui.toggleSidebar(false)"
         >
@@ -100,134 +111,112 @@ async function handleResendVerification() {
         </button>
       </div>
 
-      <!-- User panel -->
-      <div class="p-3.5 border-b border-slate-800/80 bg-[#0c1428]/90 shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-bold flex items-center justify-center text-sm shadow-md ring-2 ring-amber-400/25 shrink-0">
-            {{ auth.user?.name?.charAt(0) || 'S' }}
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-sm font-bold text-white truncate">{{ auth.user?.name }}</div>
-            <div class="text-[11px] text-amber-300/80 truncate">{{ auth.user?.email }}</div>
-          </div>
+      <!-- User card -->
+      <div class="dashboard-user-card m-3 flex shrink-0 items-center gap-3 rounded-xl border p-3">
+        <div class="dashboard-avatar flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold">
+          {{ auth.user?.name?.charAt(0) || 'S' }}
+        </div>
+        <div class="dashboard-sidebar-label min-w-0 flex-1">
+          <div class="truncate text-sm font-bold">{{ auth.user?.name }}</div>
+          <div class="dashboard-muted truncate text-[11px]">{{ auth.user?.email }}</div>
         </div>
       </div>
 
-      <!-- Menu -->
-      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Student menu">
+      <!-- Navigation -->
+      <nav class="flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Student menu">
         <div v-for="section in menu" :key="section.title" class="space-y-1">
-          <div class="px-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400/70 mb-1.5">
-            {{ section.title }}
-          </div>
+          <div class="dashboard-section-label px-3">{{ section.title }}</div>
           <RouterLink
             v-for="item in section.items"
             :key="item.to"
             :to="item.to"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200 group border"
-            :class="[
-              isActive(item)
-                ? 'bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border-amber-400/35 text-amber-200 font-bold shadow-sm'
-                : 'border-transparent text-slate-300 hover:text-white hover:bg-slate-800/60',
-              { 'dashboard-nav-active': isActive(item) },
-            ]"
+            class="dashboard-nav-link"
+            :class="{ 'is-active': isActive(item) }"
+            :aria-current="isActive(item) ? 'page' : null"
             @click="ui.toggleSidebar(false)"
           >
-            <svg
-              class="w-4 h-4 shrink-0 transition-colors"
-              :class="isActive(item) ? 'text-amber-400' : 'text-slate-400 group-hover:text-amber-300'"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="item.icon" />
-            </svg>
+            <span class="dashboard-nav-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="item.icon" />
+              </svg>
+            </span>
             <span class="truncate">{{ item.label }}</span>
           </RouterLink>
         </div>
       </nav>
 
-      <!-- Footer -->
-      <div class="p-3 border-t border-slate-800/80 bg-[#070b18] shrink-0">
-        <button
-          type="button"
-          class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/25 transition"
-          @click="handleLogout"
-        >
-          <span>Sign Out</span>
-          <span>⏻</span>
+      <div class="dashboard-sidebar-footer shrink-0 border-t p-3">
+        <button type="button" class="dashboard-btn flex w-full justify-between" @click="handleLogout">
+          <span class="dashboard-sidebar-label">Sign Out</span>
+          <span aria-hidden="true">⏻</span>
         </button>
       </div>
     </aside>
 
     <!-- Content -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Slim top bar -->
-      <header class="h-16 border-b border-slate-800/80 bg-[#080d1d]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="dashboard-topbar sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6">
         <button
           type="button"
-          class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"
-          aria-label="Toggle menu"
-          @click="ui.toggleSidebar(!ui.sidebarOpen)"
+          class="dashboard-btn dashboard-btn-icon"
+          aria-label="Toggle sidebar"
+          aria-controls="dashboard-sidebar"
+          :aria-expanded="!sidebarCollapsed ? 'true' : 'false'"
+          @click="toggleSidebar"
         >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        <div class="hidden lg:flex items-center gap-2 text-sm text-slate-300">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span class="font-semibold tracking-wide text-amber-200/90">Bariton Conservatory Student Portal</span>
+
+        <div class="hidden items-center gap-3 lg:flex">
+          <span class="dashboard-chip">Student Portal</span>
+          <span class="dashboard-topbar-link is-active">Bariton Conservatory</span>
         </div>
 
         <div class="relative">
           <button
             type="button"
+            class="dashboard-btn"
+            aria-haspopup="menu"
+            :aria-expanded="userMenuOpen ? 'true' : 'false'"
             @click="userMenuOpen = !userMenuOpen"
-            class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 hover:border-amber-500/30 hover:bg-slate-800/80 transition text-xs"
           >
-            <div class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-bold flex items-center justify-center text-xs shadow-sm">
+            <span class="dashboard-avatar flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
               {{ auth.user?.name?.charAt(0) || 'S' }}
-            </div>
-            <span class="hidden sm:inline font-semibold text-white text-sm">{{ auth.user?.name }}</span>
-            <svg class="w-3.5 h-3.5 text-slate-400 hidden sm:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            </span>
+            <span class="hidden text-sm font-semibold sm:inline">{{ auth.user?.name }}</span>
+            <svg class="hidden h-3.5 w-3.5 sm:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
           <div
             v-if="userMenuOpen"
+            role="menu"
             @click="userMenuOpen = false"
-            class="absolute right-0 mt-2 w-48 bg-[#0f172a] border border-slate-800 rounded-xl shadow-2xl py-1 z-50 text-xs"
+            class="dashboard-user-menu absolute right-0 top-full z-50 mt-2 py-1"
           >
-            <div class="px-3 py-2 border-b border-slate-800">
-              <p class="font-semibold text-white">{{ auth.user?.name }}</p>
-              <p class="text-[10px] text-slate-400 truncate">{{ auth.user?.email }}</p>
+            <div class="border-b px-3 py-2">
+              <p class="text-xs font-semibold">{{ auth.user?.name }}</p>
+              <p class="dashboard-muted truncate text-[10px]">{{ auth.user?.email }}</p>
             </div>
-            <RouterLink to="/profile" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800 transition">
-              Profile Settings
-            </RouterLink>
-            <div class="border-t border-slate-800 my-1"></div>
-            <button
-              @click="handleLogout"
-              class="w-full text-left px-3 py-2 text-rose-400 hover:bg-rose-500/10 transition flex items-center justify-between"
-            >
+            <RouterLink to="/profile" class="dashboard-menu-item">Profile Settings</RouterLink>
+            <button type="button" class="dashboard-menu-item flex w-full justify-between" @click="handleLogout">
               <span>Sign Out</span>
-              <span>⏻</span>
+              <span aria-hidden="true">⏻</span>
             </button>
           </div>
         </div>
       </header>
 
-      <!-- Unverified Email Alert Banner -->
-      <div
-        v-if="auth.isAuthenticated && !auth.isVerified"
-        class="bg-amber-500/15 border-b border-amber-400/30 px-4 py-2 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2"
-      >
-        <div class="flex items-center gap-2">
-          <span>⚠</span>
-          <span>Please verify your email address to unlock official certificate downloads and exam submissions.</span>
-        </div>
+      <div v-if="auth.isAuthenticated && !auth.isVerified" class="dashboard-alert px-4 py-2.5 sm:px-6" role="status">
+        <span class="flex items-center gap-2">
+          <span aria-hidden="true">⚠</span>
+          <span>Verify your email to unlock official certificate downloads and exam submissions.</span>
+        </span>
         <button
           type="button"
-          class="text-xs font-semibold underline hover:text-white transition disabled:opacity-50"
+          class="dashboard-btn"
           :disabled="resending"
           @click="handleResendVerification"
         >
@@ -235,7 +224,7 @@ async function handleResendVerification() {
         </button>
       </div>
 
-      <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+      <main class="dashboard-main mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
         <slot></slot>
       </main>
     </div>

@@ -8,7 +8,7 @@
    Deep navy canvas, brass/gold accents, violet glow.
 ---------------------------------------------------------------- */
 @theme static {
-  /* Single site-wide typeface: Times New Roman serif across all text, headings, controls, and badges */
+  /* Public-site display typeface; light dashboards override this with a modern UI stack. */
   --font-sans: "Times New Roman", Times, serif;
   --font-display: "Times New Roman", Times, serif;
   --font-serif: "Times New Roman", Times, serif;
@@ -562,22 +562,54 @@
 }
 
 /* ---------------------------------------------------------------
-   Light workspaces: student, instructor, finance and admin dashboards.
-   Scoped to .dashboard-light so the public site and other staff pages
-   keep the conservatory's dark branding. Declared in the first cascade
+   Light workspaces: every page rendered through the student or staff shell.
+   Scoped to .dashboard-light so the public site keeps the conservatory's
+   dark branding. Declared in the first cascade
    layer so these rules also beat Tailwind's !important utilities.
 ---------------------------------------------------------------- */
 @layer dashboard-light {
   .dashboard-light {
+    --dashboard-font-ui: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --dashboard-font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --dashboard-canvas: #ffffff;
+    --dashboard-subtle: #f8f9fb;
+    --dashboard-line: #e6e8ec;
+    --dashboard-brass-wash: color-mix(in srgb, var(--brand-primary) 12%, white);
+    --dashboard-accent-ink: color-mix(in srgb, var(--brand-primary) 52%, #000000);
+    --dashboard-success-wash: #e8f7ef;
+    --dashboard-info-wash: #edf3ff;
+    --dashboard-warning-wash: #fff6e5;
+    --dashboard-danger-wash: #fff0f0;
+    --dashboard-font-numeric: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
     color-scheme: light !important;
-    background-color: #ffffff !important;
+    background-color: var(--dashboard-canvas) !important;
     background-image: none !important;
     color: #000000 !important;
+    font-family: var(--dashboard-font-ui) !important;
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: 0 !important;
+    line-height: 1.5 !important;
   }
 
   /* Black text everywhere inside a light dashboard, including headings and badges. */
-  .dashboard-light * {
+  .dashboard-light *,
+  .dashboard-light button,
+  .dashboard-light input,
+  .dashboard-light select,
+  .dashboard-light textarea {
     color: #000000 !important;
+    font-family: var(--dashboard-font-ui) !important;
+    letter-spacing: normal !important;
+  }
+
+  .dashboard-light :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--dashboard-font-display) !important;
+    letter-spacing: -0.015em !important;
+  }
+
+  .dashboard-light :is(code, kbd, samp, pre, .font-mono) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
   }
 
   .dashboard-light a {
@@ -710,7 +742,7 @@
 
   /* Consistent, visible keyboard focus across every light workspace. */
   .dashboard-light :focus-visible {
-    outline: 2px solid var(--brand-primary) !important;
+    outline: 2px solid var(--dashboard-accent-ink) !important;
     outline-offset: 2px !important;
   }
 
@@ -721,6 +753,713 @@
   }
   .dashboard-light .dashboard-table-scroll table {
     min-width: 40rem;
+  }
+
+  /* -----------------------------------------------------------------
+     Shared light dashboard design system.
+     These classes are declared last in the layer so they intentionally
+     refine the broad white-surface/black-text guards above.
+  ----------------------------------------------------------------- */
+  .dashboard-light .dashboard-shell {
+    background-color: var(--dashboard-canvas) !important;
+  }
+
+  .dashboard-light .dashboard-sidebar {
+    width: 16rem !important;
+    background: linear-gradient(180deg, #fbfaf7 0%, #f5f2eb 100%) !important;
+    border-right: 1px solid #e7e2d7 !important;
+    box-shadow: 8px 0 30px -26px rgb(15 23 42 / 0.45) !important;
+  }
+
+  .dashboard-light .dashboard-sidebar-header,
+  .dashboard-light .dashboard-sidebar-footer {
+    background-color: #ffffff !important;
+    border-color: #e7e2d7 !important;
+  }
+
+  .dashboard-light .dashboard-brand-mark {
+    background: var(--brand-primary) !important;
+    color: #000000 !important;
+    box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--brand-primary) 85%, black) !important;
+  }
+
+  .dashboard-light .dashboard-user-card {
+    background: color-mix(in srgb, var(--brand-primary) 7%, white) !important;
+    border-color: color-mix(in srgb, var(--brand-primary) 22%, white) !important;
+  }
+
+  .dashboard-light .dashboard-avatar {
+    background: var(--brand-primary) !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .dashboard-light .dashboard-section-label {
+    color: #000000 !important;
+    opacity: 0.46;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase;
+  }
+
+  .dashboard-light .dashboard-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid transparent !important;
+    border-radius: 0.75rem !important;
+    background: transparent !important;
+    padding: 0.625rem 0.75rem !important;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none !important;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease !important;
+  }
+
+  .dashboard-light .dashboard-nav-link:hover {
+    background-color: #ffffff !important;
+    border-color: #e7e2d7 !important;
+    text-decoration: none !important;
+  }
+
+  .dashboard-light .dashboard-nav-link.is-active {
+    background-color: #ffffff !important;
+    border-color: color-mix(in srgb, var(--brand-primary) 34%, white) !important;
+    box-shadow: 0 10px 24px -20px rgb(15 23 42 / 0.55) !important;
+  }
+
+  .dashboard-light .dashboard-nav-link.is-active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--brand-primary);
+  }
+
+  .dashboard-light .dashboard-nav-icon {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e6e8ec !important;
+    border-radius: 0.625rem !important;
+    background-color: #f8f9fb !important;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .dashboard-nav-link.is-active .dashboard-nav-icon {
+    background-color: var(--dashboard-brass-wash) !important;
+    border-color: color-mix(in srgb, var(--brand-primary) 30%, white) !important;
+  }
+
+  .dashboard-light .dashboard-nav-icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .dashboard-light .dashboard-topbar {
+    height: 4rem;
+    background-color: #ffffff !important;
+    border-bottom: 1px solid var(--dashboard-line) !important;
+    box-shadow: 0 1px 0 rgb(15 23 42 / 0.02) !important;
+  }
+
+  .dashboard-light .dashboard-topbar-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: #000000 !important;
+    opacity: 0.7;
+    transition: opacity 150ms ease !important;
+  }
+
+  .dashboard-light .dashboard-topbar-link:hover,
+  .dashboard-light .dashboard-topbar-link.is-active {
+    opacity: 1;
+    text-decoration: none !important;
+  }
+
+  .dashboard-light .dashboard-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid var(--dashboard-line) !important;
+    border-radius: 999px !important;
+    background-color: #f8f9fb !important;
+    padding: 0.25rem 0.625rem;
+    font-size: 11px;
+    font-weight: 700;
+    color: #000000 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em !important;
+  }
+
+  .dashboard-light .dashboard-user-menu {
+    min-width: 13rem;
+    border: 1px solid var(--dashboard-line) !important;
+    border-radius: 0.875rem !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 24px 48px -24px rgb(15 23 42 / 0.45) !important;
+  }
+
+  .dashboard-light .dashboard-menu-item {
+    display: block;
+    border-radius: 0.5rem !important;
+    padding: 0.5rem 0.625rem;
+    font-size: 12px;
+    font-weight: 600;
+    color: #000000 !important;
+    transition: background-color 150ms ease !important;
+  }
+
+  .dashboard-light .dashboard-menu-item:hover {
+    background-color: #f8f9fb !important;
+    text-decoration: none !important;
+  }
+
+  .dashboard-light .dashboard-main {
+    background-color: #ffffff !important;
+  }
+
+  .dashboard-light .dashboard-page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--dashboard-line) !important;
+    padding-bottom: 1.25rem;
+  }
+
+  .dashboard-light .dashboard-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase;
+    color: #000000 !important;
+    opacity: 0.5;
+  }
+
+  .dashboard-light .dashboard-page-title {
+    margin-top: 0.25rem;
+    font-family: var(--dashboard-font-display) !important;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.025em !important;
+    line-height: 1.15;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .dashboard-page-subtitle {
+    margin-top: 0.375rem;
+    max-width: 46rem;
+    font-size: 13px;
+    color: #000000 !important;
+    opacity: 0.62;
+  }
+
+  .dashboard-light .dashboard-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid #d5d9e0 !important;
+    border-radius: 0.75rem !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    padding: 0.625rem 1rem;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #000000 !important;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04) !important;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease !important;
+  }
+
+  .dashboard-light .dashboard-btn:hover {
+    background-color: #f8f9fb !important;
+    border-color: #b8bfca !important;
+  }
+
+  .dashboard-light .dashboard-btn:active {
+    transform: translateY(1px) !important;
+  }
+
+  .dashboard-light .dashboard-btn:disabled {
+    cursor: not-allowed !important;
+    opacity: 0.5 !important;
+  }
+
+  .dashboard-light .dashboard-btn-primary {
+    background-color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .dashboard-btn-primary:hover {
+    background-color: color-mix(in srgb, var(--brand-primary) 88%, black) !important;
+    border-color: color-mix(in srgb, var(--brand-primary) 88%, black) !important;
+  }
+
+  .dashboard-light .dashboard-btn-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 !important;
+    border-radius: 0.625rem !important;
+  }
+
+  .dashboard-light .dashboard-input {
+    width: 100%;
+    border: 1px solid #d5d9e0 !important;
+    border-radius: 0.75rem !important;
+    background-color: #ffffff !important;
+    padding: 0.5rem 0.75rem;
+    font-size: 12px;
+    color: #000000 !important;
+    box-shadow: none !important;
+    transition: border-color 150ms ease, box-shadow 150ms ease !important;
+  }
+
+  .dashboard-light .dashboard-input::placeholder {
+    color: #000000 !important;
+    opacity: 0.42;
+  }
+
+  .dashboard-light .dashboard-input:focus {
+    outline: none !important;
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 18%, transparent) !important;
+  }
+
+  .dashboard-light .dashboard-panel {
+    border: 1px solid var(--dashboard-line) !important;
+    border-radius: 1rem !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.03), 0 18px 36px -32px rgb(15 23 42 / 0.45) !important;
+  }
+
+  .dashboard-light .dashboard-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid #f0f1f4 !important;
+    padding: 1rem 1.25rem;
+  }
+
+  .dashboard-light .dashboard-panel-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .dashboard-panel-body {
+    padding: 1.25rem;
+  }
+
+  .dashboard-light .dashboard-icon-tile {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--brand-primary) 24%, white) !important;
+    border-radius: 0.75rem !important;
+    background-color: var(--dashboard-brass-wash) !important;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .dashboard-icon-tile svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .dashboard-light .dashboard-kpi-value {
+    font-family: var(--dashboard-font-display) !important;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.03em !important;
+    line-height: 1.1;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .dashboard-kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase;
+    color: #000000 !important;
+    opacity: 0.55;
+  }
+
+  .dashboard-light .dashboard-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px solid var(--dashboard-line) !important;
+    border-radius: 999px !important;
+    background-color: #f8f9fb !important;
+    padding: 0.125rem 0.5rem;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .dashboard-badge-accent {
+    border-color: color-mix(in srgb, var(--brand-primary) 32%, white) !important;
+    background-color: var(--dashboard-brass-wash) !important;
+  }
+
+  .dashboard-light .dashboard-alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border: 1px solid #f3d9a4 !important;
+    border-radius: 0.875rem !important;
+    background-color: #fffaf0 !important;
+    padding: 0.75rem 1rem;
+    font-size: 12px;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .dashboard-alert-danger {
+    border-color: #fecaca !important;
+    background-color: #fff5f5 !important;
+  }
+
+  .dashboard-light .dashboard-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .dashboard-light .dashboard-table th {
+    background-color: #f8f9fb !important;
+    padding: 0.625rem 0.875rem;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase;
+    color: #000000 !important;
+    opacity: 0.55;
+  }
+
+  .dashboard-light .dashboard-table td {
+    border-top: 1px solid #f0f1f4 !important;
+    padding: 0.75rem 0.875rem;
+    font-size: 12px;
+    vertical-align: middle;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .dashboard-table tbody tr:hover {
+    background-color: #fafbfc !important;
+  }
+
+  .dashboard-light .dashboard-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border: 1px dashed #dfe3e9 !important;
+    border-radius: 1rem !important;
+    background-color: #fcfcfd !important;
+    padding: 3rem 1.5rem;
+    text-align: center;
+  }
+
+  .dashboard-light .dashboard-state p {
+    font-size: 13px;
+    color: #000000 !important;
+    opacity: 0.65;
+  }
+
+  .dashboard-light main :is([role="status"], [role="alert"]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border: 1px dashed #dfe3e9 !important;
+    border-radius: 1rem !important;
+    background-color: #fcfcfd !important;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+  }
+
+  .dashboard-light main [role="alert"] {
+    border-style: solid !important;
+    border-color: #f3bfbf !important;
+    background-color: var(--dashboard-danger-wash) !important;
+  }
+
+  .dashboard-light main :is([role="status"], [role="alert"]) .dashboard-btn {
+    margin-top: 0.25rem;
+  }
+
+  .dashboard-light .dashboard-spinner {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px !important;
+    border: 3px solid #e6e8ec !important;
+    border-top-color: var(--dashboard-accent-ink) !important;
+    background-color: transparent !important;
+  }
+
+  /* Collapsed rail: icons remain, labels and supplementary controls recede. */
+  .dashboard-light .dashboard-sidebar.is-collapsed {
+    width: 5rem !important;
+  }
+
+  .dashboard-light .dashboard-sidebar.is-collapsed .dashboard-nav-link {
+    justify-content: center;
+    padding-inline: 0.5rem !important;
+  }
+
+  .dashboard-light .dashboard-sidebar.is-collapsed .dashboard-sidebar-label,
+  .dashboard-light .dashboard-sidebar.is-collapsed .dashboard-section-label {
+    display: none !important;
+  }
+
+  .dashboard-light .dashboard-sidebar.is-collapsed .dashboard-user-card {
+    justify-content: center;
+    padding-inline: 0.5rem !important;
+  }
+
+  .dashboard-light .dashboard-sidebar.is-collapsed .dashboard-sidebar-footer .dashboard-btn {
+    justify-content: center;
+  }
+
+  /* Preserve meaningful fills: primary actions stay brass, status tints stay legible. */
+  .dashboard-light :is(a, button)[class*="from-brass"],
+  .dashboard-light :is(a, button)[class*="from-amber"],
+  .dashboard-light :is(a, button)[class*="from-blue"],
+  .dashboard-light :is(a, button)[class*="from-emerald"],
+  .dashboard-light :is(a, button)[class*="bg-brass-500"]:not([class*="bg-brass-500/"]),
+  .dashboard-light :is(a, button)[class*="bg-amber-500"]:not([class*="bg-amber-500/"]),
+  .dashboard-light :is(a, button)[class*="bg-blue-600"],
+  .dashboard-light :is(a, button)[class*="bg-blue-500"]:not([class*="bg-blue-500/"]),
+  .dashboard-light :is(a, button)[class*="bg-emerald-500"]:not([class*="bg-emerald-500/"]) {
+    background-color: var(--brand-primary) !important;
+    background-image: none !important;
+    border-color: var(--brand-primary) !important;
+    color: #000000 !important;
+    box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--brand-primary) 90%, black) !important;
+  }
+
+  .dashboard-light :is(a, button)[class*="from-brass"]:hover,
+  .dashboard-light :is(a, button)[class*="from-amber"]:hover,
+  .dashboard-light :is(a, button)[class*="from-blue"]:hover,
+  .dashboard-light :is(a, button)[class*="from-emerald"]:hover,
+  .dashboard-light :is(a, button)[class*="bg-brass-500"]:not([class*="bg-brass-500/"]):hover,
+  .dashboard-light :is(a, button)[class*="bg-amber-500"]:not([class*="bg-amber-500/"]):hover,
+  .dashboard-light :is(a, button)[class*="bg-blue-600"]:hover,
+  .dashboard-light :is(a, button)[class*="bg-blue-500"]:not([class*="bg-blue-500/"]):hover,
+  .dashboard-light :is(a, button)[class*="bg-emerald-500"]:not([class*="bg-emerald-500/"]):hover {
+    background-color: color-mix(in srgb, var(--brand-primary) 86%, black) !important;
+  }
+
+  .dashboard-light [class*="bg-emerald-500/"]:not([style*="width"]),
+  .dashboard-light [class*="bg-emerald-400/"]:not([style*="width"]) {
+    background-color: var(--dashboard-success-wash) !important;
+    background-image: none !important;
+  }
+
+  .dashboard-light [class*="bg-blue-500/"]:not([style*="width"]),
+  .dashboard-light [class*="bg-blue-400/"]:not([style*="width"]) {
+    background-color: var(--dashboard-info-wash) !important;
+    background-image: none !important;
+  }
+
+  .dashboard-light [class*="bg-amber-500/"]:not([style*="width"]),
+  .dashboard-light [class*="bg-amber-400/"]:not([style*="width"]),
+  .dashboard-light [class*="bg-brass-400/"]:not([style*="width"]) {
+    background-color: var(--dashboard-warning-wash) !important;
+    background-image: none !important;
+  }
+
+  .dashboard-light [class*="bg-rose-500/"]:not([style*="width"]),
+  .dashboard-light [class*="bg-rose-400/"]:not([style*="width"]) {
+    background-color: var(--dashboard-danger-wash) !important;
+    background-image: none !important;
+  }
+
+  .dashboard-light :is(span, div)[class*="bg-emerald-500"]:not([class*="/"]):not([style*="width"]) {
+    background-color: #15803d !important;
+  }
+
+  .dashboard-light :is(span, div)[class*="bg-blue-500"]:not([class*="/"]):not([style*="width"]) {
+    background-color: #2563eb !important;
+  }
+
+  .dashboard-light .dashboard-badge-success {
+    border-color: #b9e3cb !important;
+    background-color: var(--dashboard-success-wash) !important;
+  }
+
+  .dashboard-light .dashboard-badge-info {
+    border-color: #c6d8f5 !important;
+    background-color: var(--dashboard-info-wash) !important;
+  }
+
+  .dashboard-light .dashboard-badge-warning {
+    border-color: #f1d49a !important;
+    background-color: var(--dashboard-warning-wash) !important;
+  }
+
+  .dashboard-light .dashboard-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .dashboard-light .dashboard-hero > div:first-child {
+    min-width: 0;
+  }
+
+  .dashboard-light .dashboard-badge-danger {
+    border-color: #f3bfbf !important;
+    background-color: var(--dashboard-danger-wash) !important;
+  }
+
+  /* One card language for every role, including the glass KPI variants. */
+  .dashboard-light :is(.small-box, .adminlte-card, .glass) {
+    border: 1px solid var(--dashboard-line) !important;
+    border-radius: 1rem !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.03), 0 18px 36px -32px rgb(15 23 42 / 0.45) !important;
+  }
+
+  .dashboard-light :is(.small-box, .adminlte-card)::before {
+    background: linear-gradient(90deg, var(--dashboard-accent-ink), transparent 78%) !important;
+    opacity: 0.7;
+  }
+
+  .dashboard-light .small-box .inner {
+    padding: 1.25rem !important;
+  }
+
+  .dashboard-light .small-box .inner h3 {
+    font-family: var(--dashboard-font-display) !important;
+    font-size: 1.75rem !important;
+    letter-spacing: -0.03em !important;
+    color: #000000 !important;
+    opacity: 1 !important;
+  }
+
+  .dashboard-light .small-box .inner p,
+  .dashboard-light .info-box-text {
+    color: #000000 !important;
+    opacity: 0.55 !important;
+  }
+
+  .dashboard-light .small-box-icon {
+    top: 1.25rem;
+    right: 1.25rem;
+    color: var(--dashboard-accent-ink) !important;
+    opacity: 0.28;
+  }
+
+  .dashboard-light .small-box-icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .dashboard-light .small-box-footer {
+    border-top-color: var(--dashboard-line) !important;
+    background-color: #fcfcfd !important;
+    color: #000000 !important;
+    opacity: 0.72;
+  }
+
+  .dashboard-light .small-box-footer:hover {
+    background-color: var(--dashboard-brass-wash) !important;
+    opacity: 1;
+  }
+
+  .dashboard-light .adminlte-card-header {
+    background-color: #ffffff !important;
+    border-bottom-color: var(--dashboard-line) !important;
+    padding: 1rem 1.25rem !important;
+  }
+
+  .dashboard-light .adminlte-card-title {
+    color: #000000 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+
+  .dashboard-light .adminlte-card-body {
+    padding: 1.25rem !important;
+  }
+
+  .dashboard-light .info-box-number,
+  .dashboard-light .text-2xl,
+  .dashboard-light .sm\:text-3xl {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Consistent data tables wherever a role renders one. */
+  .dashboard-light table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+  }
+
+  .dashboard-light th {
+    background-color: #f8f9fb !important;
+    padding: 0.625rem 0.875rem !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    color: #000000 !important;
+    opacity: 0.55;
+  }
+
+  .dashboard-light td {
+    border-top-color: #f0f1f4 !important;
+    padding: 0.75rem 0.875rem !important;
+    font-size: 12px !important;
+    color: #000000 !important;
+  }
+
+  .dashboard-light .overflow-x-auto > table {
+    min-width: 40rem;
+  }
+
+  /* Light scrollbars for panels and long staff menus. */
+  .dashboard-light ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .dashboard-light ::-webkit-scrollbar-track {
+    background: #f8f9fb;
+  }
+
+  .dashboard-light ::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #cbd1da;
+  }
+
+  .dashboard-light ::-webkit-scrollbar-thumb:hover {
+    background: #aab3c0;
   }
 }
 

@@ -84,17 +84,17 @@ function formatMoney(amount) {
 <template>
   <div class="dashboard-light space-y-6">
     <!-- AdminLTE 4 Content Header & Breadcrumbs -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+    <div class="dashboard-page-heading flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
       <div>
         <div class="flex items-center gap-2.5">
-          <h1 class="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight flex items-center gap-3">
+          <h1 class="dashboard-page-title text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight flex items-center gap-3">
             <span>Executive Dashboard</span>
           </h1>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-500/15 text-gold-400 border border-gold-500/30">
+          <span class="dashboard-badge dashboard-badge-accent px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-500/15 text-gold-400 border border-gold-500/30">
             Conservatory Governance
           </span>
         </div>
-        <p class="text-xs text-slate-400 mt-1">
+        <p class="dashboard-page-subtitle text-xs text-slate-400 mt-1">
           Welcome back, <strong class="text-white">{{ auth.user?.name }}</strong> · Institutional Intelligence & Financial Governance
         </p>
       </div>
@@ -102,10 +102,10 @@ function formatMoney(amount) {
       <!-- Breadcrumbs -->
       <nav class="flex items-center gap-1.5 text-xs text-ink-400" aria-label="Breadcrumb">
         <RouterLink to="/" class="hover:text-brass-300 transition-colors">Home</RouterLink>
-        <span>/</span>
+        <span aria-hidden="true">/</span>
         <span class="text-ink-500">Dashboard</span>
-        <span>/</span>
-        <span class="text-brass-300 font-semibold">Admin Overview</span>
+        <span aria-hidden="true">/</span>
+        <span class="text-brass-300 font-semibold" aria-current="page">Admin Overview</span>
       </nav>
     </div>
 
@@ -120,9 +120,10 @@ function formatMoney(amount) {
         </div>
         <div class="adminlte-card-tools">
           <button
+            type="button"
             @click="handleExportCsv"
             :disabled="exportLoading"
-            class="px-3 py-1.5 rounded-lg bg-brass-500 hover:bg-brass-400 text-slate-950 font-bold text-xs shadow transition-all flex items-center gap-1.5 disabled:opacity-50"
+            class="dashboard-btn dashboard-btn-primary px-3 py-1.5 rounded-lg bg-brass-500 hover:bg-brass-400 text-slate-950 font-bold text-xs shadow transition-all flex items-center gap-1.5 disabled:opacity-50"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />

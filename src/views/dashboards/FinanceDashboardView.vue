@@ -90,24 +90,25 @@ function formatDatetime(dt) {
 <template>
   <div class="dashboard-light space-y-8">
     <!-- Header Hero Banner -->
-    <div class="glass p-6 sm:p-8 border-brass-400/20 rounded-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+    <div class="dashboard-hero glass p-6 sm:p-8 border-brass-400/20 rounded-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
       <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-2">
+        <div class="dashboard-badge dashboard-badge-success inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-2">
           Finance Directorate · Ledger & Cash Operations
         </div>
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+        <h1 class="dashboard-page-title text-2xl sm:text-3xl font-semibold tracking-tight text-white">
           Financial Ledger: {{ auth.user?.name }}
         </h1>
-        <p class="text-xs text-ink-300 mt-1 max-w-2xl">
+        <p class="dashboard-page-subtitle text-xs text-ink-300 mt-1 max-w-2xl">
           Track real-time multi-channel inflows across M-Pesa STK push, card payments via Stripe, USD PayPal orders, cash receipts recorded at Nairobi reception, and refund credit notes.
         </p>
       </div>
 
       <div class="flex items-center gap-3">
         <button
+          type="button"
           @click="handleExportCsv"
           :disabled="exportLoading"
-          class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-bold text-xs shadow-lg transition-all flex items-center gap-2 disabled:opacity-50"
+          class="dashboard-btn dashboard-btn-primary px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-bold text-xs shadow-lg transition-all flex items-center gap-2 disabled:opacity-50"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -144,7 +145,7 @@ function formatDatetime(dt) {
           <span class="text-ink-400">To:</span>
           <input type="date" v-model="toDate" aria-label="To date" @change="activePreset = null" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
         </div>
-        <button @click="applyFilters" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded font-medium">Filter</button>
+        <button type="button" @click="applyFilters" class="dashboard-btn px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded font-medium">Filter</button>
       </div>
     </div>
 
