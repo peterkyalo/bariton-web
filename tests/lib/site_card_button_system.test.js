@@ -41,6 +41,7 @@ describe('Shared card and button system', () => {
     expect(css).toContain('[class~="bg-navy-950/70"]')
     expect(css).toContain('[class~="bg-navy-950/30"]')
     expect(css).toContain('[class~="bg-navy-950/60"]')
+    expect(css).toContain('[class*="bg-navy"]')
   })
 
   it('keeps course level and preview islands readable on dark catalog imagery', () => {

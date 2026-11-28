@@ -1,11 +1,11 @@
 <template>
-  <div class="space-y-6 text-white">
+  <div class="space-y-6">
     <!-- Student Dashboard Style Header & Breadcrumbs -->
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
       <div class="flex items-start sm:items-center gap-3.5 min-w-0">
         <router-link
           to="/student/courses"
-          class="p-2.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800 transition-colors shrink-0"
+          class="p-2.5 rounded-xl bg-white text-slate-700 hover:bg-amber-50 hover:text-amber-800 border border-slate-200 transition-colors shrink-0"
           title="Back to My Enrolled Courses"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -15,46 +15,46 @@
 
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <nav class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400" aria-label="Breadcrumb">
-              <router-link to="/student" class="hover:text-brass-300 transition-colors">Dashboard</router-link>
+            <nav class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500" aria-label="Breadcrumb">
+              <router-link to="/student" class="hover:text-amber-700 transition-colors">Dashboard</router-link>
               <span>/</span>
-              <router-link to="/student/courses" class="hover:text-brass-300 transition-colors">My Courses</router-link>
+              <router-link to="/student/courses" class="hover:text-amber-700 transition-colors">My Courses</router-link>
               <span>/</span>
-              <span class="text-gold-400 truncate max-w-[240px]">{{ enrollment?.course?.title || 'Course Studio' }}</span>
+              <span class="text-amber-700 truncate max-w-[240px]">{{ enrollment?.course?.title || 'Course Studio' }}</span>
             </nav>
             <span
               v-if="enrollment?.path_type === 'validation'"
-              class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30"
+              class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200"
             >
               Skills Validation Track
             </span>
             <span
               v-else
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30"
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-800 border border-blue-200"
             >
               Conservatory Classroom
             </span>
           </div>
 
-          <h1 class="text-xl sm:text-2xl font-serif font-bold text-white truncate mt-1">
+          <h1 class="text-xl sm:text-2xl font-serif font-bold text-slate-950 truncate mt-1">
             {{ enrollment?.path_type === 'validation' ? 'Skills Assessment Studio' : (currentLesson?.title || currentModule?.title || 'Select a lesson to begin') }}
           </h1>
         </div>
       </div>
 
       <!-- Overall Course Progress Card Pill -->
-      <div class="flex items-center gap-4 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 shrink-0 self-start lg:self-auto">
+      <div class="flex items-center gap-4 px-4 py-2.5 rounded-xl bg-white border border-slate-200 shrink-0 self-start lg:self-auto">
         <div class="text-right">
-          <span class="text-[11px] text-slate-400 block">
+          <span class="text-[11px] text-slate-600 block">
             Course Progress ({{ completedLessonsCount }}/{{ totalAccessibleLessonsCount }} Lessons)
           </span>
-          <span class="block text-sm font-bold text-gold-400" data-testid="course-progress-percent">
+          <span class="block text-sm font-bold text-amber-700" data-testid="course-progress-percent">
             {{ courseProgressPercent }}% Complete
           </span>
         </div>
-        <div class="w-24 sm:w-32 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+        <div class="w-24 sm:w-32 h-2.5 bg-slate-200 rounded-full overflow-hidden">
           <div
-            class="h-full bg-gradient-to-r from-gold-500 to-emerald-400 transition-all duration-500"
+            class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-500"
             :style="{ width: `${courseProgressPercent}%` }"
           ></div>
         </div>
@@ -76,20 +76,20 @@
         <!-- Professional Validation Track Hero Studio -->
         <div
           v-else-if="enrollment?.path_type === 'validation'"
-          class="w-full p-8 rounded-2xl bg-slate-900/90 border border-amber-500/40 shadow-2xl space-y-6 text-center"
+          class="w-full p-8 rounded-2xl bg-white border border-amber-200 shadow-sm space-y-6 text-center"
         >
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-3xl">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 text-3xl">
             🎯
           </div>
 
           <div class="space-y-2">
-            <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 inline-block">
+            <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 inline-block">
               Professional Skills Validation Track
             </span>
-            <h2 class="text-2xl font-serif font-bold text-white">
+            <h2 class="text-2xl font-serif font-bold text-slate-950">
               Direct Assessment Path
             </h2>
-            <p class="text-xs text-slate-300 max-w-lg mx-auto leading-relaxed">
+            <p class="text-xs text-slate-600 max-w-lg mx-auto leading-relaxed">
               You are enrolled in the assessment-only validation track. Instructional lessons are excluded. Complete all module assignments and the final certification exam to earn your official <strong>Certificate of Skills Validation</strong>.
             </p>
           </div>
@@ -104,7 +104,7 @@
             </router-link>
             <router-link
               :to="`/courses/${enrollment.course.slug}`"
-              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider transition border border-slate-700 flex items-center justify-center gap-2 cursor-pointer"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs uppercase tracking-wider transition border border-slate-200 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Upgrade to Full Course</span>
             </router-link>
@@ -114,22 +114,22 @@
         <!-- Module Overview Stage (when a module has no lessons or Module Overview is selected) -->
         <div
           v-else-if="!currentLesson && currentModule"
-          class="w-full max-w-4xl p-6 sm:p-8 rounded-2xl bg-navy-900/90 border border-slate-800 shadow-2xl space-y-6"
+          class="w-full max-w-4xl p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6"
           data-testid="module-overview-stage"
         >
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div class="flex items-center gap-3.5">
               <img
                 v-if="resolveModuleCover(currentModule)"
                 :src="resolveModuleCover(currentModule)"
                 :alt="currentModule.title"
-                class="w-16 h-12 rounded-xl object-cover border border-slate-700 shrink-0"
+                class="w-16 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
               />
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gold-400">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">
                   Level {{ currentModule.order || 1 }} • {{ currentModule.level }} Module Overview
                 </span>
-                <h2 class="text-xl sm:text-2xl font-serif font-bold text-white">
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-950">
                   {{ currentModule.title }}
                 </h2>
               </div>
@@ -149,10 +149,10 @@
 
           <div
             v-if="currentModule.description"
-            class="rounded-xl bg-navy-950/80 border border-slate-800 p-6 sm:p-8 prose prose-invert rich-text-content max-w-none text-slate-200"
+            class="rounded-xl bg-slate-50 border border-slate-200 p-6 sm:p-8 prose rich-text-content max-w-none text-slate-700"
             v-html="renderedCurrentModuleDescription"
           ></div>
-          <p v-else class="text-sm text-slate-400 italic">
+          <p v-else class="text-sm text-slate-600 italic">
             Select a lesson or resource below to begin studying this module.
           </p>
         </div>
@@ -167,7 +167,7 @@
         <!-- 1. YouTube Player with 90% completion tracker -->
         <div
           v-else-if="currentLesson.type === 'youtube'"
-          class="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden shadow-2xl border border-slate-800 bg-black relative"
+          class="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border border-slate-200 bg-black relative"
         >
           <div id="youtube-player" class="w-full h-full"></div>
         </div>
@@ -175,17 +175,17 @@
         <!-- 2. Audio Player with 90% played completion tracker -->
         <div
           v-else-if="currentLesson.type === 'audio'"
-          class="w-full max-w-2xl p-8 rounded-2xl bg-navy-900/90 border border-gold-500/30 shadow-2xl text-center space-y-6"
+          class="w-full max-w-2xl p-8 rounded-2xl bg-white border border-amber-200 shadow-sm text-center space-y-6"
         >
-          <div class="w-24 h-24 mx-auto rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400">
+          <div class="w-24 h-24 mx-auto rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
             <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
             </svg>
           </div>
 
           <div>
-            <h2 class="text-2xl font-serif font-bold text-white">{{ currentLesson.title }}</h2>
-            <p class="text-sm text-slate-400 mt-1">Guided Audio Ear-Training & Analysis</p>
+            <h2 class="text-2xl font-serif font-bold text-slate-950">{{ currentLesson.title }}</h2>
+            <p class="text-sm text-slate-600 mt-1">Guided Audio Ear-Training & Analysis</p>
           </div>
 
           <div class="space-y-3">
@@ -196,12 +196,12 @@
               class="w-full"
               @timeupdate="onAudioTimeUpdate"
             ></audio>
-            <div class="flex justify-between text-xs text-slate-400 px-1">
+            <div class="flex justify-between text-xs text-slate-600 px-1">
               <span>Listened: {{ Math.round(audioProgressPercent) }}%</span>
-              <span v-if="isLessonCompleted(currentLesson.id)" class="text-emerald-400 font-bold flex items-center gap-1">
+              <span v-if="isLessonCompleted(currentLesson.id)" class="text-emerald-700 font-bold flex items-center gap-1">
                 ✓ Lesson Completed
               </span>
-              <span v-else class="text-slate-500">Auto-completes at 90% played</span>
+              <span v-else class="text-slate-600">Auto-completes at 90% played</span>
             </div>
           </div>
         </div>
@@ -209,18 +209,18 @@
         <!-- 3. PDF Lesson Viewer (Inline Scrollable Reader + Mark Complete Button) -->
         <div
           v-else-if="currentLesson.type === 'pdf'"
-          class="w-full max-w-5xl p-6 sm:p-8 rounded-2xl bg-navy-900/90 border border-slate-800 shadow-2xl space-y-6"
+          class="w-full max-w-5xl p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6"
         >
-          <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
             <div class="flex items-center gap-3">
-              <div class="p-3 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
+              <div class="p-3 rounded-xl bg-sky-50 text-sky-700 border border-sky-200">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
               </div>
               <div>
-                <h2 class="text-xl font-serif font-bold text-white">{{ currentLesson.title }}</h2>
-                <p class="text-xs text-slate-400">{{ currentLesson.file_name || 'Sheet Music Score & Mnemonic Notes' }}</p>
+                <h2 class="text-xl font-serif font-bold text-slate-950">{{ currentLesson.title }}</h2>
+                <p class="text-xs text-slate-600">{{ currentLesson.file_name || 'Sheet Music Score & Mnemonic Notes' }}</p>
               </div>
             </div>
           </div>
@@ -231,14 +231,14 @@
             :src="currentLesson.stream_url"
             :title="currentLesson.file_name || currentLesson.title"
             :file-size-bytes="currentLesson.file_size_bytes"
-            :dark="true"
+            :dark="false"
             :default-open="true"
             height-class="h-[680px]"
           />
 
           <!-- Mark Complete Trigger -->
-          <div class="pt-4 flex items-center justify-between border-t border-slate-800">
-            <span class="text-xs text-slate-400">
+          <div class="pt-4 flex items-center justify-between border-t border-slate-200">
+            <span class="text-xs text-slate-600">
               Finished reading and reviewing this PDF course material?
             </span>
             <button
@@ -246,7 +246,7 @@
               :disabled="isLessonCompleted(currentLesson.id)"
               class="btn btn-primary text-xs py-2 px-4 flex items-center gap-2 font-bold"
             >
-              <svg v-if="isLessonCompleted(currentLesson.id)" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg v-if="isLessonCompleted(currentLesson.id)" class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
               </svg>
               <span>{{ isLessonCompleted(currentLesson.id) ? 'Lesson Completed' : 'Mark as Complete' }}</span>
@@ -257,27 +257,27 @@
         <!-- 4. Rich Text Article & Notation Guide Viewer -->
         <div
           v-else-if="currentLesson.type === 'richtext' || currentLesson.type === 'text'"
-          class="w-full max-w-4xl p-6 sm:p-8 rounded-2xl bg-navy-900/90 border border-emerald-500/30 shadow-2xl space-y-6"
+          class="w-full max-w-4xl p-6 sm:p-8 rounded-2xl bg-white border border-emerald-200 shadow-sm space-y-6"
         >
-          <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
             <div class="flex items-center gap-3">
-              <div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <div class="p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
               </div>
               <div>
-                <h2 class="text-xl font-serif font-bold text-white">{{ currentLesson.title }}</h2>
-                <p class="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
+                <h2 class="text-xl font-serif font-bold text-slate-950">{{ currentLesson.title }}</h2>
+                <p class="text-xs text-slate-600 flex items-center gap-2 mt-0.5">
                   <span>Written Masterclass & Performance Guide</span>
                   <span>·</span>
-                  <span class="text-gold-400">{{ readingStats.text }}</span>
+                  <span class="text-amber-700">{{ readingStats.text }}</span>
                 </p>
               </div>
             </div>
 
             <div class="flex items-center gap-2">
-              <span v-if="isLessonCompleted(currentLesson.id)" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-xs font-bold flex items-center gap-1.5 border border-emerald-500/30">
+              <span v-if="isLessonCompleted(currentLesson.id)" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center gap-1.5 border border-emerald-200">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                 </svg>
@@ -287,13 +287,13 @@
           </div>
 
           <!-- Rich Text Article Body -->
-          <div class="rounded-xl bg-navy-950/80 border border-slate-800 p-6 sm:p-8 max-h-[550px] overflow-y-auto">
-            <div class="prose prose-invert rich-text-content max-w-none text-slate-200" v-html="renderedCurrentLessonContent"></div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-6 sm:p-8 max-h-[550px] overflow-y-auto">
+            <div class="prose rich-text-content max-w-none text-slate-700" v-html="renderedCurrentLessonContent"></div>
           </div>
 
           <!-- Mark Complete Trigger -->
-          <div class="pt-4 flex items-center justify-between border-t border-slate-800">
-            <span class="text-xs text-slate-400">
+          <div class="pt-4 flex items-center justify-between border-t border-slate-200">
+            <span class="text-xs text-slate-600">
               Finished studying this instructional guide?
             </span>
             <button
@@ -301,7 +301,7 @@
               :disabled="isLessonCompleted(currentLesson.id)"
               class="btn btn-primary text-xs py-2 px-4 flex items-center gap-2 font-bold"
             >
-              <svg v-if="isLessonCompleted(currentLesson.id)" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg v-if="isLessonCompleted(currentLesson.id)" class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
               </svg>
               <span>{{ isLessonCompleted(currentLesson.id) ? 'Lesson Completed' : 'Mark as Complete' }}</span>
@@ -320,7 +320,7 @@
               type="button"
               data-testid="prev-lesson"
               :disabled="!prevAccessibleLesson"
-              @click="prevAccessibleLesson && selectLesson(prevAccessibleLesson)"
+              @click="goToAdjacentLesson(prevAccessibleLesson)"
               class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-amber-400 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -335,7 +335,7 @@
               type="button"
               data-testid="next-lesson"
               :disabled="!nextAccessibleLesson"
-              @click="nextAccessibleLesson && selectLesson(nextAccessibleLesson)"
+              @click="goToAdjacentLesson(nextAccessibleLesson)"
               class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-amber-400 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span class="truncate">
@@ -373,22 +373,22 @@
         </div>
 
         <!-- Lesson Description & Supplemental Notes Footer -->
-        <div v-if="currentLesson && (currentLesson.summary || (currentLesson.content && currentLesson.type !== 'richtext' && currentLesson.type !== 'text') || currentLesson.duration_seconds)" class="w-full max-w-4xl mt-6 p-5 rounded-xl bg-navy-900/40 border border-slate-800 text-sm text-slate-300 space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
-            <h4 class="font-bold text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
+        <div v-if="currentLesson && (currentLesson.summary || (currentLesson.content && currentLesson.type !== 'richtext' && currentLesson.type !== 'text') || currentLesson.duration_seconds)" class="w-full max-w-4xl mt-6 p-5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h4 class="font-bold text-slate-950 text-xs uppercase tracking-wider flex items-center gap-1.5">
               <span>📖</span>
               <span>Lesson Notes &amp; Guidance</span>
             </h4>
-            <span v-if="currentLesson.duration_seconds" class="text-xs text-slate-400">
+            <span v-if="currentLesson.duration_seconds" class="text-xs text-slate-600">
               Duration: {{ Math.round(currentLesson.duration_seconds / 60) }} mins
             </span>
           </div>
-          <p v-if="currentLesson.summary" class="text-xs text-slate-400">
+          <p v-if="currentLesson.summary" class="text-xs text-slate-600">
             {{ currentLesson.summary }}
           </p>
           <div
             v-if="currentLesson.content && currentLesson.type !== 'richtext' && currentLesson.type !== 'text'"
-            class="pt-3 border-t border-slate-800/80 prose prose-invert rich-text-content max-w-none text-xs sm:text-sm text-slate-300"
+            class="pt-3 border-t border-slate-200 prose rich-text-content max-w-none text-xs sm:text-sm text-slate-700"
             v-html="renderedCurrentLessonContent"
           ></div>
         </div>
@@ -396,32 +396,32 @@
         <!-- Active Module Syllabus & Rich Text Overview (Displays Module Description & Cover Image) -->
         <div
           v-if="currentLesson && currentModule && (currentModule.description || resolveModuleCover(currentModule))"
-          class="w-full max-w-4xl mt-6 p-5 sm:p-6 rounded-xl bg-navy-900/50 border border-slate-800/90 space-y-4"
+          class="w-full max-w-4xl mt-6 p-5 sm:p-6 rounded-xl bg-white border border-slate-200 space-y-4"
           data-testid="active-module-syllabus"
         >
-          <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
             <div class="flex items-center gap-3">
               <img
                 v-if="resolveModuleCover(currentModule)"
                 :src="resolveModuleCover(currentModule)"
                 :alt="currentModule.title"
-                class="w-12 h-9 rounded-lg object-cover border border-slate-700 shrink-0"
+                class="w-12 h-9 rounded-lg object-cover border border-slate-200 shrink-0"
               />
               <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400 block">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">
                   Level {{ currentModule.order || 1 }} • {{ currentModule.level }} Module Syllabus
                 </span>
-                <h4 class="font-serif font-bold text-white text-sm sm:text-base">
+                <h4 class="font-serif font-bold text-slate-950 text-sm sm:text-base">
                   {{ currentModule.title }}
                 </h4>
               </div>
             </div>
-            <span class="text-xs font-bold text-gold-400">{{ getModuleProgress(currentModule) }}% Module Progress</span>
+            <span class="text-xs font-bold text-amber-700">{{ getModuleProgress(currentModule) }}% Module Progress</span>
           </div>
 
           <div
             v-if="currentModule.description"
-            class="prose prose-invert rich-text-content max-w-none text-xs sm:text-sm text-slate-300 leading-relaxed"
+            class="prose rich-text-content max-w-none text-xs sm:text-sm text-slate-700 leading-relaxed"
             v-html="renderedCurrentModuleDescription"
           ></div>
         </div>
@@ -429,20 +429,20 @@
         <!-- Course & Module Learning Materials (PDF, Audio, YouTube, Images) -->
         <div
           v-if="currentModule?.attachments?.length || enrollment?.course?.attachments?.length"
-          class="w-full max-w-4xl mt-6 p-5 rounded-xl bg-navy-900/60 border border-slate-800 space-y-4"
+          class="w-full max-w-4xl mt-6 p-5 rounded-xl bg-white border border-slate-200 space-y-4"
         >
           <div v-if="currentModule?.attachments?.length" class="space-y-2">
-            <h4 class="font-bold text-gold-400 text-xs uppercase tracking-wider">
+            <h4 class="font-bold text-amber-700 text-xs uppercase tracking-wider">
               Module Learning Materials ({{ currentModule.title }})
             </h4>
-            <MaterialList :attachments="currentModule.attachments" :dark="true" />
+            <MaterialList :attachments="currentModule.attachments" :dark="false" />
           </div>
 
           <div v-if="enrollment?.course?.attachments?.length" class="space-y-2">
-            <h4 class="font-bold text-gold-400 text-xs uppercase tracking-wider">
+            <h4 class="font-bold text-amber-700 text-xs uppercase tracking-wider">
               Course Reference Materials
             </h4>
-            <MaterialList :attachments="enrollment.course.attachments" :dark="true" />
+            <MaterialList :attachments="enrollment.course.attachments" :dark="false" />
           </div>
         </div>
       </div>
@@ -462,133 +462,137 @@
 
         <!-- Module & Lessons List -->
         <div class="max-h-[70vh] overflow-y-auto p-4 space-y-4">
-        <div
-          v-for="module in enrollment?.modules"
-          :key="module.id"
-          class="rounded-xl border border-slate-800/80 bg-navy-950/60 overflow-hidden"
-        >
-          <!-- Module Header -->
           <div
-            @click="selectModuleOverview(module)"
-            :class="[
-              'p-3 bg-navy-900/80 border-b border-slate-800/60 space-y-2 transition-colors',
-              module.is_unlocked ? 'cursor-pointer hover:bg-navy-900' : ''
-            ]"
+            v-for="module in enrollment?.modules"
+            :key="module.id"
+            data-testid="curriculum-module"
+            class="rounded-xl border border-slate-200 bg-white overflow-hidden"
           >
-            <div class="flex items-center justify-between">
-              <div class="min-w-0 pr-2">
-                <span class="text-[10px] font-bold text-gold-400 uppercase tracking-wider block">
-                  Level {{ module.level }}
-                </span>
-                <span class="text-xs font-bold text-white block truncate max-w-[210px]">
-                  {{ module.title }}
-                </span>
-              </div>
-              <div class="text-right shrink-0">
-                <span v-if="enrollment?.path_type === 'validation'" class="text-[9px] font-bold text-amber-400 uppercase tracking-wider bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
-                  Assessments
-                </span>
-                <span v-else class="text-[11px] font-bold text-gold-400">{{ getModuleProgress(module) }}%</span>
-              </div>
-            </div>
-
-            <!-- Module Progress Bar -->
-            <div v-if="enrollment?.path_type !== 'validation'" class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div
-                class="h-full bg-gradient-to-r from-gold-500 to-emerald-400 transition-all duration-300"
-                :style="{ width: `${getModuleProgress(module)}%` }"
-              ></div>
-            </div>
-          </div>
-
-          <!-- Lessons in Module -->
-          <div v-if="module.lessons?.length" class="p-1 space-y-1">
-            <button
-              v-for="lesson in module.lessons"
-              :key="lesson.id"
-              :disabled="!lesson.is_accessible"
-              @click="selectLesson(lesson, module)"
-              :class="[
-                'w-full text-left p-2.5 rounded-lg text-xs flex items-center justify-between transition-all',
-                currentLesson?.id === lesson.id
-                  ? 'bg-gold-500/20 text-gold-300 font-bold border border-gold-500/40'
-                  : lesson.is_accessible
-                    ? 'text-slate-300 hover:bg-slate-800/50 hover:text-white'
-                    : 'text-slate-600 cursor-not-allowed opacity-50'
-              ]"
-            >
-              <div class="flex items-center gap-2 truncate">
-                <!-- Status icon -->
-                <span v-if="isLessonCompleted(lesson.id)" class="text-emerald-400">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                  </svg>
-                </span>
-                <span v-else-if="lesson.is_accessible" class="text-slate-400">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </span>
-                <span v-else class="text-slate-600">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </span>
-
-                <span class="truncate">{{ lesson.title }}</span>
-              </div>
-
-              <span :class="['text-[9px] uppercase font-mono px-1.5 py-0.5 rounded ml-2 shrink-0 font-bold', formatTypeBadge(lesson.type)]">
-                {{ lesson.type === 'richtext' ? 'Text' : lesson.type }}
-              </span>
-            </button>
-          </div>
-          <div v-else-if="enrollment?.path_type === 'validation'" class="p-2 text-[11px] text-slate-500 italic text-center">
-            Lessons excluded (Direct Assessment Track)
-          </div>
-          <div v-else-if="module.is_unlocked && (module.description || module.attachments?.length)" class="p-1">
-            <button
-              type="button"
+            <!-- Module Header -->
+            <div
+              data-testid="curriculum-module-header"
               @click="selectModuleOverview(module)"
               :class="[
-                'w-full text-left p-2.5 rounded-lg text-xs flex items-center justify-between transition-all',
-                !currentLesson && currentModule?.id === module.id
-                  ? 'bg-gold-500/20 text-gold-300 font-bold border border-gold-500/40'
-                  : 'text-slate-300 hover:bg-slate-800/50 hover:text-white'
+                'p-3 bg-slate-50 border-b border-slate-200 space-y-2 transition-colors',
+                module.is_unlocked ? 'cursor-pointer hover:bg-amber-50' : ''
               ]"
             >
-              <span class="truncate">Module Overview &amp; Materials</span>
-              <span class="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
-                Overview
-              </span>
-            </button>
-          </div>
-          <!-- Module Assignment Assessment -->
-          <div v-if="module.is_unlocked && module.assignments?.length" class="p-1 pt-0">
-            <router-link
-              v-for="asgn in module.assignments"
-              :key="asgn.id"
-              :to="`/student/assignments/${asgn.uuid}`"
-              class="w-full flex items-center justify-between p-2 rounded-lg bg-brass-500/10 hover:bg-brass-500/20 text-brass-300 border border-brass-500/20 text-xs transition-all"
-            >
-              <div class="flex items-center gap-2 truncate">
-                <svg class="w-3.5 h-3.5 text-brass-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span class="truncate font-medium">{{ asgn.title }}</span>
+              <div class="flex items-center justify-between">
+                <div class="min-w-0 pr-2">
+                  <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">
+                    Level {{ module.level }}
+                  </span>
+                  <span class="text-xs font-bold text-slate-950 block truncate max-w-[210px]">
+                    {{ module.title }}
+                  </span>
+                </div>
+                <div class="text-right shrink-0">
+                  <span v-if="enrollment?.path_type === 'validation'" class="text-[9px] font-bold text-amber-800 uppercase tracking-wider bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                    Assessments
+                  </span>
+                  <span v-else class="text-[11px] font-bold text-amber-700">{{ getModuleProgress(module) }}%</span>
+                </div>
               </div>
-              <span class="text-[9px] uppercase font-bold text-brass-400 bg-brass-500/20 px-1.5 py-0.5 rounded">Assignment</span>
-            </router-link>
+
+              <!-- Module Progress Bar -->
+              <div v-if="enrollment?.path_type !== 'validation'" class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-300"
+                  :style="{ width: `${getModuleProgress(module)}%` }"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Lessons in Module -->
+            <div v-if="module.lessons?.length" class="p-1 space-y-1">
+              <button
+                v-for="lesson in module.lessons"
+                :key="lesson.id"
+                data-testid="curriculum-lesson"
+                type="button"
+                :disabled="!lesson.is_accessible"
+                @click="selectLesson(lesson, module)"
+                :class="[
+                  'w-full text-left p-2.5 rounded-lg text-xs flex items-center justify-between transition-colors',
+                  currentLesson?.id === lesson.id
+                    ? 'bg-amber-50 text-slate-950 font-bold border border-amber-300'
+                    : lesson.is_accessible
+                      ? 'text-slate-800 hover:bg-slate-50 hover:text-amber-800'
+                      : 'text-slate-500 cursor-not-allowed opacity-60'
+                ]"
+              >
+                <div class="flex items-center gap-2 truncate">
+                  <!-- Status icon -->
+                  <span v-if="isLessonCompleted(lesson.id)" class="text-emerald-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <span v-else-if="lesson.is_accessible" class="text-slate-600">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </span>
+                  <span v-else class="text-slate-500">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                  </span>
+
+                  <span class="truncate">{{ lesson.title }}</span>
+                </div>
+
+                <span :class="['border text-[9px] uppercase font-mono px-1.5 py-0.5 rounded ml-2 shrink-0 font-bold', formatTypeBadge(lesson.type)]">
+                  {{ lesson.type === 'richtext' ? 'Text' : lesson.type }}
+                </span>
+              </button>
+            </div>
+            <div v-else-if="enrollment?.path_type === 'validation'" class="p-2 text-[11px] text-slate-600 italic text-center">
+              Lessons excluded (Direct Assessment Track)
+            </div>
+            <div v-else-if="module.is_unlocked && (module.description || module.attachments?.length)" class="p-1">
+              <button
+                type="button"
+                @click="selectModuleOverview(module)"
+                :class="[
+                  'w-full text-left p-2.5 rounded-lg text-xs flex items-center justify-between transition-colors',
+                  !currentLesson && currentModule?.id === module.id
+                    ? 'bg-amber-50 text-slate-950 font-bold border border-amber-300'
+                    : 'text-slate-800 hover:bg-slate-50 hover:text-amber-800'
+                ]"
+              >
+                <span class="truncate">Module Overview &amp; Materials</span>
+                <span class="border border-emerald-200 bg-emerald-50 text-[9px] uppercase font-mono px-1.5 py-0.5 rounded text-emerald-700 font-bold">
+                  Overview
+                </span>
+              </button>
+            </div>
+            <!-- Module Assignment Assessment -->
+            <div v-if="module.is_unlocked && module.assignments?.length" class="p-1 pt-0">
+              <router-link
+                v-for="asgn in module.assignments"
+                :key="asgn.id"
+                :to="`/student/assignments/${asgn.uuid}`"
+                class="w-full flex items-center justify-between p-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs transition-all"
+              >
+                <div class="flex items-center gap-2 truncate">
+                  <svg class="w-3.5 h-3.5 text-amber-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span class="truncate font-medium">{{ asgn.title }}</span>
+                </div>
+                <span class="text-[9px] uppercase font-bold text-amber-800 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded">Assignment</span>
+              </router-link>
+            </div>
           </div>
         </div>
-      </div>
 
       <!-- Final Examination Access -->
-      <div v-if="enrollment?.course" class="p-3 border-t border-slate-800 bg-slate-950/80">
+      <div v-if="enrollment?.course" class="p-3 border-t border-slate-200 bg-white">
         <router-link
           :to="{ name: 'student.exam', params: { slug: enrollment.course.slug } }"
-          class="w-full flex items-center justify-between p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition shadow-sm"
+          class="w-full flex items-center justify-between p-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition"
         >
           <div class="flex items-center gap-2">
             <span>🎓</span>
@@ -673,8 +677,8 @@ const nextAccessibleLesson = computed(() => {
     : null;
 });
 
-const renderedCurrentLessonContent = computed(() => renderRichText(currentLesson.value?.content || '', { dark: true }));
-const renderedCurrentModuleDescription = computed(() => renderRichText(currentModule.value?.description || '', { dark: true }));
+const renderedCurrentLessonContent = computed(() => renderRichText(currentLesson.value?.content || '', { dark: false }));
+const renderedCurrentModuleDescription = computed(() => renderRichText(currentModule.value?.description || '', { dark: false }));
 const readingStats = computed(() => estimateReadingTime(currentLesson.value?.content || ''));
 
 const loadingLesson = ref(false);
@@ -718,12 +722,22 @@ function selectModuleOverview(module) {
 
 function formatTypeBadge(type) {
   switch (type) {
-    case 'youtube': return 'bg-rose-500/20 text-rose-300';
-    case 'richtext': case 'text': return 'bg-emerald-500/20 text-emerald-300';
-    case 'audio': return 'bg-amber-500/20 text-amber-300';
-    case 'pdf': return 'bg-sky-500/20 text-sky-300';
-    default: return 'bg-slate-800 text-slate-400';
+    case 'youtube': return 'border-rose-200 bg-rose-50 text-rose-700';
+    case 'richtext': case 'text': return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+    case 'audio': return 'border-amber-200 bg-amber-50 text-amber-700';
+    case 'pdf': return 'border-sky-200 bg-sky-50 text-sky-700';
+    default: return 'border-slate-200 bg-slate-50 text-slate-600';
   }
+}
+
+function moduleForLesson(lesson) {
+  if (!lesson) return null;
+  return enrollment.value?.modules?.find((module) => module.lessons?.some((entry) => entry.id === lesson.id)) || null;
+}
+
+function goToAdjacentLesson(lesson) {
+  if (!lesson) return;
+  selectLesson(lesson, moduleForLesson(lesson));
 }
 
 async function selectLesson(lesson, mod = null) {
