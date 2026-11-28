@@ -57,6 +57,16 @@ describe('Public landing page', () => {
     expect(wrapper.findAll('.landing-eyebrow').length).toBeGreaterThanOrEqual(5)
   })
 
+  it('uses readable dark hero cards and fully clickable featured course cards', () => {
+    const wrapper = mount(HomeLandingView, {
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+
+    expect(wrapper.findAll('.landing-card-on-dark').length).toBeGreaterThanOrEqual(4)
+    expect(wrapper.findAll('.card-stretched-link').length).toBeGreaterThanOrEqual(3)
+    expect(wrapper.findAll('.card-above-link').length).toBeGreaterThanOrEqual(3)
+  })
+
   it('advances the carousel when the next control is clicked', async () => {
     const wrapper = mount(HomeLandingView, {
       global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },

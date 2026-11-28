@@ -2,8 +2,8 @@
   <div class="catalog-page min-h-screen bg-[#fbfaf7] font-sans text-slate-800 pb-20">
     <!-- Shared public catalog hero -->
     <header class="catalog-hero relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brass-900 text-white">
-      <div aria-hidden="true" class="pointer-events-none absolute -right-20 -bottom-20 h-96 w-96 rounded-full bg-brass-500/15 blur-3xl"></div>
-      <div aria-hidden="true" class="pointer-events-none absolute -left-20 -top-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="catalog-hero-glow catalog-glow-brass pointer-events-none absolute -right-20 -bottom-20 h-96 w-96 rounded-full bg-brass-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="catalog-hero-glow catalog-glow-blue pointer-events-none absolute -left-20 -top-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
 
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <nav aria-label="Breadcrumb" class="catalog-breadcrumb mb-6">
@@ -70,8 +70,14 @@
         <article
           v-for="event in eventsStore.events"
           :key="event.id"
-          class="catalog-card group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brass-300 hover:shadow-lg"
+          class="catalog-card group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brass-300 hover:shadow-lg"
         >
+          <RouterLink
+            :to="{ name: 'event-detail', params: { slug: event.slug } }"
+            class="card-stretched-link"
+            :aria-label="`Open bootcamp details for ${event.title}`"
+          ></RouterLink>
+
           <div class="flex flex-1 flex-col justify-between p-6">
             <div>
               <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -159,7 +165,7 @@
 
             <RouterLink
               :to="{ name: 'event-detail', params: { slug: event.slug } }"
-              class="catalog-cta inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold"
+              class="catalog-cta card-above-link inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold"
             >
               <span>{{ event.is_full ? 'Join Waitlist' : 'Reserve Seat' }}</span>
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

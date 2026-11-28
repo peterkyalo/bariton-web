@@ -11,8 +11,8 @@ const auth = useAuthStore()
       <div class="w-16 h-16 rounded-2xl bg-danger-500/20 text-danger-300 text-3xl flex items-center justify-center mx-auto mb-4">
         ⛔
       </div>
-      <h1 class="text-2xl font-bold text-white mb-2">Access Restricted</h1>
-      <p class="text-xs text-ink-300 mb-6 leading-relaxed">
+      <h1 class="landing-text-on-dark text-2xl font-bold text-white mb-2">Access Restricted</h1>
+      <p class="landing-text-on-dark text-xs text-ink-300 mb-6 leading-relaxed">
         You do not possess the required RBAC permissions to access this screen.
       </p>
       <RouterLink :to="auth.homeRoute" class="btn-primary inline-flex !py-2.5 !px-5 text-xs">

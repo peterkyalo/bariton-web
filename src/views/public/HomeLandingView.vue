@@ -156,11 +156,11 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
-          <router-link v-for="(cat, cIdx) in categoriesList" :key="cIdx" to="/courses" class="landing-card group relative rounded-2xl overflow-hidden aspect-[4/5] flex items-end p-6">
+          <router-link v-for="(cat, cIdx) in categoriesList" :key="cIdx" to="/courses" class="landing-card landing-card-on-dark group relative rounded-2xl overflow-hidden aspect-[4/5] flex items-end p-6">
             <img :src="resolveMediaUrl(cat.image)" :alt="cat.title" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-700 ease-out" />
             <div class="landing-category-overlay absolute inset-0"></div>
             <div class="relative z-10 w-full">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--landing-brass)] bg-black/35 backdrop-blur-sm px-2.5 py-1 rounded-md">{{ cat.count_text }}</span>
+              <span class="landing-badge-on-dark text-[11px] font-bold uppercase tracking-wider bg-black/35 backdrop-blur-sm px-2.5 py-1 rounded-md">{{ cat.count_text }}</span>
               <h3 class="landing-text-on-dark text-xl mt-2 group-hover:text-[var(--landing-brass)] transition-colors">{{ cat.title }}</h3>
             </div>
           </router-link>
@@ -183,7 +183,12 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          <div v-for="course in featuredCourses" :key="course.id" class="landing-card h-full rounded-3xl overflow-hidden flex flex-col group">
+          <div v-for="course in featuredCourses" :key="course.id" class="landing-card relative h-full rounded-3xl overflow-hidden flex flex-col group">
+            <router-link
+              :to="`/courses/${course.slug}`"
+              class="card-stretched-link"
+              :aria-label="`Open course details for ${course.title}`"
+            ></router-link>
             <div class="relative aspect-[16/10] overflow-hidden bg-[var(--landing-night)]">
               <img :src="resolveMediaUrl(course.thumbnail_url || course.thumbnail_path || course.image_url) || extractFirstImageUrl(course.description) || 'https://images.unsplash.com/photo-1520523839898-507127b31130?auto=format&fit=crop&w=600&q=80'" :alt="course.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute top-4 right-4 bg-black/65 backdrop-blur-sm text-[var(--landing-brass)] text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
@@ -213,7 +218,7 @@
                     {{ course.pricing ? 'KES ' + course.pricing.bundle_price_formatted : formatKes(course.price_kes || 1500000) }}
                   </span>
                 </div>
-                <router-link :to="`/courses/${course.slug}`" class="landing-btn-primary shrink-0 px-5 py-2 text-xs">
+                <router-link :to="`/courses/${course.slug}`" class="card-above-link landing-btn-primary shrink-0 px-5 py-2 text-xs">
                   Enroll Now
                 </router-link>
               </div>

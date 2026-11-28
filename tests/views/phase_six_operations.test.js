@@ -85,6 +85,9 @@ describe('Phase 6: Physical Bootcamps & Workshops Views Testing', () => {
       expect(fetchSpy).toHaveBeenCalled()
       await wrapper.vm.$nextTick()
 
+      expect(wrapper.findAll('.catalog-hero-glow')).toHaveLength(2)
+      expect(wrapper.findAll('.card-stretched-link')).toHaveLength(mockEvents.length)
+      expect(wrapper.findAll('.catalog-cta.card-above-link')).toHaveLength(mockEvents.length)
       expect(wrapper.text()).toContain('Experience Live Music Mastery at Bariton')
       expect(wrapper.text()).toContain('Conservatory Cello Intensive Bootcamp')
       expect(wrapper.text()).toContain('Bariton Main Concert Hall, Nairobi')

@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router'
 </script>
 
 <template>
-  <div class="bg-navy-950 text-slate-100 min-h-screen">
+  <div class="landing-text-on-dark bg-navy-950 text-slate-100 min-h-screen">
     <!-- Header Banner -->
     <section class="relative bg-gradient-to-r from-navy-950 via-navy-900 to-indigo-950 py-16 sm:py-24 border-b border-slate-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
@@ -44,13 +44,13 @@ import { RouterLink } from 'vue-router'
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
           <RouterLink
             to="/"
-            class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-gold-500 to-amber-500 text-navy-950 font-bold text-sm tracking-wide shadow-lg shadow-gold-500/20 hover:scale-105 transition-all"
+            class="landing-btn-primary w-full sm:w-auto px-8 py-3.5 text-sm tracking-wide"
           >
             Go Back To Home
           </RouterLink>
           <RouterLink
             to="/courses"
-            class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-navy-900 border border-slate-700 text-white font-semibold text-sm hover:border-gold-500/50 hover:bg-navy-800 transition-all"
+            class="landing-btn-ghost w-full sm:w-auto px-8 py-3.5 text-sm"
           >
             Explore Courses
           </RouterLink>

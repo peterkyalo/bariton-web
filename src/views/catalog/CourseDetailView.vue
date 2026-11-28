@@ -2,8 +2,8 @@
   <div class="course-detail-view catalog-page min-h-screen bg-[#fbfaf7] font-sans text-slate-800 pb-20">
     <!-- Shared public catalog hero -->
     <header class="catalog-hero relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brass-900 text-white">
-      <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brass-500/15 blur-3xl"></div>
-      <div aria-hidden="true" class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="catalog-hero-glow catalog-glow-brass pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brass-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="catalog-hero-glow catalog-glow-blue pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
 
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <nav aria-label="Breadcrumb" class="catalog-breadcrumb mb-6">

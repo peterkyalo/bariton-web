@@ -2,8 +2,8 @@
   <div class="catalog-page courses-catalog-page min-h-screen bg-[#fbfaf7] font-sans text-slate-800 pb-20">
     <!-- Shared public catalog hero -->
     <header class="catalog-hero relative overflow-hidden bg-[#070d1c] text-white">
-      <div aria-hidden="true" class="catalog-glow-brass pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brass-500/15 blur-3xl"></div>
-      <div aria-hidden="true" class="catalog-glow-blue pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="catalog-hero-glow catalog-glow-brass pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brass-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="catalog-hero-glow catalog-glow-blue pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
 
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <nav aria-label="Breadcrumb" class="catalog-breadcrumb mb-6">
@@ -134,8 +134,14 @@
           <article
             v-for="course in coursesStore.catalog"
             :key="course.id"
-            class="catalog-card group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brass-300 hover:shadow-lg"
+            class="catalog-card group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brass-300 hover:shadow-lg"
           >
+            <RouterLink
+              :to="`/courses/${course.slug}`"
+              class="card-stretched-link"
+              :aria-label="`Open course details for ${course.title}`"
+            ></RouterLink>
+
             <div class="relative aspect-[16/10] overflow-hidden bg-navy-950">
               <img
                 :src="resolveMediaUrl(course.thumbnail_url || course.thumbnail_path) || extractFirstImageUrl(course.description) || getCourseFallbackImage(course.slug)"
@@ -161,13 +167,13 @@
               <div class="absolute inset-x-0 bottom-4 flex flex-wrap justify-center gap-2 px-4 opacity-100 transition-all duration-300 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">
                 <RouterLink
                   :to="`/courses/${course.slug}`"
-                  class="rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-md transition hover:text-brass-700"
+                  class="card-above-link rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-md transition hover:text-brass-700"
                 >
                   View Syllabus
                 </RouterLink>
                 <RouterLink
                   :to="`/courses/${course.slug}`"
-                  class="catalog-cta rounded-full px-4 py-2 text-xs font-bold shadow-md"
+                  class="catalog-cta card-above-link rounded-full px-4 py-2 text-xs font-bold shadow-md"
                 >
                   Join Now
                 </RouterLink>
@@ -191,7 +197,7 @@
               </div>
 
               <h3 class="mt-3 font-serif text-lg font-bold text-slate-900 transition-colors group-hover:text-brass-700">
-                <RouterLink :to="`/courses/${course.slug}`" class="hover:text-brass-700">
+                <RouterLink :to="`/courses/${course.slug}`" class="card-above-link hover:text-brass-700">
                   {{ course.title }}
                 </RouterLink>
               </h3>

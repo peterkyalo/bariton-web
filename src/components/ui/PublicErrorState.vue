@@ -49,7 +49,7 @@ const technicalMessage = computed(() => {
         <div class="mt-5 flex flex-wrap items-center gap-3">
           <button
             type="button"
-            class="inline-flex items-center justify-center rounded-xl bg-brass-700 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brass-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-500 focus-visible:ring-offset-2"
+            class="catalog-cta landing-btn-primary inline-flex items-center justify-center px-6 py-2.5 text-sm"
             @click="$emit('retry')"
           >
             {{ retryLabel }}

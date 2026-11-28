@@ -1485,6 +1485,171 @@
     min-width: 40rem;
   }
 
+  /* -------------------------------------------------------------
+     Shared public catalog system. These views also render inside
+     authenticated dashboards, so keep the selectors stronger than
+     the dashboard-light neutralizers above.
+  ------------------------------------------------------------- */
+  .catalog-page.catalog-page.catalog-page {
+    color-scheme: light !important;
+    background-color: #fbfaf7 !important;
+    background-image: none !important;
+    color: #172033 !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page :is(h1, h2, h3, h4, h5, h6, p, span, a, li, ol, ul, div, small, strong, label, button, input, select, option, nav, section, article, time, code) {
+    color: #172033 !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero,
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero :is(h1, h2, h3, h4, p, span, a, li, ol, nav, div, small, strong, time, code) {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero {
+    background-color: #070d1c !important;
+    background-image:
+      radial-gradient(760px 420px at 88% 0%, color-mix(in srgb, var(--brand-primary, #d49b38) 26%, transparent), transparent 68%),
+      linear-gradient(90deg, #060913 0%, #0b1428 52%, #101b34 100%) !important;
+    border-color: rgb(255 255 255 / 0.14) !important;
+    box-shadow: 0 20px 45px -30px rgb(6 9 19 / 0.65) !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-hero-glow {
+    background-color: rgb(255 255 255 / 0.08) !important;
+    background-image: none !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-hero-glow.catalog-glow-brass {
+    background-color: color-mix(in srgb, var(--brand-primary, #d49b38) 18%, transparent) !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-hero-glow.catalog-glow-blue {
+    background-color: rgb(37 99 235 / 0.14) !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-breadcrumb a {
+    color: rgb(255 255 255 / 0.84) !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-breadcrumb [aria-hidden="true"] {
+    color: rgb(255 255 255 / 0.52) !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-breadcrumb a:hover,
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-breadcrumb [aria-current="page"] {
+    color: #f6dcab !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero :is(.catalog-eyebrow, .catalog-badge-on-dark) {
+    background-color: rgb(6 9 19 / 0.42) !important;
+    border-color: rgb(255 255 255 / 0.3) !important;
+    color: #f6dcab !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-icon-tile-dark {
+    background-color: rgb(255 255 255 / 0.1) !important;
+    border-color: rgb(255 255 255 / 0.18) !important;
+    color: #f6dcab !important;
+  }
+
+  /* A preview card can sit inside a dark hero; keep that island light. */
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-card {
+    color: #172033 !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    text-shadow: none !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-hero.catalog-hero .catalog-card :is(h1, h2, h3, h4, p, span, a, li, ol, ul, div, small, strong, time, code) {
+    color: #172033 !important;
+    text-shadow: none !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-card {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-color: #e7e2d8 !important;
+    box-shadow: 0 12px 32px -24px rgb(10 18 36 / 0.45) !important;
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-card :is(h1, h2, h3, h4, p, li, time) {
+    color: #172033 !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-card:hover,
+  .catalog-page.catalog-page.catalog-page .catalog-card:focus-within {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--brand-primary, #d49b38) 45%, #e7e2d8) !important;
+    box-shadow: 0 20px 44px -26px rgb(10 18 36 / 0.55) !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page .catalog-card:hover :is(h2, h3) {
+    color: color-mix(in srgb, var(--brand-primary, #d49b38) 72%, #2b1d05) !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page :is(.catalog-badge, .catalog-icon-tile) {
+    background-color: color-mix(in srgb, var(--brand-primary, #d49b38) 10%, #ffffff) !important;
+    border-color: color-mix(in srgb, var(--brand-primary, #d49b38) 24%, #ffffff) !important;
+    color: color-mix(in srgb, var(--brand-primary, #d49b38) 72%, #2b1d05) !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page :is(a, button).catalog-cta {
+    background-color: var(--brand-primary, #d49b38) !important;
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand-primary, #d49b38) 92%, #ffffff), var(--brand-primary, #d49b38)) !important;
+    border-color: transparent !important;
+    border-radius: 9999px;
+    color: #1b1408 !important;
+    font-weight: 700;
+    box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--brand-primary, #d49b38) 70%, transparent) !important;
+    transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+  }
+
+  .catalog-page.catalog-page.catalog-page :is(a, button).catalog-cta:hover {
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--brand-primary, #d49b38) 75%, transparent) !important;
+  }
+
+  .catalog-page.catalog-page.catalog-page :is(a, button) {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  }
+
+  .catalog-page.catalog-page.catalog-page :is(a, button):hover {
+    filter: brightness(1.04);
+  }
+
+  .catalog-page.catalog-page.catalog-page :is(a, button):focus-visible {
+    outline: 2px solid var(--brand-primary, #d49b38);
+    outline-offset: 3px;
+  }
+
+  .catalog-page.catalog-page.catalog-page :is(a, button):disabled,
+  .catalog-page.catalog-page.catalog-page :is(a, button)[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+  }
+
+  .catalog-page .card-stretched-link {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 10 !important;
+    border-radius: inherit;
+  }
+
+  .catalog-page .card-stretched-link:focus-visible {
+    outline: 3px solid var(--brand-primary, #d49b38) !important;
+    outline-offset: -4px !important;
+  }
+
+  .catalog-page .card-above-link {
+    position: relative;
+    z-index: 20 !important;
+  }
+
   /* Light scrollbars for panels and long staff menus. */
   .dashboard-light ::-webkit-scrollbar {
     width: 8px;
@@ -1549,12 +1714,22 @@
     color: var(--landing-ink);
   }
 
-  .public-shell .landing-text-on-dark {
-    color: #ffffff;
+  .public-shell .landing-text-on-dark,
+  .public-shell .landing-text-on-dark :is(h1, h2, h3, h4, p, span, a, li, ol, ul, nav, small, strong, time) {
+    color: rgb(255 255 255 / 0.92) !important;
   }
 
   .public-shell .landing-text-on-dark :is(h1, h2, h3, h4) {
-    color: #ffffff;
+    color: #ffffff !important;
+  }
+
+  .public-shell .landing-text-on-dark .landing-breadcrumb-current,
+  .public-shell .landing-text-on-dark .landing-eyebrow-on-dark {
+    color: #f6dcab !important;
+  }
+
+  .public-shell .landing-site-footer :is(h1, h2, h3, h4) {
+    color: #ffffff !important;
   }
 
   .public-shell button,
@@ -1687,10 +1862,29 @@
     background: var(--landing-surface);
     border: 1px solid var(--landing-line);
     box-shadow: 0 12px 32px -24px rgb(10 18 36 / 0.45);
+    color: var(--landing-ink);
     transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
   }
 
-  .public-shell .landing-card:hover {
+  .public-shell .landing-card:not(.landing-card-on-dark) :is(h1, h2, h3, h4, p, li, time) {
+    color: var(--landing-ink);
+  }
+
+  .public-shell .landing-card:not(.landing-card-on-dark):hover :is(h3, h4) {
+    color: var(--landing-brass-dark);
+  }
+
+  .public-shell .landing-card-on-dark,
+  .public-shell .landing-card-on-dark :is(h1, h2, h3, h4, p, span, a, li, small, strong) {
+    color: #ffffff !important;
+  }
+
+  .public-shell .landing-card-on-dark .landing-badge-on-dark {
+    color: #f6dcab !important;
+  }
+
+  .public-shell .landing-card:hover,
+  .public-shell .landing-card:focus-within {
     transform: translateY(-4px);
     border-color: color-mix(in srgb, var(--landing-brass) 45%, var(--landing-line));
     box-shadow: 0 20px 44px -26px rgb(10 18 36 / 0.55);
@@ -1742,7 +1936,33 @@
 
   .public-shell .landing-btn-outline:hover {
     background: var(--landing-brass-wash);
+    border-color: color-mix(in srgb, var(--landing-brass) 45%, var(--landing-line));
+    color: var(--landing-brass-dark);
     transform: translateY(-2px);
+  }
+
+  .public-shell .landing-text-on-dark :is(a, button).landing-btn-primary {
+    color: #1b1408 !important;
+  }
+
+  .public-shell :is(a, button) {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  }
+
+  .public-shell :is(a, button):hover {
+    filter: brightness(1.03);
+  }
+
+  .public-shell :is(a, button):focus-visible {
+    outline: 2px solid var(--landing-brass);
+    outline-offset: 3px;
+  }
+
+  .public-shell :is(a, button):disabled,
+  .public-shell :is(a, button)[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
   }
 
   .public-shell .landing-breadcrumb-current {
@@ -1764,6 +1984,23 @@
 
   .public-shell .landing-category-overlay {
     background: linear-gradient(0deg, rgb(10 18 36 / 0.92) 0%, rgb(10 18 36 / 0.42) 52%, transparent 100%);
+  }
+
+  .public-shell .card-stretched-link {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 10 !important;
+    border-radius: inherit;
+  }
+
+  .public-shell .card-stretched-link:focus-visible {
+    outline: 3px solid var(--landing-brass) !important;
+    outline-offset: -4px !important;
+  }
+
+  .public-shell .card-above-link {
+    position: relative;
+    z-index: 20 !important;
   }
 }
 
