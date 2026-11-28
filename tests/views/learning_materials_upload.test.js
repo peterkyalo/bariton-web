@@ -299,6 +299,27 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
       expect(wrapper.get('[data-testid="pdf-zoom-out"]').attributes('disabled')).toBeDefined()
     })
 
+    it('paints the expanded canvas immediately when the reader opens', async () => {
+      const wrapper = mount(PdfViewer, {
+        props: {
+          src: 'https://api.test/media/lessons/lesson-instant-render.pdf',
+          title: 'Instant Score.pdf',
+          defaultOpen: true,
+        },
+        global: { stubs: { teleport: true } },
+      })
+
+      await flushPromises()
+      expect(wrapper.get('[data-testid="pdf-canvas"]').element.width).toBe(600)
+
+      await wrapper.get('[data-testid="pdf-expand-btn"]').trigger('click')
+      await flushPromises()
+
+      const fullscreenCanvas = wrapper.get('[data-testid="pdf-fullscreen-canvas"]')
+      expect(fullscreenCanvas.element.width).toBe(600)
+      expect(fullscreenCanvas.element.height).toBe(800)
+    })
+
     it('expands into a viewport-sized reader with zoom controls and a working close button', async () => {
       const originalOverflow = document.body.style.overflow
       const wrapper = mount(PdfViewer, {

@@ -32,6 +32,7 @@ const fullscreenCanvasRef = ref(null)
 let loadGeneration = 0
 let previousBodyOverflow = ''
 const renderTasks = new WeakMap()
+const renderTokens = new WeakMap()
 
 const formattedSize = computed(() => {
   if (!props.fileSizeBytes) return ''
@@ -97,6 +98,9 @@ function cancelCanvasRender(canvas) {
     }
   }
   renderTasks.delete(canvas)
+  const token = (renderTokens.get(canvas) || 0) + 1
+  renderTokens.set(canvas, token)
+  return token
 }
 
 async function renderCanvas(canvas, pageNumber) {
@@ -106,12 +110,12 @@ async function renderCanvas(canvas, pageNumber) {
   const context = canvas.getContext?.('2d')
   if (!context) return
 
-  cancelCanvasRender(canvas)
+  const token = cancelCanvasRender(canvas)
 
   let task = null
   try {
     const page = await pdfDoc.getPage(pageNumber)
-    if (pdfDocument.value !== pdfDoc) return
+    if (pdfDocument.value !== pdfDoc || renderTokens.get(canvas) !== token) return
 
     const viewport = page.getViewport({ scale: zoom.value })
     canvas.width = Math.floor(viewport.width)
@@ -179,13 +183,19 @@ function closeFullscreen() {
   isFullscreen.value = false
 }
 
-watch(isFullscreen, (open) => {
+watch(isFullscreen, async (open, wasOpen) => {
   if (typeof document === 'undefined') return
 
   if (open) {
     previousBodyOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', onFullscreenKeydown)
+
+    // The expanded canvas is mounted only after this state change, so it must be
+    // painted here — otherwise it stays blank until the page changes.
+    if (!wasOpen && pdfDocument.value) {
+      await renderVisiblePages()
+    }
   } else {
     document.body.style.overflow = previousBodyOverflow
     document.removeEventListener('keydown', onFullscreenKeydown)

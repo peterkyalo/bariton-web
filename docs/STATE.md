@@ -102,7 +102,7 @@
   - Notification UI (`notification_ui.test.js`) — structured toasts and friendly retry panels for catalog/tutoring load failures
 - **Backend Pest Feature Tests**: 97 passed (97) across 815 assertions with 0 failures across all phases, end-to-end integration walkthroughs, CMS endpoints, signed lesson-media streaming with frame embedding and attachment download contracts, resume metadata, and security/contract regressions.
 - **Pass Rate**: 100%
-- **Production Build**: Clean bundle in `dist/` built in **~4s**; PDFs use the browser's native viewer, so no separate PDF worker chunk is shipped.
+- **Production Build**: Clean bundle in `dist/` built in **~5s**; lesson PDFs are fetched from short-lived signed URLs and rendered with a bundled PDF.js worker, with zoom in/out/reset controls and a full-viewport Expand reader shared with the inline reader.
 
 ---
 
