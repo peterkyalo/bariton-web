@@ -543,8 +543,11 @@
                   <span class="truncate">{{ lesson.title }}</span>
                 </div>
 
-                <span :class="['border text-[9px] uppercase font-mono px-1.5 py-0.5 rounded ml-2 shrink-0 font-bold', formatTypeBadge(lesson.type)]">
-                  {{ lesson.type === 'richtext' ? 'Text' : lesson.type }}
+                <span
+                  v-if="lesson.type !== 'richtext' && lesson.type !== 'text'"
+                  :class="['border text-[9px] uppercase font-mono px-1.5 py-0.5 rounded ml-2 shrink-0 font-bold', formatTypeBadge(lesson.type)]"
+                >
+                  {{ lesson.type }}
                 </span>
               </button>
             </div>
@@ -723,7 +726,6 @@ function selectModuleOverview(module) {
 function formatTypeBadge(type) {
   switch (type) {
     case 'youtube': return 'border-rose-200 bg-rose-50 text-rose-700';
-    case 'richtext': case 'text': return 'border-emerald-200 bg-emerald-50 text-emerald-700';
     case 'audio': return 'border-amber-200 bg-amber-50 text-amber-700';
     case 'pdf': return 'border-sky-200 bg-sky-50 text-sky-700';
     default: return 'border-slate-200 bg-slate-50 text-slate-600';

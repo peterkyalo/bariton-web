@@ -96,7 +96,7 @@
   - Shared Card & Button System (`site_card_button_system.test.js`) — pointer/hover affordance, light student event cards, status text contrast, no hover washes at rest, notification bell and preference-card styling, rounded dashboard hero corners, readable course level/preview surfaces, neutralised navy enrolled-module pills
   - Checkout Flow (`checkout_flow.test.js`) — one amount-aware summary CTA, M-Pesa initiation from that CTA, cash terms validation and routing, PayPal USD charge label, paid-order confirmation panel, receipt download action, deep link into the purchased enrollment player
   - Student Course Contrast (`student_courses_contrast.test.js`) — light enrolled-course cards, readable curriculum module pills, lesson-player links
-  - Lesson Player Navigation (`lesson_player_navigation.test.js`) — labelled previous/next controls with lesson titles, adjacent lesson selection, light Course Curriculum modules and readable type badges
+  - Lesson Player Navigation (`lesson_player_navigation.test.js`) — labelled previous/next controls with lesson titles, adjacent lesson selection, light Course Curriculum modules, readable media badges, no redundant Text badge
   - Modernized Public Pages (`public_pages.test.js`) — footer contact actions, labelled contact fields, CMS slug changes, verification failures
   - Dashboard Data Contracts (`dashboard_data_contracts.test.js`) — minor-unit money, gateway/status fields, EAT date defaults, light coordinator shell
   - Notification UI (`notification_ui.test.js`) — structured toasts and friendly retry panels for catalog/tutoring load failures
