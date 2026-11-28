@@ -430,16 +430,19 @@ async function cancelDeletion() {
     </div>
 
     <!-- Notification Preferences Card (Phase 8) -->
-    <div class="glass p-6 sm:p-8 space-y-6 rounded-2xl">
-      <div class="border-b border-white/[0.06] pb-4">
-        <h2 class="text-lg font-bold text-white">Notification Preferences</h2>
-        <p class="text-xs text-ink-300 mt-1">
-          Customize which automated notifications you receive via Email and SMS. Security verifications and payment receipts are mandatory.
-        </p>
+    <div id="notification-preferences" class="dashboard-panel scroll-mt-24">
+      <div class="dashboard-panel-header">
+        <div>
+          <h2 class="dashboard-panel-title">Notification Preferences</h2>
+          <p class="dashboard-muted mt-1 text-xs">
+            Customize which automated notifications you receive via Email and SMS. Security verifications and payment receipts are mandatory.
+          </p>
+        </div>
+        <span class="dashboard-badge dashboard-badge-accent">Email &amp; SMS</span>
       </div>
 
-      <div class="space-y-4 text-xs">
-        <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+      <div class="dashboard-panel-body space-y-3 text-xs">
+        <label class="dashboard-pref-row flex items-center justify-between gap-4 rounded-xl border border-slate-200 p-3.5">
           <div>
             <span class="font-bold text-white block">Bootcamp & Workshop Reminders</span>
             <span class="text-ink-400">Receive calendar reminders 24 hours prior to physical event check-in.</span>
@@ -449,9 +452,9 @@ async function cancelDeletion() {
             v-model="notifPreferences.event_reminders"
             class="rounded border-slate-700 text-brass-500 focus:ring-brass-500"
           />
-        </div>
+        </label>
 
-        <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+        <label class="dashboard-pref-row flex items-center justify-between gap-4 rounded-xl border border-slate-200 p-3.5">
           <div>
             <span class="font-bold text-white block">1-on-1 Tutoring Session Reminders</span>
             <span class="text-ink-400">Receive alerts with video meeting links and studio room numbers before your session.</span>
@@ -461,9 +464,9 @@ async function cancelDeletion() {
             v-model="notifPreferences.session_reminders"
             class="rounded border-slate-700 text-brass-500 focus:ring-brass-500"
           />
-        </div>
+        </label>
 
-        <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+        <label class="dashboard-pref-row flex items-center justify-between gap-4 rounded-xl border border-slate-200 p-3.5">
           <div>
             <span class="font-bold text-white block">Grading & Evaluation Feedback</span>
             <span class="text-ink-400">Instant notifications when instructors finish rubric evaluations or release exam grades.</span>
@@ -473,9 +476,9 @@ async function cancelDeletion() {
             v-model="notifPreferences.assignment_graded"
             class="rounded border-slate-700 text-brass-500 focus:ring-brass-500"
           />
-        </div>
+        </label>
 
-        <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+        <label class="dashboard-pref-row flex items-center justify-between gap-4 rounded-xl border border-slate-200 p-3.5">
           <div>
             <span class="font-bold text-white block">Masterclasses & Academy Announcements</span>
             <span class="text-ink-400">Special invitations to guest maestro masterclasses and academy concert tickets.</span>
@@ -485,20 +488,20 @@ async function cancelDeletion() {
             v-model="notifPreferences.marketing"
             class="rounded border-slate-700 text-brass-500 focus:ring-brass-500"
           />
-        </div>
+        </label>
 
-        <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 text-ink-400 flex items-start gap-2">
-          <span class="text-brass-300">ℹ</span>
+        <div class="dashboard-pref-note flex items-start gap-2 rounded-xl border border-slate-200 p-3">
+          <span class="dashboard-icon-tile !h-6 !w-6" aria-hidden="true">ℹ</span>
           <span>
             <strong>Mandatory Notifications:</strong> Two-factor login challenges, password resets, payment confirmations, and official sequential tax receipts are always sent and cannot be disabled.
           </span>
         </div>
       </div>
 
-      <div class="flex justify-end pt-2">
+      <div class="flex justify-end border-t border-slate-200 px-5 py-4">
         <button
           type="button"
-          class="btn-primary text-xs !py-2.5 !px-5"
+          class="dashboard-btn dashboard-btn-primary text-xs !py-2.5 !px-5"
           :disabled="notifLoading"
           @click="savePreferences"
         >

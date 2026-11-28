@@ -9,6 +9,7 @@ import CoordinatorDashboardView from '@/views/dashboards/CoordinatorDashboardVie
 import FinanceDashboardView from '@/views/dashboards/FinanceDashboardView.vue'
 import InstructorDashboardView from '@/views/dashboards/InstructorDashboardView.vue'
 import StudentDashboardView from '@/views/dashboards/StudentDashboardView.vue'
+import ForbiddenView from '@/views/errors/ForbiddenView.vue'
 
 vi.mock('@/lib/http', () => ({
   default: {
@@ -65,6 +66,24 @@ describe('Light dashboard workspaces', () => {
     expect(wrapper.text()).toContain('Unable to load dashboard metrics')
     expect(wrapper.text()).toContain('Network down')
     expect(wrapper.text()).toContain('Try again')
+  })
+
+  it('renders the access-restricted screen as a polished public card', () => {
+    const wrapper = mount(ForbiddenView, {
+      global: {
+        stubs: {
+          RouterLink: { props: ['to'], template: '<a><slot /></a>' },
+        },
+      },
+    })
+
+    expect(wrapper.find('.landing-panel').exists()).toBe(true)
+    expect(wrapper.find('.landing-eyebrow').text()).toContain('403')
+    expect(wrapper.text()).toContain('Access Restricted')
+    expect(wrapper.text()).toContain('You do not possess the required RBAC permissions to access this screen.')
+    expect(wrapper.find('.landing-btn-primary').text()).toBe('Return to My Portal')
+    expect(wrapper.find('.landing-btn-outline').text()).toBe('Back to Public Site')
+    expect(wrapper.find('.glass').exists()).toBe(false)
   })
 
   it('uses the correct profile password endpoint', async () => {

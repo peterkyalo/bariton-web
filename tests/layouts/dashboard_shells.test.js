@@ -18,13 +18,27 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn() }),
   RouterLink: {
     inheritAttrs: false,
-    template: '<a v-bind="$attrs"><slot /></a>',
+    props: ['to'],
+    computed: {
+      href() {
+        if (typeof this.to === 'string') return this.to
+        return `${this.to?.name || ''}${this.to?.hash || ''}`
+      },
+    },
+    template: '<a :href="href" v-bind="$attrs"><slot /></a>',
   },
 }))
 
 const RouterLinkStub = {
   inheritAttrs: false,
-  template: '<a v-bind="$attrs"><slot /></a>',
+  props: ['to'],
+  computed: {
+    href() {
+      if (typeof this.to === 'string') return this.to
+      return `${this.to?.name || ''}${this.to?.hash || ''}`
+    },
+  },
+  template: '<a :href="href" v-bind="$attrs"><slot /></a>',
 }
 
 function mountShell(component) {
@@ -88,6 +102,33 @@ describe('Dashboard shells', () => {
     expect(chip.text()).toContain('(Student)')
     expect(chip.find('.dashboard-user-name').exists()).toBe(true)
     expect(chip.find('.dashboard-user-presence').exists()).toBe(true)
+  })
+
+  it('routes the student notification bell to profile preferences instead of the admin log', () => {
+    const wrapper = mountShell(StudentLayout)
+    const bell = wrapper.find('[aria-label="Notification preferences"]')
+
+    expect(bell.exists()).toBe(true)
+    expect(bell.attributes('href')).toBe('profile#notification-preferences')
+    expect(wrapper.find('[aria-label="Notifications"]').exists()).toBe(false)
+  })
+
+  it('keeps the staff notification bell permission-aware', () => {
+    const auth = useAuthStore()
+    auth.user.permissions.push('notifications.view')
+    const admin = mountShell(StaffLayout)
+    const adminBell = admin.find('[aria-label="Notifications"]')
+
+    expect(adminBell.exists()).toBe(true)
+    expect(adminBell.attributes('href')).toBe('/admin/notifications')
+
+    auth.user.permissions = ['dashboard.student', 'courses.teach']
+    const instructor = mountShell(StaffLayout)
+    const preferenceBell = instructor.find('[aria-label="Notification preferences"]')
+
+    expect(preferenceBell.exists()).toBe(true)
+    expect(preferenceBell.attributes('href')).toBe('profile#notification-preferences')
+    expect(instructor.find('[aria-label="Notifications"]').exists()).toBe(false)
   })
 
   it('dismisses the drawer and user menu on Escape', async () => {

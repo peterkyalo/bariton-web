@@ -38,6 +38,14 @@ describe('Shared card and button system', () => {
     expect(css).toContain('.dashboard-light .dashboard-table tbody tr:hover td')
   })
 
+  it('styles the notification bell and preference cards for light dashboards', () => {
+    expect(css).toContain('.dashboard-light .dashboard-notification-btn > span')
+    expect(css).toContain('.dashboard-light .dashboard-pref-row:hover')
+    expect(css).toContain('.dashboard-light .dashboard-pref-row input[type="checkbox"]')
+    expect(css).toContain('.dashboard-light .dashboard-pref-note')
+    expect(css).toContain('.public-shell .landing-panel')
+  })
+
   it('does not apply hover washes to cards at rest and gives cards a hover state', () => {
     expect(css).toContain('.dashboard-light [class~="bg-emerald-500/10"]')
     expect(css).toContain('.dashboard-light [class~="bg-amber-500/10"]')

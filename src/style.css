@@ -2015,6 +2015,37 @@ button:not(:disabled),
     color: var(--dashboard-accent-ink) !important;
   }
 
+  .dashboard-light .dashboard-notification-btn > span {
+    width: 0.5rem !important;
+    height: 0.5rem !important;
+    background-color: #2563eb !important;
+    box-shadow: 0 0 0 2px #ffffff !important;
+  }
+
+  .dashboard-light .dashboard-pref-row {
+    border-color: var(--dashboard-line) !important;
+    background-color: #ffffff !important;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  }
+
+  .dashboard-light .dashboard-pref-row:hover {
+    transform: translateX(2px);
+    border-color: color-mix(in srgb, var(--brand-primary) 42%, var(--dashboard-line)) !important;
+    background-color: #fffdf8 !important;
+  }
+
+  .dashboard-light .dashboard-pref-row input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    accent-color: var(--brand-primary);
+  }
+
+  .dashboard-light .dashboard-pref-note {
+    border-color: color-mix(in srgb, var(--brand-primary) 24%, var(--dashboard-line)) !important;
+    background-color: var(--dashboard-brass-wash) !important;
+  }
+
   /* Shared micro-interactions that give every workspace a consistent feel. */
   .dashboard-light .dashboard-btn:hover {
     transform: translateY(-1px);

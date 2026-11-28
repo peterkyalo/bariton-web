@@ -197,55 +197,69 @@ async function handleResendVerification() {
           </svg>
         </button>
 
-        <div class="relative">
-          <button
-            type="button"
-            class="dashboard-btn dashboard-user-chip"
-            aria-haspopup="menu"
-            :aria-expanded="userMenuOpen ? 'true' : 'false'"
-            @click="userMenuOpen = !userMenuOpen"
+        <div class="flex items-center gap-2">
+          <RouterLink
+            :to="{ name: 'profile', hash: '#notification-preferences' }"
+            class="dashboard-btn dashboard-btn-icon dashboard-notification-btn relative"
+            title="Notification preferences"
+            aria-label="Notification preferences"
           >
-            <span class="dashboard-user-avatar-wrap relative">
-              <span class="dashboard-avatar flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
-                {{ auth.user?.name?.charAt(0) || 'S' }}
-              </span>
-              <span class="dashboard-user-presence" aria-hidden="true"></span>
-            </span>
-            <span class="dashboard-user-meta hidden text-left sm:flex">
-              <span class="dashboard-user-name">{{ auth.user?.name }}</span>
-              <span class="dashboard-user-role">({{ userRoleLabel }})</span>
-            </span>
-            <svg class="dashboard-user-chevron hidden h-3.5 w-3.5 sm:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
-          </button>
-          <div
-            v-if="userMenuOpen"
-            role="menu"
-            aria-label="Account menu"
-            @click="userMenuOpen = false"
-            class="dashboard-user-menu absolute right-0 top-full z-50 mt-2 px-1 py-1"
-          >
-            <div class="dashboard-menu-identity border-b px-3 py-2">
-              <p class="text-xs font-semibold">{{ auth.user?.name }}</p>
-              <p class="dashboard-muted truncate text-[10px]">{{ auth.user?.email }}</p>
-            </div>
-            <RouterLink to="/profile" class="dashboard-menu-item" role="menuitem">
-              <span class="dashboard-menu-icon" aria-hidden="true">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
+            <span class="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+          </RouterLink>
+
+          <div class="relative">
+            <button
+              type="button"
+              class="dashboard-btn dashboard-user-chip"
+              aria-haspopup="menu"
+              :aria-expanded="userMenuOpen ? 'true' : 'false'"
+              @click="userMenuOpen = !userMenuOpen"
+            >
+              <span class="dashboard-user-avatar-wrap relative">
+                <span class="dashboard-avatar flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
+                  {{ auth.user?.name?.charAt(0) || 'S' }}
+                </span>
+                <span class="dashboard-user-presence" aria-hidden="true"></span>
               </span>
-              <span>Profile Settings</span>
-            </RouterLink>
-            <button type="button" class="dashboard-menu-item" role="menuitem" @click="handleLogout">
-              <span class="dashboard-menu-icon" aria-hidden="true">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 11-12.728 0M12 3v9" />
-                </svg>
+              <span class="dashboard-user-meta hidden text-left sm:flex">
+                <span class="dashboard-user-name">{{ auth.user?.name }}</span>
+                <span class="dashboard-user-role">({{ userRoleLabel }})</span>
               </span>
-              <span>Sign Out</span>
+              <svg class="dashboard-user-chevron hidden h-3.5 w-3.5 sm:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
             </button>
+            <div
+              v-if="userMenuOpen"
+              role="menu"
+              aria-label="Account menu"
+              @click="userMenuOpen = false"
+              class="dashboard-user-menu absolute right-0 top-full z-50 mt-2 px-1 py-1"
+            >
+              <div class="dashboard-menu-identity border-b px-3 py-2">
+                <p class="text-xs font-semibold">{{ auth.user?.name }}</p>
+                <p class="dashboard-muted truncate text-[10px]">{{ auth.user?.email }}</p>
+              </div>
+              <RouterLink to="/profile" class="dashboard-menu-item" role="menuitem">
+                <span class="dashboard-menu-icon" aria-hidden="true">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </span>
+                <span>Profile Settings</span>
+              </RouterLink>
+              <button type="button" class="dashboard-menu-item" role="menuitem" @click="handleLogout">
+                <span class="dashboard-menu-icon" aria-hidden="true">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 11-12.728 0M12 3v9" />
+                  </svg>
+                </span>
+                <span>Sign Out</span>
+              </button>
+            </div>
           </div>
         </div>
       </header>
