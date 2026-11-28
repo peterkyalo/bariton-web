@@ -346,35 +346,56 @@ async function handlePrimaryOrderAction() {
         <!-- LEFT: Payment Accordion -->
         <div class="lg:col-span-8 space-y-3">
           <!-- Order Paid Success State -->
-          <div v-if="order.status === 'paid'" class="bg-white rounded-xl p-6 shadow-sm border border-emerald-200 text-center space-y-4">
-            <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold">
-              ✓
-            </div>
-            <div>
-              <h2 class="text-xl font-serif font-bold text-slate-900">Payment Confirmed!</h2>
-              <p class="text-xs text-slate-600 mt-1">Your enrollment is active and course materials are now accessible.</p>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-lg text-xs space-y-1.5 border border-slate-200 max-w-sm mx-auto text-left">
-              <div class="flex justify-between">
-                <span class="text-slate-500">Order:</span>
-                <span class="font-mono font-bold text-slate-800">{{ order.order_number }}</span>
+          <div v-if="order.status === 'paid'" class="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm">
+            <div class="bg-gradient-to-br from-emerald-50 via-white to-amber-50 px-6 py-8 text-center sm:px-10">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 ring-8 ring-emerald-50">
+                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+                </svg>
               </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Method:</span>
-                <span class="font-bold text-amber-700 uppercase">{{ order.payment_method || 'CONFIRMED' }}</span>
-              </div>
-              <div v-if="order.receipt" class="flex justify-between">
-                <span class="text-slate-500">Receipt:</span>
-                <span class="font-mono font-bold text-emerald-700">{{ order.receipt.receipt_number }}</span>
+              <p class="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-700">Payment received</p>
+              <h2 class="mt-1 text-2xl font-serif font-bold text-slate-950">You’re enrolled and ready to learn.</h2>
+              <p class="mx-auto mt-2 max-w-lg text-sm text-slate-600">
+                Your course materials are open now. We’ve also prepared your official receipt for download.
+              </p>
+              <div class="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
+                <button
+                  data-testid="paid-start-learning"
+                  @click="handleGoToCourse"
+                  class="rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2"
+                >
+                  Start Learning
+                </button>
+                <button
+                  v-if="order.receipt"
+                  data-testid="paid-download-receipt"
+                  @click="handleDownloadReceipt"
+                  class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2"
+                >
+                  Download PDF Receipt
+                </button>
               </div>
             </div>
-            <div class="flex gap-2 justify-center pt-2">
-              <button @click="handleGoToCourse" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm transition">
-                Start Learning
-              </button>
-              <button v-if="order.receipt" @click="handleDownloadReceipt" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition">
-                Download PDF
-              </button>
+            <div class="grid gap-px border-t border-slate-200 bg-slate-200 sm:grid-cols-3">
+              <div class="bg-white px-5 py-4">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Order number</p>
+                <p class="mt-1 break-all font-mono text-xs font-bold text-slate-900">{{ order.order_number }}</p>
+              </div>
+              <div class="bg-white px-5 py-4">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Payment method</p>
+                <p class="mt-1 text-xs font-bold text-slate-900">{{ formattedPaymentMethod }}</p>
+              </div>
+              <div class="bg-white px-5 py-4">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Receipt</p>
+                <p v-if="order.receipt" class="mt-1 break-all font-mono text-xs font-bold text-emerald-700">{{ order.receipt.receipt_number }}</p>
+                <p v-else class="mt-1 text-xs font-semibold text-slate-500">Being prepared</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs text-slate-600">
+              <span>Paid {{ paidAtLabel }}</span>
+              <RouterLink :to="{ name: 'student.orders' }" class="font-bold text-amber-700 hover:text-amber-600 hover:underline">
+                View all orders
+              </RouterLink>
             </div>
           </div>
 
@@ -758,7 +779,7 @@ async function handlePrimaryOrderAction() {
 
             <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5" data-testid="checkout-total">
               <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                Amount to pay
+                {{ isOrderClosed ? 'Amount paid' : 'Amount to pay' }}
               </span>
               <div class="mt-1 flex items-baseline justify-between gap-3">
                 <span class="text-xl font-serif font-bold text-slate-950 leading-tight">
@@ -771,47 +792,54 @@ async function handlePrimaryOrderAction() {
             </div>
 
             <!-- Checkboxes (Bootdey Spec) -->
-            <div class="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
-              <div class="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  v-model="agreeTerms"
-                  id="tnc"
-                  class="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer"
-                />
-                <label for="tnc" class="cursor-pointer text-[11px] leading-tight select-none">
-                  I agree to the <RouterLink to="/terms" target="_blank" class="text-amber-600 underline font-medium">terms and conditions</RouterLink>
-                </label>
-              </div>
+            <template v-if="!isOrderClosed">
+              <div class="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                <div class="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    v-model="agreeTerms"
+                    id="tnc"
+                    class="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer"
+                  />
+                  <label for="tnc" class="cursor-pointer text-[11px] leading-tight select-none">
+                    I agree to the <RouterLink to="/terms" target="_blank" class="text-amber-600 underline font-medium">terms and conditions</RouterLink>
+                  </label>
+                </div>
 
-              <div class="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  v-model="subscribeUpdates"
-                  id="subscribe"
-                  class="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer"
-                />
-                <label for="subscribe" class="cursor-pointer text-[10px] text-slate-500 leading-tight select-none">
-                  Get emails about product updates and events. <RouterLink to="/privacy" target="_blank" class="text-slate-600 underline">Privacy Policy</RouterLink>
-                </label>
+                <div class="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    v-model="subscribeUpdates"
+                    id="subscribe"
+                    class="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer"
+                  />
+                  <label for="subscribe" class="cursor-pointer text-[10px] text-slate-500 leading-tight select-none">
+                    Get emails about product updates and events. <RouterLink to="/privacy" target="_blank" class="text-slate-600 underline">Privacy Policy</RouterLink>
+                  </label>
+                </div>
               </div>
+            </template>
+
+            <template v-if="!isOrderClosed">
+              <p v-if="termsError" role="alert" class="text-[11px] text-rose-600 font-semibold">{{ termsError }}</p>
+
+              <!-- One primary action for every payment method -->
+              <button
+                data-testid="checkout-primary-action"
+                @click="handlePrimaryOrderAction"
+                :disabled="ordersStore.loading || is3dSecureVerifying"
+                class="w-full rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span v-if="ordersStore.loading || is3dSecureVerifying">Processing...</span>
+                <span v-else>{{ primaryActionLabel }}</span>
+              </button>
+              <p class="text-center text-[10px] text-slate-500">
+                {{ activeMethod === 'cash' ? 'No online charge — pay at the bursar office.' : 'Secure checkout • Your enrollment activates on confirmation.' }}
+              </p>
+            </template>
+            <div v-else class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-xs font-semibold text-emerald-800">
+              Paid in full — no further action needed.
             </div>
-
-            <p v-if="termsError" role="alert" class="text-[11px] text-rose-600 font-semibold">{{ termsError }}</p>
-
-            <!-- One primary action for every payment method -->
-            <button
-              data-testid="checkout-primary-action"
-              @click="handlePrimaryOrderAction"
-              :disabled="ordersStore.loading || is3dSecureVerifying"
-              class="w-full rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <span v-if="ordersStore.loading || is3dSecureVerifying">Processing...</span>
-              <span v-else>{{ primaryActionLabel }}</span>
-            </button>
-            <p class="text-center text-[10px] text-slate-500">
-              {{ activeMethod === 'cash' ? 'No online charge — pay at the bursar office.' : 'Secure checkout • Your enrollment activates on confirmation.' }}
-            </p>
           </div>
         </div>
       </div>

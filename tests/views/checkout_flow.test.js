@@ -32,6 +32,14 @@ const mockOrder = {
   exchange_rate_used: 130,
 }
 
+const paidOrder = {
+  ...structuredClone(mockOrder),
+  status: 'paid',
+  payment_method: 'stripe',
+  paid_at: '2026-11-28T10:30:00Z',
+  receipt: { receipt_number: 'BMAS-RCT-000013' },
+}
+
 describe('Checkout payment flow', () => {
   let pinia
 
@@ -115,5 +123,23 @@ describe('Checkout payment flow', () => {
     await wrapper.vm.$nextTick()
 
     expect(wrapper.get('[data-testid="checkout-primary-action"]').text()).toBe('Pay $161.54 USD via PayPal')
+  })
+
+  it('replaces the payment form with a confirmation panel once the order is paid', async () => {
+    const ordersStore = useOrdersStore()
+    ordersStore.activeOrder = structuredClone(paidOrder)
+
+    const wrapper = await mountCheckout()
+    const pageText = wrapper.text()
+
+    expect(pageText).toContain('Payment Confirmed')
+    expect(pageText).toContain('You’re enrolled and ready to learn.')
+    expect(pageText).toContain('Card (Stripe)')
+    expect(pageText).toContain('BMAS-RCT-000013')
+    expect(pageText).toContain('Amount paid')
+    expect(wrapper.find('[data-testid="checkout-primary-action"]').exists()).toBe(false)
+    expect(pageText).not.toContain('Choose a payment method')
+    expect(wrapper.get('[data-testid="paid-start-learning"]').text()).toBe('Start Learning')
+    expect(wrapper.get('[data-testid="paid-download-receipt"]').text()).toBe('Download PDF Receipt')
   })
 })
