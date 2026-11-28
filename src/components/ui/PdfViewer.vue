@@ -754,7 +754,7 @@ onBeforeUnmount(() => {
         v-else-if="pageCount > 0 && !useFallbackIframe && viewMode === 'text'"
         ref="inlineScrollRef"
         @scroll.passive="onReaderScroll"
-        :class="['w-full overflow-y-auto bg-slate-800/95 p-4 sm:p-6 space-y-6 flex flex-col items-center', heightClass]"
+        :class="['w-full overflow-y-auto p-4 sm:p-6 space-y-6 flex flex-col items-center', dark ? 'bg-slate-800/95' : 'bg-slate-100', heightClass]"
         data-testid="pdf-text-reader"
       >
         <div
@@ -785,13 +785,13 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <!-- Error / Retry State in Real Browsers -->
+      <!-- Error / Retry State in Real Browsers (native iframe is used whenever possible) -->
       <div
-        v-else-if="pdfError && !isJsdom"
-        :class="['w-full flex flex-col items-center justify-center gap-3 p-6 text-center bg-slate-900 text-slate-300', heightClass]"
+        v-else-if="pdfError && !isJsdom && !useFallbackIframe"
+        :class="['w-full flex flex-col items-center justify-center gap-3 p-6 text-center', dark ? 'bg-slate-900 text-slate-300' : 'bg-slate-100 text-slate-700', heightClass]"
       >
-        <p class="text-sm font-semibold text-amber-300">Could not render PDF inline ({{ pdfError }})</p>
-        <div class="flex items-center gap-3">
+        <p class="text-sm font-semibold text-amber-700">Could not render PDF inline ({{ pdfError }})</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             @click="loadPdfDocument"
@@ -801,23 +801,37 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
+            @click="openInNewTab"
+            class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-100 transition cursor-pointer"
+          >
+            Open in New Tab
+          </button>
+          <button
+            type="button"
             @click="downloadPdf"
-            class="px-3.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold hover:bg-slate-700 transition cursor-pointer"
+            class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-100 transition cursor-pointer"
           >
             Download PDF
           </button>
         </div>
       </div>
 
-      <!-- Fallback Iframe (Used in JSDOM unit tests) -->
-      <iframe
-        v-else
-        :src="viewerSrc"
-        :title="title"
-        data-testid="pdf-iframe"
-        :class="['w-full border-0 bg-white', heightClass]"
-        allow="fullscreen"
-      ></iframe>
+      <!-- Fallback iframe: jsdom unit tests and browsers where PDF.js cannot parse the file -->
+      <div v-else :class="['w-full', dark ? 'bg-slate-900' : 'bg-slate-100']">
+        <p
+          v-if="pdfError && !isJsdom"
+          class="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800"
+        >
+          Inline preview unavailable ({{ pdfError }}). The PDF is open in the browser viewer below.
+        </p>
+        <iframe
+          :src="viewerSrc"
+          :title="title"
+          data-testid="pdf-iframe"
+          :class="['w-full border-0 bg-white', heightClass]"
+          allow="fullscreen"
+        ></iframe>
+      </div>
     </div>
 
     <!-- Fullscreen Scrollable PDF Reader Modal -->

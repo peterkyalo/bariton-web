@@ -37,6 +37,14 @@ describe('Shared card and button system', () => {
     expect(css).toContain('.dashboard-light .dashboard-page-heading::before')
   })
 
+  it('keeps lesson navigation prominent with an explicit navy-to-brass hover', () => {
+    expect(css).toContain('.dashboard-light .lesson-nav-btn:not(:disabled) {')
+    expect(css).toContain('.dashboard-light .lesson-nav-btn:not(:disabled):hover {')
+    expect(css).toMatch(/\.dashboard-light \.lesson-nav-btn:not\(:disabled\) \{[^}]*background-color: #16233f !important;/)
+    expect(css).toMatch(/\.dashboard-light \.lesson-nav-btn:not\(:disabled\):hover \{[^}]*background-color: #b45309 !important;/)
+    expect(css).toContain('.dashboard-light .lesson-nav-btn:disabled {')
+  })
+
   it('neutralises every navy surface used by enrolled curriculum pills', () => {
     expect(css).toContain('[class~="bg-navy-950/70"]')
     expect(css).toContain('[class~="bg-navy-950/30"]')

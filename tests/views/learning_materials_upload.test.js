@@ -184,6 +184,31 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
       const fullscreenIframe = wrapper.find('[data-testid="pdf-fullscreen-iframe"]')
       expect(fullscreenIframe.exists()).toBe(true)
     })
+
+    it('renders a light inline reader and offers a new-tab fallback', async () => {
+      const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+      const src = 'https://api.test/media/lessons/lesson-light-pdf'
+
+      const wrapper = mount(PdfViewer, {
+        props: {
+          src,
+          title: 'Light Theme Score.pdf',
+          dark: false,
+          defaultOpen: true,
+        },
+        global: { stubs: { teleport: true } },
+      })
+
+      const container = wrapper.get('[data-testid="pdf-inline-container"]')
+      expect(container.classes()).toContain('bg-slate-100')
+      expect(container.classes()).not.toContain('bg-slate-900')
+      expect(wrapper.get('[data-testid="pdf-iframe"]').attributes('src')).toContain(src)
+
+      await wrapper.get('[data-testid="pdf-open-new-tab"]').trigger('click')
+      expect(openSpy).toHaveBeenCalledWith(src, '_blank', 'noopener,noreferrer')
+
+      openSpy.mockRestore()
+    })
   })
 
   describe('MediaPanel.vue', () => {
