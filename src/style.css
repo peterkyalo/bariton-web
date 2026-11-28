@@ -800,26 +800,30 @@ button:not(:disabled),
     background-color: #f3f4f6 !important;
   }
 
-  /* Lesson navigation stays prominent: navy at rest, brass on hover. */
-  .dashboard-light .lesson-nav-btn:not(:disabled) {
+  /* Lesson navigation stays prominent: navy at rest, deep brass on hover.
+     Descendants are included because .dashboard-light * forces black text. */
+  .dashboard-light .lesson-nav-btn:not(:disabled),
+  .dashboard-light .lesson-nav-btn:not(:disabled) * {
     background-color: #16233f !important;
     border-color: #16233f !important;
     color: #ffffff !important;
     cursor: pointer !important;
   }
-  .dashboard-light .lesson-nav-btn:not(:disabled):hover {
-    background-color: #b45309 !important;
-    border-color: #b45309 !important;
+  .dashboard-light .lesson-nav-btn:not(:disabled):hover,
+  .dashboard-light .lesson-nav-btn:not(:disabled):hover * {
+    background-color: #92400e !important;
+    border-color: #92400e !important;
     color: #ffffff !important;
   }
-  .dashboard-light .lesson-nav-btn:disabled {
+  .dashboard-light .lesson-nav-btn:disabled,
+  .dashboard-light .lesson-nav-btn:disabled * {
     background-color: #f8fafc !important;
     border-color: #e2e8f0 !important;
-    color: #64748b !important;
+    color: #475569 !important;
     cursor: not-allowed !important;
   }
   .dashboard-light .lesson-nav-btn:focus-visible {
-    outline: 2px solid #b45309 !important;
+    outline: 2px solid #92400e !important;
     outline-offset: 2px !important;
   }
 

@@ -209,6 +209,38 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
 
       openSpy.mockRestore()
     })
+
+    it('opens the signed PDF URL directly without a cross-origin fetch', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch')
+      const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+      const src = 'https://api.test/media/lessons/direct-pdf?expires=123&signature=abc'
+
+      try {
+        const wrapper = mount(PdfViewer, {
+          props: {
+            src,
+            title: 'Direct Score.pdf',
+            dark: false,
+            defaultOpen: true,
+          },
+          global: { stubs: { teleport: true } },
+        })
+
+        expect(wrapper.get('[data-testid="pdf-iframe"]').attributes('src')).toBe(
+          `${src}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`,
+        )
+
+        const downloadButton = wrapper.get('[data-testid="pdf-download-link"]')
+        expect(downloadButton.attributes('data-download-src')).toBe(`${src}&download=1`)
+
+        await downloadButton.trigger('click')
+        expect(clickSpy).toHaveBeenCalled()
+        expect(fetchSpy).not.toHaveBeenCalled()
+      } finally {
+        fetchSpy.mockRestore()
+        clickSpy.mockRestore()
+      }
+    })
   })
 
   describe('MediaPanel.vue', () => {

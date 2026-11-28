@@ -320,32 +320,20 @@
               type="button"
               data-testid="prev-lesson"
               :disabled="!prevAccessibleLesson"
-              :title="prevAccessibleLesson ? `Previous: ${prevAccessibleLesson.title}` : 'No previous lesson'"
               @click="goToAdjacentLesson(prevAccessibleLesson)"
-              class="lesson-nav-btn flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+              class="lesson-nav-btn flex cursor-pointer items-center justify-center rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-              </svg>
-              <span class="truncate">
-                {{ prevAccessibleLesson ? `Previous: ${prevAccessibleLesson.title}` : 'Previous Lesson' }}
-              </span>
+              Previous
             </button>
 
             <button
               type="button"
               data-testid="next-lesson"
               :disabled="!nextAccessibleLesson"
-              :title="nextAccessibleLesson ? `Next: ${nextAccessibleLesson.title}` : 'No next lesson'"
               @click="goToAdjacentLesson(nextAccessibleLesson)"
-              class="lesson-nav-btn flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+              class="lesson-nav-btn flex cursor-pointer items-center justify-center rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span class="truncate">
-                {{ nextAccessibleLesson ? `Next: ${nextAccessibleLesson.title}` : 'Next Lesson' }}
-              </span>
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
+              Next
             </button>
           </div>
 

@@ -89,15 +89,19 @@ describe('Lesson player navigation and curriculum contrast', () => {
     return wrapper
   }
 
-  it('shows clearly labelled previous and next lesson controls below the lesson stage', async () => {
+  it('shows plain Previous and Next controls below the lesson stage', async () => {
     const wrapper = await mountPlayer()
     const navigation = wrapper.get('[data-testid="lesson-navigation"]')
+    const previous = navigation.get('[data-testid="prev-lesson"]')
+    const next = navigation.get('[data-testid="next-lesson"]')
 
-    expect(navigation.get('[data-testid="prev-lesson"]').text()).toContain('Previous: Introduction to Violin Training')
-    expect(navigation.get('[data-testid="next-lesson"]').text()).toBe('Next Lesson')
+    expect(previous.text()).toBe('Previous')
+    expect(next.text()).toBe('Next')
+    expect(previous.attributes('title')).toBeUndefined()
+    expect(next.attributes('title')).toBeUndefined()
     expect(navigation.classes()).toContain('bg-white')
-    expect(navigation.get('[data-testid="prev-lesson"]').classes()).toContain('lesson-nav-btn')
-    expect(navigation.get('[data-testid="next-lesson"]').classes()).toContain('lesson-nav-btn')
+    expect(previous.classes()).toContain('lesson-nav-btn')
+    expect(next.classes()).toContain('lesson-nav-btn')
   })
 
   it('moves between adjacent accessible lessons and keeps their module context', async () => {
@@ -108,7 +112,7 @@ describe('Lesson player navigation and curriculum contrast', () => {
 
     expect(coursesStore.fetchLesson).toHaveBeenCalledWith('lesson-101')
     expect(wrapper.get('[data-testid="prev-lesson"]').attributes('disabled')).toBeDefined()
-    expect(wrapper.get('[data-testid="next-lesson"]').text()).toContain('Next: Intermediate Violin Training')
+    expect(wrapper.get('[data-testid="next-lesson"]').text()).toBe('Next')
 
     await wrapper.get('[data-testid="next-lesson"]').trigger('click')
     await flushPromises()
