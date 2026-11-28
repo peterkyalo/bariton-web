@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useDashboardStore } from '@/stores/dashboard'
 import { useUiStore } from '@/stores/ui'
+import { formatKes } from '@/lib/pricing'
 
 const auth = useAuthStore()
 const dashboardStore = useDashboardStore()
@@ -12,12 +13,24 @@ const ui = useUiStore()
 const fromDate = ref('')
 const toDate = ref('')
 const exportLoading = ref(false)
+const activePreset = ref(30)
+
+function eastAfricaDate(date) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Nairobi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
 
 onMounted(async () => {
-  const now = new Date()
-  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
-  fromDate.value = thirtyDaysAgo.toISOString().split('T')[0]
-  toDate.value = now.toISOString().split('T')[0]
+  // Default to the last 30 calendar days in Africa/Nairobi (EAT).
+  const today = eastAfricaDate(new Date())
+  const thirtyDaysAgo = new Date(`${today}T00:00:00+03:00`)
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+  fromDate.value = eastAfricaDate(thirtyDaysAgo)
+  toDate.value = today
   await applyFilters()
 })
 
@@ -33,10 +46,13 @@ async function applyFilters() {
 }
 
 function setPreset(days) {
-  const now = new Date()
-  const past = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
-  fromDate.value = past.toISOString().split('T')[0]
-  toDate.value = now.toISOString().split('T')[0]
+  const today = new Date()
+  const todayInEat = eastAfricaDate(today)
+  const past = new Date(`${todayInEat}T00:00:00+03:00`)
+  past.setDate(past.getDate() - days)
+  activePreset.value = days
+  fromDate.value = eastAfricaDate(past)
+  toDate.value = todayInEat
   applyFilters()
 }
 
@@ -55,7 +71,8 @@ async function handleExportCsv() {
 }
 
 function formatMoney(amount) {
-  return `KES ${Number(amount || 0).toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
+  // Dashboard analytics expose KES minor units (cents).
+  return formatKes(amount)
 }
 
 function formatDatetime(dt) {
@@ -104,27 +121,36 @@ function formatDatetime(dt) {
     <div class="glass p-4 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-ink-400 font-semibold uppercase text-[11px]">Period:</span>
-        <button @click="setPreset(7)" class="px-2.5 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-ink-200">Last 7 Days</button>
-        <button @click="setPreset(30)" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-medium">Last 30 Days</button>
-        <button @click="setPreset(90)" class="px-2.5 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-ink-200">Last 90 Days</button>
+        <button
+          v-for="preset in [7, 30, 90]"
+          :key="preset"
+          type="button"
+          :aria-pressed="activePreset === preset ? 'true' : 'false'"
+          @click="setPreset(preset)"
+          :class="activePreset === preset
+            ? 'px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-medium'
+            : 'px-2.5 py-1 rounded bg-white/[0.05] hover:bg-white/10 text-ink-200'"
+        >
+          Last {{ preset }} Days
+        </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
         <div class="flex items-center gap-2">
           <span class="text-ink-400">From:</span>
-          <input type="date" v-model="fromDate" aria-label="From date" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
+          <input type="date" v-model="fromDate" aria-label="From date" @change="activePreset = null" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
         </div>
         <div class="flex items-center gap-2">
           <span class="text-ink-400">To:</span>
-          <input type="date" v-model="toDate" aria-label="To date" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
+          <input type="date" v-model="toDate" aria-label="To date" @change="activePreset = null" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
         </div>
         <button @click="applyFilters" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded font-medium">Filter</button>
       </div>
     </div>
 
     <!-- Loading State -->
-    <div v-if="dashboardStore.loading" class="py-16 text-center text-ink-400">
-      <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-emerald-400 mx-auto mb-3"></div>
+    <div v-if="dashboardStore.loading" class="py-16 text-center text-ink-400" role="status" aria-live="polite">
+      <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-emerald-400 mx-auto mb-3" aria-hidden="true"></div>
       Loading financial ledger and payment settlements...
     </div>
 
@@ -245,15 +271,18 @@ function formatDatetime(dt) {
               </tr>
             </thead>
             <tbody class="divide-y divide-white/5">
+              <tr v-if="(dashboardStore.financeMetrics.recent_payments || []).length === 0">
+                <td colspan="6" class="py-8 text-center text-ink-500">No payment transactions in this period.</td>
+              </tr>
               <tr v-for="p in dashboardStore.financeMetrics.recent_payments" :key="p.id" class="hover:bg-white/[0.02]">
                 <td class="py-3 px-4 font-mono text-ink-400">{{ formatDatetime(p.created_at) }}</td>
                 <td class="py-3 px-4 text-white font-medium">{{ p.order?.user?.name || 'Student' }}</td>
                 <td class="py-3 px-4 font-mono text-brass-400">{{ p.receipt?.receipt_number || 'Pending' }}</td>
-                <td class="py-3 px-4 uppercase font-bold text-[11px]">{{ p.payment_method }}</td>
+                <td class="py-3 px-4 uppercase font-bold text-[11px]">{{ p.gateway || p.payment_method || '—' }}</td>
                 <td class="py-3 px-4 font-mono font-bold text-white">{{ formatMoney(p.amount_kes) }}</td>
                 <td class="py-3 px-4">
                   <span
-                    :class="p.status === 'completed' ? 'text-emerald-400' : 'text-amber-400'"
+                    :class="['successful', 'completed'].includes(p.status) ? 'text-emerald-400' : 'text-amber-400'"
                     class="font-semibold uppercase text-[10px]"
                   >
                     {{ p.status }}

@@ -66,7 +66,7 @@ describe('Phase 7: One-on-One Tutoring & Availability Views Testing', () => {
       expect(wrapper.text()).toContain('Private Studio Tutoring & Technique Coaching')
       expect(wrapper.text()).toContain('Master Vocal Coaching 5-Pack')
       expect(wrapper.text()).toContain('5 Sessions')
-      expect(wrapper.text()).toContain('KES 2,500,000')
+      expect(wrapper.text()).toContain('KES 25,000.00')
 
       // Test currency toggle to USD
       const usdButton = wrapper.findAll('button').find(b => b.text().includes('USD'))

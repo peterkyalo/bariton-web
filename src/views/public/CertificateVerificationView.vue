@@ -1,24 +1,33 @@
 <script setup>
-import { onMounted, computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { onMounted, computed, ref, watch } from 'vue'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useExamsStore } from '@/stores/exams'
 
 const route = useRoute()
+const router = useRouter()
 const examsStore = useExamsStore()
 const searchCode = ref('')
 
-const code = computed(() => route.params.code)
+const code = computed(() => route.params.code || '')
 
-onMounted(async () => {
-  if (code.value) {
-    searchCode.value = code.value
-    await examsStore.verifyCertificate(code.value)
+async function runVerification(value) {
+  if (!value) return
+  try {
+    await examsStore.verifyCertificate(value)
+  } catch {
+    // The store exposes the message in examsStore.error; keep the UI stable.
   }
-})
+}
 
 async function handleSearch() {
-  if (!searchCode.value.trim()) return
-  await examsStore.verifyCertificate(searchCode.value.trim())
+  const value = searchCode.value.trim()
+  if (!value) return
+
+  await runVerification(value)
+
+  if (value !== code.value) {
+    router.replace({ name: 'certificate.verify', params: { code: value } })
+  }
 }
 
 function formatDate(iso) {
@@ -29,183 +38,177 @@ function formatDate(iso) {
     day: 'numeric',
   })
 }
+
+watch(code, (value) => {
+  if (value) {
+    searchCode.value = value
+    runVerification(value)
+  }
+})
+
+onMounted(() => {
+  if (code.value) {
+    searchCode.value = code.value
+    runVerification(code.value)
+  }
+})
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-950 text-slate-100 py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-between">
-    <div class="max-w-3xl mx-auto w-full space-y-8">
-      <!-- Academy Seal & Brand Header -->
-      <div class="text-center space-y-2">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brass-400/10 border border-brass-400/30 text-brass-400 text-2xl font-display font-black mb-1 shadow-inner">
-          BMAS
+  <div class="public-page">
+    <section class="landing-hero landing-text-on-dark py-16 lg:py-20">
+      <div class="landing-container text-center">
+        <span class="landing-eyebrow landing-eyebrow-on-dark">Academic Registry</span>
+        <h1 class="mt-5 text-4xl sm:text-5xl">Official Credential Verification</h1>
+        <p class="mx-auto mt-5 max-w-2xl text-base text-slate-200/90 leading-relaxed">
+          Authenticate a Bariton Music Academy diploma or certificate in seconds.
+        </p>
+        <nav class="mt-7 flex flex-wrap items-center justify-center gap-2 text-sm text-slate-300" aria-label="Breadcrumb">
+          <RouterLink to="/" class="transition-colors hover:text-white">Home</RouterLink>
+          <span aria-hidden="true">/</span>
+          <span class="landing-breadcrumb-current font-semibold" aria-current="page">Verify</span>
+        </nav>
+      </div>
+    </section>
+
+    <section class="landing-section">
+      <div class="landing-container max-w-4xl">
+        <form class="landing-panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center" @submit.prevent="handleSearch">
+          <label class="sr-only" for="certificate-code">Certificate code</label>
+          <input
+            id="certificate-code"
+            v-model="searchCode"
+            type="text"
+            placeholder="e.g. BMAS-CERT-ABC12345"
+            class="landing-input min-w-0 flex-1 px-4 py-3 text-sm tracking-wide"
+          />
+          <button
+            type="submit"
+            :disabled="examsStore.loading"
+            class="landing-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <svg v-if="!examsStore.loading" aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span>{{ examsStore.loading ? 'Verifying...' : 'Verify Credential' }}</span>
+          </button>
+        </form>
+
+        <div v-if="examsStore.loading" class="mt-8 text-center" role="status" aria-live="polite">
+          <span class="landing-muted text-sm">Checking the academic registry...</span>
         </div>
-        <p class="text-xs uppercase tracking-widest font-display font-extrabold text-brass-400">
-          Bariton Music Academy • Academic Registry
-        </p>
-        <h1 class="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
-          Official Credential Verification
-        </h1>
-        <p class="text-xs text-ink-300 max-w-md mx-auto">
-          Public verification portal for authenticating conservatory diplomas and certificates of mastery.
-        </p>
-      </div>
 
-      <!-- Search Code Box -->
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex gap-3 shadow-xl">
-        <input
-          v-model="searchCode"
-          @keyup.enter="handleSearch"
-          type="text"
-          placeholder="Enter Certificate Code (e.g. BMAS-CERT-ABC12345)"
-          class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 font-mono tracking-wider focus:border-amber-500 focus:outline-none transition uppercase"
-        />
-        <button
-          @click="handleSearch"
-          :disabled="examsStore.loading"
-          class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition cursor-pointer disabled:opacity-50"
-        >
-          Verify
-        </button>
-      </div>
-
-      <!-- Verification State -->
-      <div v-if="examsStore.loading" class="text-center py-12 text-slate-400">
-        Verifying credential signature with registry...
-      </div>
-
-      <div
-        v-else-if="examsStore.error"
-        class="bg-red-950/30 border border-red-500/40 rounded-2xl p-8 text-center space-y-3"
-      >
-        <div class="text-red-400 text-3xl font-black">✕</div>
-        <h3 class="text-lg font-bold text-white">Invalid or Unrecognized Credential</h3>
-        <p class="text-xs text-slate-300 max-w-md mx-auto">
-          {{ examsStore.error }}
-        </p>
-      </div>
-
-      <!-- Verified Record Card -->
-      <div
-        v-else-if="examsStore.verificationResult"
-        class="bg-slate-900 border rounded-2xl overflow-hidden shadow-2xl relative"
-        :class="{
-          'border-emerald-500/50': examsStore.verificationResult.status === 'issued',
-          'border-red-500/50': examsStore.verificationResult.status === 'revoked',
-          'border-amber-500/50': examsStore.verificationResult.status === 'replaced',
-        }"
-      >
-        <!-- Top Status Banner -->
         <div
-          class="px-6 py-4 flex items-center justify-between"
-          :class="{
-            'bg-emerald-950/60 text-emerald-400 border-b border-emerald-500/30': examsStore.verificationResult.status === 'issued',
-            'bg-red-950/80 text-red-400 border-b border-red-500/30': examsStore.verificationResult.status === 'revoked',
-            'bg-amber-950/60 text-amber-400 border-b border-amber-500/30': examsStore.verificationResult.status === 'replaced',
-          }"
+          v-else-if="examsStore.error"
+          class="mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center"
+          role="alert"
+          aria-live="assertive"
         >
-          <div class="flex items-center gap-2.5 font-black uppercase text-xs tracking-wider">
-            <span class="text-base" v-if="examsStore.verificationResult.status === 'issued'">✓</span>
-            <span class="text-base" v-else-if="examsStore.verificationResult.status === 'revoked'">⚠</span>
-            <span class="text-base" v-else>↻</span>
-            <span>
-              {{
-                examsStore.verificationResult.status === 'issued'
-                  ? 'Official Credential Verified & Valid'
-                  : examsStore.verificationResult.status === 'revoked'
-                  ? 'Certificate Revoked / Null and Void'
-                  : 'Certificate Superseded / Replaced by New Issue'
-              }}
-            </span>
+          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-xl text-rose-700" aria-hidden="true">✕</span>
+          <h2 class="mt-4 text-xl">Credential Not Recognized</h2>
+          <p class="landing-muted mt-2 text-sm">{{ examsStore.error }}</p>
+        </div>
+
+        <article
+          v-else-if="examsStore.verificationResult"
+          class="landing-panel mt-8 overflow-hidden"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4 sm:px-8"
+            :class="{
+              'border-emerald-200 bg-emerald-50 text-emerald-900': examsStore.verificationResult.status === 'issued',
+              'border-rose-200 bg-rose-50 text-rose-900': examsStore.verificationResult.status === 'revoked',
+              'border-[var(--landing-brass)] bg-[var(--landing-brass-wash)] text-[var(--landing-ink)]': examsStore.verificationResult.status === 'replaced',
+            }"
+            role="status"
+          >
+            <div class="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider">
+              <span aria-hidden="true" class="text-base">
+                {{ examsStore.verificationResult.status === 'issued' ? '✓' : examsStore.verificationResult.status === 'revoked' ? '⚠' : '↻' }}
+              </span>
+              <span>
+                {{
+                  examsStore.verificationResult.status === 'issued'
+                    ? 'Official Credential Verified & Valid'
+                    : examsStore.verificationResult.status === 'revoked'
+                      ? 'Certificate Revoked / Null and Void'
+                      : 'Certificate Superseded / Reissued'
+                }}
+              </span>
+            </div>
+            <code class="rounded bg-white/70 px-2 py-1 text-xs font-semibold tracking-wide">{{ examsStore.verificationResult.certificate_code }}</code>
           </div>
 
-          <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-black/40">
-            {{ examsStore.verificationResult.certificate_code }}
-          </span>
-        </div>
-
-        <!-- Details Grid -->
-        <div class="p-6 sm:p-8 space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div>
-              <span class="text-xs uppercase tracking-wider text-slate-500 font-semibold block font-display">Holder Name</span>
-              <span class="text-2xl font-serif font-black text-white mt-1 block tracking-tight">
-                {{ examsStore.verificationResult.holder_name }}
-              </span>
-            </div>
-
-            <div>
-              <span class="text-xs uppercase tracking-wider text-slate-500 font-semibold block font-display">Course Title</span>
-              <span class="text-xl font-serif font-bold text-brass-400 mt-1 block">
-                {{ examsStore.verificationResult.course_title }}
-              </span>
-            </div>
-
-            <div>
-              <span class="text-xs uppercase tracking-wider text-slate-500 font-semibold block">Issue Date</span>
-              <span class="text-sm font-medium text-slate-200 mt-1 block">
-                {{ formatDate(examsStore.verificationResult.issued_at) }}
-              </span>
-            </div>
-
-            <div>
-              <span class="text-xs uppercase tracking-wider text-slate-500 font-semibold block">Credential Track</span>
-              <div class="mt-1 flex items-center gap-2">
+          <div class="space-y-6 p-6 sm:p-8">
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-[var(--landing-muted)]">Holder Name</span>
+                <span class="mt-1 block text-2xl font-semibold">{{ examsStore.verificationResult.holder_name }}</span>
+              </div>
+              <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-[var(--landing-muted)]">Course Title</span>
+                <span class="mt-1 block text-xl font-semibold text-[var(--landing-brass-dark)]">{{ examsStore.verificationResult.course_title }}</span>
+              </div>
+              <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-[var(--landing-muted)]">Issue Date</span>
+                <span class="mt-1 block text-sm font-medium">{{ formatDate(examsStore.verificationResult.issued_at) }}</span>
+              </div>
+              <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-[var(--landing-muted)]">Credential Track</span>
                 <span
-                  class="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider"
-                  :class="examsStore.verificationResult.path_type === 'validation' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'"
+                  class="mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold"
+                  :class="examsStore.verificationResult.path_type === 'validation'
+                    ? 'bg-[var(--landing-brass-wash)] text-[var(--landing-brass-dark)]'
+                    : 'bg-emerald-50 text-emerald-800'"
                 >
                   {{ examsStore.verificationResult.path_type === 'validation' ? 'Skills Validation Track (Assessment Only)' : 'Standard Conservatory Track' }}
                 </span>
+                <p class="landing-muted mt-2 text-xs leading-relaxed">
+                  {{ examsStore.verificationResult.assessment_note || (examsStore.verificationResult.path_type === 'validation' ? 'The holder completed assessment examinations only.' : 'The holder fulfilled all instructional curriculum requirements and examinations.') }}
+                </p>
               </div>
-              <span class="text-xs text-slate-400 mt-1.5 block">
-                {{ examsStore.verificationResult.assessment_note || (examsStore.verificationResult.path_type === 'validation' ? 'The holder completed assessment examination only.' : 'The holder fulfilled all instructional curriculum requirements and examinations.') }}
-              </span>
+            </div>
+
+            <div
+              v-if="examsStore.verificationResult.status === 'revoked'"
+              class="rounded-xl border border-rose-200 bg-rose-50 p-4"
+            >
+              <span class="block text-xs font-bold uppercase tracking-wider text-rose-800">Official Revocation Notice</span>
+              <p class="mt-1 text-sm text-rose-900">Reason: {{ examsStore.verificationResult.revocation_reason || 'Academic audit revocation.' }}</p>
+              <p class="mt-1 text-xs text-rose-800">Revoked on: {{ formatDate(examsStore.verificationResult.revoked_at) }}</p>
+            </div>
+
+            <div
+              v-if="examsStore.verificationResult.status === 'replaced'"
+              class="rounded-xl border border-[var(--landing-brass)] bg-[var(--landing-brass-wash)] p-4"
+            >
+              <span class="block text-xs font-bold uppercase tracking-wider">Reissued Credential</span>
+              <p class="landing-muted mt-1 text-sm">
+                This record was superseded. The current certificate is
+                <RouterLink
+                  v-if="examsStore.verificationResult.replaced_by_code"
+                  :to="{ name: 'certificate.verify', params: { code: examsStore.verificationResult.replaced_by_code } }"
+                  class="font-semibold underline"
+                >
+                  {{ examsStore.verificationResult.replaced_by_code }}
+                </RouterLink>.
+              </p>
             </div>
           </div>
 
-          <!-- Revocation Notice -->
-          <div
-            v-if="examsStore.verificationResult.status === 'revoked'"
-            class="bg-red-950/40 border border-red-500/30 rounded-xl p-4 space-y-1"
-          >
-            <span class="text-xs font-bold text-red-400 uppercase tracking-wider block">Official Revocation Notice</span>
-            <p class="text-xs text-slate-300">
-              Reason: {{ examsStore.verificationResult.revocation_reason || 'Academic audit revocation.' }}
-            </p>
-            <div class="text-[11px] text-slate-500">
-              Revoked on: {{ formatDate(examsStore.verificationResult.revoked_at) }}
-            </div>
+          <div class="border-t border-[var(--landing-line)] bg-[var(--landing-canvas)] px-6 py-3 text-center text-[11px] text-[var(--landing-muted)]">
+            Digital Credential Verification • Compliant with Kenya Data Protection Act 2019
           </div>
+        </article>
 
-          <!-- Replaced Notice -->
-          <div
-            v-if="examsStore.verificationResult.status === 'replaced'"
-            class="bg-amber-950/40 border border-amber-500/30 rounded-xl p-4 space-y-2"
-          >
-            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block">Reissued with New Credential</span>
-            <p class="text-xs text-slate-300">
-              This certificate record was superseded. The updated certificate code is:
-              <router-link
-                v-if="examsStore.verificationResult.replaced_by_code"
-                :to="{ name: 'certificate.verify', params: { code: examsStore.verificationResult.replaced_by_code } }"
-                class="font-mono text-amber-400 font-bold underline ml-1"
-              >
-                {{ examsStore.verificationResult.replaced_by_code }}
-              </router-link>
-            </p>
-          </div>
-        </div>
-
-        <!-- Privacy & Security Footer -->
-        <div class="bg-slate-950/60 border-t border-slate-800/80 px-6 py-3 text-center text-[11px] text-slate-500">
-          Encrypted Digital Credential Verification • Compliant with Kenya Data Protection Act 2019
+        <div v-else class="landing-panel mt-8 p-10 text-center">
+          <span class="landing-icon-tile mx-auto flex h-12 w-12 items-center justify-center rounded-xl" aria-hidden="true">✦</span>
+          <h2 class="mt-4 text-lg">Verify a conservatory credential</h2>
+          <p class="landing-muted mx-auto mt-2 max-w-md text-sm">
+            Enter the certificate code printed on the document or supplied by the graduate.
+          </p>
         </div>
       </div>
-    </div>
-
-    <!-- Academy Footer -->
-    <div class="text-center text-xs text-slate-600 mt-12">
-      © {{ new Date().getFullYear() }} Bariton Music Academy • Nairobi, Kenya
-    </div>
+    </section>
   </div>
 </template>

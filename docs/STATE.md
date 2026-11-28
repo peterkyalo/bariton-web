@@ -1,7 +1,7 @@
 # Bariton Web Frontend State & Architecture
 
 **Current Phase Completed**: Phase 9 (CMS engine, public website templates, and light workspaces for all role dashboards).  
-**Platform Status**: All 9 Phases Complete. 122 Vitest tests pass across 21 suites and 86 Pest backend tests pass across 762 assertions; production build succeeds.  
+**Platform Status**: All 9 Phases Complete. 129 Vitest tests pass across 23 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
 **Last Updated**: November 2026
 
 ---
@@ -83,8 +83,8 @@
 
 ## 3. Automated Tests & Build Verification
 - **Test Runner**: Vitest 5.x (Frontend) & Pest PHP 3.x (Backend)
-- **Frontend Test Files**: 21 passed (21)
-- **Frontend Unit & Component Tests**: 122 passed (122), including dedicated view test suites for:
+- **Frontend Test Files**: 23 passed (23)
+- **Frontend Unit & Component Tests**: 129 passed (129), including dedicated view test suites for:
   - Finance Operations (`FinanceCashEntryView.vue`, `FinancePaymentsView.vue`, `FinanceRefundsView.vue`)
   - Academic Assessment & Credentials (`CertificateVerificationView.vue`, `StudentCertificatesView.vue`, `InstructorGradingQueueView.vue`, `StudentAssignmentView.vue`)
   - Physical Bootcamps & Workshops (`EventsCatalogView.vue`, `StudentEventBookingsView.vue`, `CoordinatorEventAttendeesView.vue`)
@@ -92,7 +92,9 @@
   - Multi-Role Dashboards & CMS Engine (`AdminDashboardView.vue`, `FinanceDashboardView.vue`, `ContactView.vue`, `CmsPagesListView.vue`)
   - Light Dashboard Theme & Error States (`dashboard_theme_and_errors.test.js`)
   - Public Landing Theme & Accessibility (`landing_page.test.js`)
-- **Backend Pest Feature Tests**: 86 passed (86) across 762 assertions with 0 failures across all phases, end-to-end integration walkthroughs, CMS endpoints, and security/contract regressions.
+  - Modernized Public Pages (`public_pages.test.js`) — footer contact actions, labelled contact fields, CMS slug changes, verification failures
+  - Dashboard Data Contracts (`dashboard_data_contracts.test.js`) — minor-unit money, gateway/status fields, EAT date defaults, light coordinator shell
+- **Backend Pest Feature Tests**: 94 passed (94) across 785 assertions with 0 failures across all phases, end-to-end integration walkthroughs, CMS endpoints, and security/contract regressions.
 - **Pass Rate**: 100%
 - **Production Build**: Clean bundle in `dist/` built in **~4s** (large PDF worker chunks are intentionally lazy-loaded).
 
@@ -101,11 +103,11 @@
 ## 4. Design System, Colors & Professional Typography Hierarchy
 - **Typography Tokens**:
   - Site-wide `--font-sans`, `--font-display`, `--font-serif`, and `--font-mono` are intentionally mapped to `"Times New Roman", Times, serif` for a consistent conservatory voice.
-  - The public landing page layers its own scoped stacks on `.landing-page`: `--landing-font-ui` (`Inter`/`Segoe UI`/system sans) for body, controls, and metadata, and `--landing-font-display` (Iowan Old Style/Palatino/Georgia serif) for headings. Other public pages and dashboards are unaffected.
+  - Every page rendered by `GuestLayout` receives the `.public-shell` layer: `--landing-font-ui` (`Inter`/`Segoe UI`/system sans) for body, controls, and metadata, and `--landing-font-display` (Iowan Old Style/Palatino/Georgia serif) for headings, on a warm ivory/navy/brass canvas. Shared primitives (`.landing-container`, `.landing-panel`, `.landing-card`, `.landing-btn-*`) keep the landing, about, contact, team, testimonial, CMS, catalogue, and verification pages visually consistent. Dashboards remain scoped to `.dashboard-light`.
 - **Color Palette & Aliases**:
   - **Midnight Sapphire / Ink Canvas**: `--color-ink-950` (`#070a16`), `--color-ink-900` (`#0b1020`), `--color-ink-850` (`#10162b`), `--color-ink-800` (`#151c36`).
   - **Navy Aliases**: `--color-navy-*` tokens mapped 1:1 to `--color-ink-*` to eliminate missing token fallbacks across 14+ views.
   - **Refined Slate**: Dark `--color-slate-*` (`slate-950`, `slate-900`, `slate-850`, `slate-800`) mapped to conservatory sapphire midnight tones.
   - **Acoustic Brass & Warm Gold**: `--color-brass-50` through `--color-brass-900` (`#dea644`, `#ecbd5c`, `#c8913a`), with `--color-gold-*` and `--color-amber-*` aliased directly to the bespoke metallic brass palette.
-- **Light Dashboard Workspaces**: Student, instructor, finance, and admin dashboards (plus all pages rendered inside `StudentLayout` / `StaffLayout`) are scoped under `.dashboard-light`, declared in the first CSS cascade layer so white surfaces and black text override the dark branded utilities. Brand colors remain as accents (borders, icons, progress fills). Public pages retain the dark conservatory theme.
+- **Light Dashboard Workspaces**: Student, instructor, finance, admin, and coordinator dashboards (plus all pages rendered inside `StudentLayout` / `StaffLayout`) are scoped under `.dashboard-light`, declared in the first CSS cascade layer so white surfaces and black text override the dark branded utilities. Brand colors remain as accents (borders, icons, progress fills). Admin/finance money is formatted from KES minor units via `formatKes()`, date presets use `Africa/Nairobi`, and the payments ledger reads `gateway` / `successful` from the API contract. Public pages use the separate warm `.public-shell` system.
 

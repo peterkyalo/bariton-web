@@ -104,8 +104,8 @@ async function loadMetrics() {
     </div>
 
     <!-- Loading State -->
-    <div v-if="dashboardStore.loading" class="py-20 text-center text-slate-400">
-      <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-gold-400 mx-auto mb-3"></div>
+    <div v-if="dashboardStore.loading" class="py-20 text-center text-slate-400" role="status" aria-live="polite">
+      <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-gold-400 mx-auto mb-3" aria-hidden="true"></div>
       <p class="text-xs font-medium">Synchronizing faculty queues, student tutoring sessions, and curricula...</p>
     </div>
 
@@ -370,6 +370,7 @@ async function loadMetrics() {
                           v-if="s.meeting_link"
                           :href="s.meeting_link"
                           target="_blank"
+                          rel="noopener noreferrer"
                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md transition"
                         >
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

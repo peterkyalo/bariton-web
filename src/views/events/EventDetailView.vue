@@ -1,352 +1,335 @@
 <template>
-  <div class="event-detail-view bg-slate-50 min-h-screen text-slate-800 pb-24">
-    <!-- 1. Hero Conservatory Banner -->
-    <div class="relative bg-gradient-to-b from-slate-950 via-slate-900 to-navy-950 text-white pt-10 pb-20 sm:pb-24 border-b border-slate-800 overflow-hidden">
-      <!-- Decorative Conservatory Glows & Vignette -->
-      <div class="absolute -right-24 -top-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -left-20 bottom-0 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="event-detail-view catalog-page min-h-screen bg-[#fbfaf7] font-sans text-slate-800 pb-20">
+    <!-- Shared public catalog hero -->
+    <header class="catalog-hero relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brass-900 text-white">
+      <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brass-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-20 -left-20 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"></div>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <!-- Breadcrumb Navigation -->
-        <nav class="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-widest mb-6">
-          <RouterLink to="/" class="hover:text-amber-400 transition-colors">Home</RouterLink>
-          <span class="text-slate-600">/</span>
-          <RouterLink :to="{ name: 'events-catalog' }" class="hover:text-amber-400 transition-colors">Workshops & Bootcamps</RouterLink>
-          <span class="text-slate-600">/</span>
-          <span class="text-amber-400 truncate max-w-xs">{{ event?.title || 'Event Details' }}</span>
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <nav aria-label="Breadcrumb" class="catalog-breadcrumb mb-6">
+          <ol class="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-widest text-white/70">
+            <li><RouterLink to="/" class="transition-colors hover:text-white">Home</RouterLink></li>
+            <li aria-hidden="true" class="text-white/40">/</li>
+            <li><RouterLink :to="{ name: 'events-catalog' }" class="transition-colors hover:text-white">Workshops &amp; Bootcamps</RouterLink></li>
+            <li aria-hidden="true" class="text-white/40">/</li>
+            <li aria-current="page" class="max-w-xs truncate font-semibold text-brass-200">
+              {{ event?.title || 'Event Details' }}
+            </li>
+          </ol>
         </nav>
 
-        <div v-if="eventsStore.loading && !event" class="py-20 flex justify-center">
+        <div v-if="eventsStore.loading && !event" role="status" class="py-16 text-center">
           <LoadingSpinner text="Loading workshop details..." />
         </div>
 
-        <div v-else-if="!event" class="py-16 text-center">
+        <div v-else-if="eventsStore.error && !event" role="alert" class="py-12 text-center">
+          <p class="text-sm text-white/80">{{ eventsStore.error }}</p>
+          <RouterLink :to="{ name: 'events-catalog' }" class="catalog-cta mt-5 inline-flex rounded-xl px-5 py-2.5 text-sm font-bold">
+            Return to Events Catalog
+          </RouterLink>
+        </div>
+
+        <div v-else-if="!event" role="alert" class="py-12 text-center">
           <EmptyState
             title="Event not found"
             description="The workshop or bootcamp you are looking for does not exist or has passed."
           >
-            <RouterLink :to="{ name: 'events-catalog' }" class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm hover:bg-amber-400 transition-all">
+            <RouterLink :to="{ name: 'events-catalog' }" class="catalog-cta mt-4 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold">
               Return to Events Catalog
             </RouterLink>
           </EmptyState>
         </div>
 
-        <!-- Banner Content Grid -->
-        <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div class="lg:col-span-8 space-y-5">
-            <!-- Badges -->
+        <div v-else class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          <div class="space-y-5 lg:col-span-8">
             <div class="flex flex-wrap items-center gap-2.5">
-              <span
-                class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"
-                :class="{
-                  'bg-amber-500/20 text-amber-300 border border-amber-500/30': event.type === 'masterclass',
-                  'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30': event.type === 'bootcamp',
-                  'bg-purple-500/20 text-purple-300 border border-purple-500/30': event.type === 'workshop'
-                }"
-              >
+              <span class="catalog-badge-on-dark rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
                 In-Person {{ event.type }}
               </span>
 
-              <span
-                v-if="event.is_full"
-                class="px-3 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30"
-              >
+              <span v-if="event.is_full" class="catalog-badge-on-dark rounded-full px-3 py-0.5 text-xs font-bold">
                 Fully Booked
               </span>
-              <span
-                v-else-if="event.available_seats_count <= 5"
-                class="px-3 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse"
-              >
+              <span v-else-if="event.available_seats_count <= 5" class="catalog-badge-on-dark animate-pulse rounded-full px-3 py-0.5 text-xs font-bold">
                 Only {{ event.available_seats_count }} Seats Remaining!
               </span>
-              <span
-                v-else
-                class="px-3 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-              >
+              <span v-else class="catalog-badge-on-dark rounded-full px-3 py-0.5 text-xs font-semibold">
                 {{ event.available_seats_count }} Seats Open
               </span>
 
-              <span v-if="event.has_accommodation" class="px-3 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <span v-if="event.has_accommodation" class="catalog-badge-on-dark rounded-full px-3 py-0.5 text-xs font-semibold">
                 Residence Lodging Available
               </span>
             </div>
 
-            <!-- Title -->
-            <h1 class="text-3xl sm:text-5xl font-serif font-bold text-white tracking-tight leading-tight">
+            <h1 class="max-w-4xl font-serif text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
               {{ event.title }}
             </h1>
 
-            <p class="text-base sm:text-lg text-slate-300 leading-relaxed font-light max-w-3xl">
+            <p class="max-w-3xl text-base font-light leading-relaxed text-white/75 sm:text-lg">
               {{ event.description }}
             </p>
 
-            <!-- Key Metadata Strip -->
-            <div class="pt-4 flex flex-wrap items-center gap-6 border-t border-slate-800/80 text-xs sm:text-sm">
+            <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-white/15 pt-4 text-xs text-white/75 sm:text-sm">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span class="catalog-icon-tile-dark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" aria-hidden="true">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
-                </div>
+                </span>
                 <div>
-                  <div class="text-slate-400 text-xs font-medium">Dates & Schedule</div>
-                  <div class="text-white font-semibold">{{ formatDateRange(event.start_date, event.end_date) }}</div>
+                  <div class="text-xs font-medium text-white/60">Dates &amp; Schedule</div>
+                  <div class="font-semibold text-white">{{ formatDateRange(event.start_date, event.end_date) }}</div>
                 </div>
               </div>
 
-              <div class="flex items-center gap-3 max-w-sm">
-                <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="flex max-w-sm items-center gap-3">
+                <span class="catalog-icon-tile-dark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" aria-hidden="true">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
-                </div>
+                </span>
                 <div>
-                  <div class="text-slate-400 text-xs font-medium">Venue Campus</div>
-                  <div class="text-white font-semibold line-clamp-1" :title="event.venue">{{ event.venue }}</div>
+                  <div class="text-xs font-medium text-white/60">Venue Campus</div>
+                  <div class="line-clamp-1 font-semibold text-white" :title="event.venue">{{ event.venue }}</div>
                 </div>
               </div>
 
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span class="catalog-icon-tile-dark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" aria-hidden="true">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                   </svg>
-                </div>
+                </span>
                 <div>
-                  <div class="text-slate-400 text-xs font-medium">Cohort Cap</div>
-                  <div class="text-white font-semibold">{{ event.capacity }} Attendees Max</div>
+                  <div class="text-xs font-medium text-white/60">Cohort Cap</div>
+                  <div class="font-semibold text-white">{{ event.capacity }} Attendees Max</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Hero Image Card -->
-          <div class="lg:col-span-4 hidden lg:block">
-            <div class="rounded-2xl overflow-hidden shadow-2xl border border-slate-700/80 bg-slate-900 group">
-              <div class="aspect-video relative overflow-hidden bg-slate-950">
+          <div class="hidden lg:col-span-4 lg:block">
+            <div class="catalog-card group overflow-hidden rounded-2xl border border-slate-200/80 shadow-sm">
+              <div class="relative aspect-video overflow-hidden bg-navy-950">
                 <img
                   src="https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=800&q=80"
                   :alt="event.title"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/20 to-transparent" aria-hidden="true"></div>
               </div>
-              <div class="p-4 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
-                <span class="flex items-center gap-1.5 text-amber-400 font-medium">
-                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <div class="flex items-center justify-between border-t border-slate-100 bg-white px-4 py-4 text-xs text-slate-600">
+                <span class="flex items-center gap-1.5 font-medium text-brass-700">
+                  <span class="h-2 w-2 animate-pulse rounded-full bg-brass-500" aria-hidden="true"></span>
                   Live Masterclass Stage
                 </span>
-                <span class="text-slate-400">BMAS Kilimani Studios</span>
+                <span class="text-slate-500">BMAS Kilimani Studios</span>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- 2. Main Content & Booking Panel Grid -->
-    <div v-if="event" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Left: Intensive Overview & Inclusions (8 cols) -->
-        <div class="lg:col-span-8 space-y-8">
-          <!-- Intensive Curriculum & Structure -->
-          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/90 space-y-6">
-            <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 flex items-center gap-2">
-              <span class="w-2.5 h-6 bg-amber-500 rounded-full inline-block"></span>
-              Intensive Overview & Repertoire
+    <!-- Overview & booking -->
+    <main v-if="event" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        <div class="space-y-8 lg:col-span-8">
+          <section class="catalog-card space-y-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+            <h2 class="flex items-center gap-2 font-serif text-xl font-bold text-slate-900 sm:text-2xl">
+              <span class="catalog-icon-tile h-6 w-2.5 rounded-full" aria-hidden="true"></span>
+              Intensive Overview &amp; Repertoire
             </h2>
 
-            <div class="text-slate-600 leading-relaxed text-sm sm:text-base space-y-4">
+            <div class="space-y-4 overflow-x-auto text-sm leading-relaxed text-slate-600 sm:text-base">
               <p class="whitespace-pre-line">{{ event.description }}</p>
             </div>
 
-            <!-- Schedule Highlights Box -->
-            <div class="p-4 sm:p-5 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-2">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="space-y-2 rounded-xl border border-brass-200 bg-brass-50/60 p-4 sm:p-5">
+              <h3 class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brass-800">
+                <svg class="h-4 w-4 text-brass-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Daily Studio Routine
-              </h4>
-              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              </h3>
+              <p class="text-xs leading-relaxed text-slate-700 sm:text-sm">
                 Intensive sessions run daily from 09:00 AM to 05:00 PM with master lecture demonstrations, small ensemble clinics, individual clinician critiques, and an evening participant showcase recital on the final day.
               </p>
             </div>
 
-            <!-- Inclusions Section -->
-            <div class="pt-6 border-t border-slate-100">
-              <h3 class="text-base font-serif font-bold text-slate-900 mb-4">
+            <div class="border-t border-slate-100 pt-6">
+              <h3 class="mb-4 font-serif text-base font-bold text-slate-900">
                 What's Included in Your Workshop Registration
               </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700">
-                <div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">✓</span>
-                  <span>Full access to daily masterclasses & clinics</span>
+              <div class="grid grid-cols-1 gap-3 text-xs text-slate-700 sm:grid-cols-2 sm:text-sm">
+                <div class="flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">✓</span>
+                  <span>Full access to daily masterclasses &amp; clinics</span>
                 </div>
-                <div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">✓</span>
-                  <span>Sheet music binders & rehearsal audio recordings</span>
+                <div class="flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">✓</span>
+                  <span>Sheet music binders &amp; rehearsal audio recordings</span>
                 </div>
-                <div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">✓</span>
+                <div class="flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">✓</span>
                   <span>One-on-one clinician feedback sessions</span>
                 </div>
-                <div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                  <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">✓</span>
-                  <span>Certificate of attendance & final concert showcase</span>
+                <div class="flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700" aria-hidden="true">✓</span>
+                  <span>Certificate of attendance &amp; final concert showcase</span>
                 </div>
               </div>
             </div>
 
-            <!-- Refund Policy Alert -->
-            <div class="p-4 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-start gap-3">
-              <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-100 p-4 text-xs text-slate-600">
+              <svg class="mt-0.5 h-5 w-5 shrink-0 text-brass-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <div>
-                <span class="font-bold text-slate-900 block mb-0.5">BMAS In-Person Refund Policy</span>
+                <span class="mb-0.5 block font-bold text-slate-900">BMAS In-Person Refund Policy</span>
                 Due to venue arrangements and clinician scheduling, refunds must be formally requested at least 7 days prior to the start date with supporting emergency/medical documentation.
               </div>
             </div>
-          </div>
+          </section>
         </div>
 
-        <!-- Right: Interactive Booking Configuration Card (4 cols) -->
-        <div class="lg:col-span-4 sticky top-6 space-y-6">
-          <div class="bg-gradient-to-b from-slate-950 via-slate-900 to-navy-950 text-white rounded-2xl p-6 sm:p-7 shadow-2xl border border-amber-500/30 space-y-6 relative overflow-hidden">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
-              <span class="text-xs uppercase tracking-wider text-amber-400 font-extrabold">Reserve Seat</span>
-              <span class="text-xs text-slate-400">Strict Capacity ({{ event.capacity }})</span>
+        <!-- Booking panel -->
+        <aside class="space-y-6 lg:sticky lg:top-6 lg:col-span-4">
+          <div class="catalog-card space-y-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brass-700">Reserve Seat</span>
+              <span class="text-xs text-slate-500">Strict Capacity ({{ event.capacity }})</span>
             </div>
 
-            <!-- Seat Occupancy Progress -->
             <div class="space-y-1.5">
-              <div class="flex justify-between text-xs text-slate-400">
+              <div class="flex justify-between text-xs text-slate-500">
                 <span>Occupancy</span>
-                <span class="text-white font-semibold">{{ event.occupied_seats_count }} of {{ event.capacity }} booked</span>
+                <span class="font-semibold text-slate-800">{{ event.occupied_seats_count }} of {{ event.capacity }} booked</span>
               </div>
-              <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div
+                class="h-2 w-full overflow-hidden rounded-full bg-slate-200"
+                role="progressbar"
+                :aria-valuenow="event.occupied_seats_count"
+                :aria-valuemin="0"
+                :aria-valuemax="event.capacity"
+                aria-label="Seat occupancy"
+              >
                 <div
                   class="h-2 rounded-full transition-all duration-500"
-                  :class="event.is_full ? 'bg-rose-500' : 'bg-gradient-to-r from-amber-500 to-amber-300'"
+                  :class="event.is_full ? 'bg-rose-500' : 'bg-gradient-to-r from-brass-500 to-brass-300'"
                   :style="{ width: `${Math.min(100, (event.occupied_seats_count / event.capacity) * 100)}%` }"
                 ></div>
               </div>
             </div>
 
-            <!-- If Not Full: Package Options -->
             <div v-if="!event.is_full" class="space-y-4">
-              <label class="text-xs font-bold text-slate-300 uppercase tracking-wider block">
-                Select Your Attendance Package
-              </label>
+              <div role="radiogroup" aria-labelledby="attendance-package-label" class="space-y-4">
+                <span id="attendance-package-label" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Select Your Attendance Package
+                </span>
 
-              <!-- Option 1: Training Only -->
-              <div
-                @click="selectedBookingType = 'training_only'"
-                class="p-4 rounded-xl border transition-all cursor-pointer flex items-start justify-between"
-                :class="selectedBookingType === 'training_only'
-                  ? 'bg-amber-500/15 border-amber-500/80 shadow-md shadow-amber-500/10'
-                  : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'"
-              >
-                <div class="space-y-1">
-                  <div class="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="booking_package"
-                      value="training_only"
-                      v-model="selectedBookingType"
-                      class="text-amber-500 focus:ring-amber-500"
-                    />
-                    <span class="text-sm font-bold text-white">Training Only</span>
-                  </div>
-                  <p class="text-xs text-slate-400 pl-5">Non-residential participation. Meals & lodging excluded.</p>
-                </div>
-                <div class="text-right">
-                  <span class="text-base font-bold text-white">KES {{ formatCurrency(event.training_fee_kes) }}</span>
-                </div>
+                <label
+                  for="booking-training-only"
+                  class="flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 transition-all"
+                  :class="selectedBookingType === 'training_only'
+                    ? 'border-brass-500 bg-brass-50 shadow-sm'
+                    : 'border-slate-200 bg-white hover:border-brass-300'"
+                >
+                  <span class="space-y-1">
+                    <span class="flex items-center gap-2">
+                      <input
+                        id="booking-training-only"
+                        type="radio"
+                        name="booking_package"
+                        value="training_only"
+                        v-model="selectedBookingType"
+                        class="text-brass-600 focus:ring-brass-500"
+                      />
+                      <span class="text-sm font-bold text-slate-900">Training Only</span>
+                    </span>
+                    <span class="block pl-5 text-xs text-slate-500">Non-residential participation. Meals &amp; lodging excluded.</span>
+                  </span>
+                  <span class="shrink-0 text-right text-base font-bold text-slate-900">KES {{ formatCurrency(event.training_fee_kes) }}</span>
+                </label>
+
+                <label
+                  v-if="event.has_accommodation"
+                  for="booking-training-lodging"
+                  class="flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 transition-all"
+                  :class="selectedBookingType === 'training_and_accommodation'
+                    ? 'border-brass-500 bg-brass-50 shadow-sm'
+                    : 'border-slate-200 bg-white hover:border-brass-300'"
+                >
+                  <span class="space-y-1">
+                    <span class="flex items-center gap-2">
+                      <input
+                        id="booking-training-lodging"
+                        type="radio"
+                        name="booking_package"
+                        value="training_and_accommodation"
+                        v-model="selectedBookingType"
+                        class="text-brass-600 focus:ring-brass-500"
+                      />
+                      <span class="text-sm font-bold text-slate-900">Training + Lodging</span>
+                    </span>
+                    <span class="block pl-5 text-xs text-slate-500">Includes campus residence accommodation &amp; full board dining.</span>
+                  </span>
+                  <span class="shrink-0 text-right text-base font-bold text-slate-900">KES {{ formatCurrency(event.total_fee_with_accommodation_kes) }}</span>
+                </label>
               </div>
 
-              <!-- Option 2: Training + Accommodation (if available) -->
-              <div
-                v-if="event.has_accommodation"
-                @click="selectedBookingType = 'training_and_accommodation'"
-                class="p-4 rounded-xl border transition-all cursor-pointer flex items-start justify-between"
-                :class="selectedBookingType === 'training_and_accommodation'
-                  ? 'bg-amber-500/15 border-amber-500/80 shadow-md shadow-amber-500/10'
-                  : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'"
-              >
-                <div class="space-y-1">
-                  <div class="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="booking_package"
-                      value="training_and_accommodation"
-                      v-model="selectedBookingType"
-                      class="text-amber-500 focus:ring-amber-500"
-                    />
-                    <span class="text-sm font-bold text-white">Training + Lodging</span>
-                  </div>
-                  <p class="text-xs text-slate-400 pl-5">Includes campus residence accommodation & full board dining.</p>
-                </div>
-                <div class="text-right">
-                  <span class="text-base font-bold text-white">KES {{ formatCurrency(event.total_fee_with_accommodation_kes) }}</span>
-                </div>
-              </div>
-
-              <!-- Total Display -->
-              <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total Registration Fee</span>
-                <span class="text-2xl font-bold font-serif text-amber-400">
+              <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Registration Fee</span>
+                <span class="font-serif text-2xl font-bold text-slate-900">
                   KES {{ formatCurrency(calculatedTotal) }}
                 </span>
               </div>
 
-              <!-- Hold Timer Policy Notice -->
-              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 flex items-center gap-2">
-                <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                <svg class="h-4 w-4 shrink-0 text-brass-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Seat is placed on a <strong>15-minute exclusive hold</strong> upon proceeding.</span>
               </div>
 
-              <!-- Action Button -->
               <button
                 @click="handleHoldSeat"
                 :disabled="isSubmitting"
-                class="w-full py-3.5 px-6 rounded-xl font-extrabold text-sm bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-xl shadow-amber-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                class="catalog-cta flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-extrabold disabled:opacity-50"
               >
                 <span v-if="isSubmitting">Placing Exclusive Hold...</span>
-                <span v-else>Hold Seat & Register Now</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span v-else>Hold Seat &amp; Register Now</span>
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </button>
             </div>
 
-            <!-- If Fully Booked: Waitlist Card -->
             <div v-else class="space-y-4">
-              <div class="p-4 rounded-xl bg-rose-500/20 border border-rose-500/40 text-center space-y-2">
-                <span class="text-xs uppercase tracking-wider font-extrabold text-rose-300 block">All Seats Allocated</span>
-                <p class="text-xs text-slate-300 leading-relaxed">
+              <div class="space-y-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-center">
+                <span class="block text-xs font-extrabold uppercase tracking-wider text-rose-700">All Seats Allocated</span>
+                <p class="text-xs leading-relaxed text-slate-700">
                   This cohort has reached maximum capacity. Join the waitlist to receive immediate automated alerts if holds expire or cancellations occur.
                 </p>
               </div>
 
-              <div v-if="waitlistJoined" class="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-center space-y-2">
-                <span class="text-sm font-bold text-emerald-300 block">✓ You Are on the Priority Waitlist!</span>
-                <p class="text-xs text-slate-300">
+              <div v-if="waitlistJoined" role="status" class="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center">
+                <span class="block text-sm font-bold text-emerald-800">✓ You Are on the Priority Waitlist!</span>
+                <p class="text-xs text-slate-700">
                   You will receive an instant email and SMS alert if a seat is released for your booking.
                 </p>
               </div>
 
               <div v-else class="space-y-3">
-                <label class="text-xs font-bold text-slate-300 uppercase tracking-wider block">
+                <label for="waitlist-preference" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
                   Waitlist Preference
                 </label>
                 <select
+                  id="waitlist-preference"
                   v-model="selectedBookingType"
-                  class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-amber-400"
+                  class="catalog-input w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brass-500/20"
                 >
                   <option value="training_only">Training Only</option>
                   <option v-if="event.has_accommodation" value="training_and_accommodation">Training + Lodging</option>
@@ -355,7 +338,7 @@
                 <button
                   @click="handleJoinWaitlist"
                   :disabled="isSubmitting"
-                  class="w-full py-3.5 px-6 rounded-xl font-extrabold text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 hover:border-amber-400 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  class="catalog-secondary flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-extrabold disabled:opacity-50"
                 >
                   <span v-if="isSubmitting">Joining Queue...</span>
                   <span v-else>Join Priority Waitlist</span>
@@ -363,13 +346,13 @@
               </div>
             </div>
 
-            <div v-if="actionError" class="p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-xs text-rose-300">
+            <div v-if="actionError" role="alert" class="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
               {{ actionError }}
             </div>
           </div>
-        </div>
+        </aside>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
@@ -462,3 +445,97 @@ function formatDateRange(startStr, endStr) {
   return `${startFormatted} - ${endFormatted}`;
 }
 </script>
+
+<style scoped>
+/* Local public-catalog tokens. Appending to the dashboard-light layer keeps these
+   views consistent whether they render under GuestLayout or a signed-in layout. */
+@layer dashboard-light {
+  .catalog-page,
+  .catalog-page :is(h1, h2, h3, h4, h5, h6, p, span, a, li, ol, ul, div, small, strong, label, button, input, select, option, nav, section, article, aside, time) {
+    color: #172033 !important;
+  }
+
+  .catalog-page.catalog-page {
+    color-scheme: light !important;
+    background-color: #fbfaf7 !important;
+    background-image: none !important;
+  }
+
+  .catalog-hero,
+  .catalog-hero :is(h1, h2, h3, h4, p, span, a, li, ol, nav, div, small, strong) {
+    color: #ffffff !important;
+  }
+
+  .catalog-hero {
+    background-color: #0a1224 !important;
+    background-image:
+      radial-gradient(900px 480px at 82% 12%, color-mix(in srgb, var(--brand-primary, #d49b38) 24%, transparent), transparent 65%),
+      linear-gradient(135deg, #060913 0%, #14203b 52%, color-mix(in srgb, var(--brand-primary, #d49b38) 42%, #060913) 100%) !important;
+    border-color: color-mix(in srgb, var(--brand-primary, #d49b38) 24%, transparent) !important;
+    box-shadow: 0 20px 45px -30px rgb(6 9 19 / 0.65) !important;
+  }
+
+  .catalog-hero .catalog-breadcrumb a {
+    color: rgb(255 255 255 / 0.72) !important;
+  }
+
+  .catalog-hero .catalog-breadcrumb a:hover,
+  .catalog-hero .catalog-breadcrumb [aria-current="page"] {
+    color: color-mix(in srgb, var(--brand-primary, #d49b38) 72%, #ffffff) !important;
+  }
+
+  .catalog-hero .catalog-badge-on-dark {
+    background-color: rgb(255 255 255 / 0.08) !important;
+    border-color: rgb(255 255 255 / 0.24) !important;
+    color: color-mix(in srgb, var(--brand-primary, #d49b38) 72%, #ffffff) !important;
+  }
+
+  .catalog-hero .catalog-icon-tile-dark {
+    background-color: rgb(255 255 255 / 0.08) !important;
+    border-color: rgb(255 255 255 / 0.18) !important;
+    color: color-mix(in srgb, var(--brand-primary, #d49b38) 72%, #ffffff) !important;
+  }
+
+  .catalog-card {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-color: #e7e2d8 !important;
+    box-shadow: 0 12px 32px -24px rgb(10 18 36 / 0.45) !important;
+  }
+
+  .catalog-icon-tile {
+    background-color: color-mix(in srgb, var(--brand-primary, #d49b38) 10%, #ffffff) !important;
+    border-color: color-mix(in srgb, var(--brand-primary, #d49b38) 22%, #ffffff) !important;
+    color: color-mix(in srgb, var(--brand-primary, #d49b38) 72%, #2b1d05) !important;
+  }
+
+  .catalog-badge {
+    background-color: color-mix(in srgb, var(--brand-primary, #d49b38) 10%, #ffffff) !important;
+    border-color: color-mix(in srgb, var(--brand-primary, #d49b38) 24%, #ffffff) !important;
+    color: color-mix(in srgb, var(--brand-primary, #d49b38) 72%, #2b1d05) !important;
+  }
+
+  .catalog-page :is(a, button).catalog-cta {
+    background-color: var(--brand-primary, #d49b38) !important;
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand-primary, #d49b38) 92%, #ffffff), var(--brand-primary, #d49b38)) !important;
+    border-color: transparent !important;
+    color: #1b1408 !important;
+    box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--brand-primary, #d49b38) 70%, transparent) !important;
+  }
+
+  .catalog-page button.catalog-secondary {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-color: #e7e2d8 !important;
+    color: #172033 !important;
+    box-shadow: none !important;
+  }
+
+  .catalog-page :is(input, select).catalog-input {
+    background-color: #ffffff !important;
+    border-color: #e7e2d8 !important;
+    color: #172033 !important;
+    box-shadow: none !important;
+  }
+}
+</style>

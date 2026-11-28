@@ -33,24 +33,24 @@ async function handleLogout() {
 
 <template>
   <!-- Top Utility Bar (Contact & Conservatory Announcement) -->
-  <div class="hidden md:block bg-[#060913] text-slate-300 text-xs py-2.5 px-4 sm:px-6 lg:px-8 border-b border-amber-500/20 font-serif">
+  <div class="hidden md:block bg-[#060913] text-slate-300 text-xs py-2.5 px-4 sm:px-6 lg:px-8 border-b border-amber-500/20">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-6">
         <span class="inline-flex items-center gap-1.5 text-slate-300">
-          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg aria-hidden="true" class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
           Kilimani, Nairobi, Kenya
         </span>
         <a href="tel:+254712345678" class="inline-flex items-center gap-1.5 text-slate-300 hover:text-amber-400 transition-colors">
-          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg aria-hidden="true" class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
           </svg>
           +254 712 345 678
         </a>
         <a href="mailto:admissions@bmas.com" class="inline-flex items-center gap-1.5 text-slate-300 hover:text-amber-400 transition-colors">
-          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg aria-hidden="true" class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
           admissions@bmas.com
@@ -70,13 +70,13 @@ async function handleLogout() {
   </div>
 
   <!-- Main Sticky Header -->
-  <header class="sticky top-0 z-50 bg-[#fdfcf8]/95 backdrop-blur-md shadow-sm border-b border-amber-900/10 transition-all font-serif">
+  <header class="landing-header-surface sticky top-0 z-50 backdrop-blur-md shadow-sm border-b transition-all">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-20">
         <!-- Brand Logo -->
         <RouterLink to="/" class="flex items-center gap-3.5 group flex-shrink-0" @click="closeMobile">
           <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-700 via-amber-500 to-amber-400 flex items-center justify-center text-slate-950 shadow-md shadow-amber-500/25 group-hover:scale-105 transition-transform duration-300">
-            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+            <svg aria-hidden="true" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
             </svg>
           </div>
@@ -182,9 +182,13 @@ async function handleLogout() {
             class="relative"
             @mouseenter="dropdownOpen = true"
             @mouseleave="dropdownOpen = false"
+            @keydown.esc="dropdownOpen = false"
           >
             <button
               type="button"
+              aria-haspopup="true"
+              aria-controls="public-pages-menu"
+              :aria-expanded="dropdownOpen ? 'true' : 'false'"
               :class="[
                 'px-3.5 py-2 rounded-xl text-sm font-semibold tracking-wide transition-all flex items-center gap-1.5 focus:outline-none',
                 isPagesActive
@@ -215,6 +219,7 @@ async function handleLogout() {
             >
               <div
                 v-show="dropdownOpen"
+                id="public-pages-menu"
                 class="absolute left-0 mt-1 w-64 bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-100 py-2.5 z-50 divide-y divide-slate-100/60"
               >
                 <div class="py-1">
@@ -301,7 +306,7 @@ async function handleLogout() {
           <template v-if="auth.isAuthenticated">
             <RouterLink
               :to="auth.homeRoute"
-              class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-amber-600 text-white text-xs font-bold transition-all shadow-sm hover:shadow-md"
+              class="inline-flex items-center gap-2.5 px-4 py-2 landing-btn-primary gap-2.5 px-4 py-2 text-xs"
             >
               <span>My Dashboard</span>
               <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] uppercase font-bold tracking-wider">
@@ -310,10 +315,11 @@ async function handleLogout() {
             </RouterLink>
             <button
               @click="handleLogout"
+              aria-label="Sign Out"
               title="Sign Out"
               class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
               </svg>
             </button>
@@ -328,7 +334,7 @@ async function handleLogout() {
             </RouterLink>
             <RouterLink
               to="/register"
-              class="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 hover:from-amber-700 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-md shadow-amber-500/20 hover:shadow-lg hover:shadow-amber-500/30 transition-all"
+              class="landing-btn-primary group inline-flex items-center gap-2 px-5 py-2.5 text-sm"
             >
               <span>Join Now</span>
               <svg

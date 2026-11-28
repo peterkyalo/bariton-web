@@ -1,11 +1,18 @@
 <template>
-  <div class="landing-page min-h-screen bg-[var(--landing-canvas)] text-[var(--landing-ink)] antialiased">
+  <div class="public-page landing-page min-h-screen bg-[var(--landing-canvas)] text-[var(--landing-ink)] antialiased">
     <!-- Hero Carousel Slider -->
-    <section class="landing-hero relative overflow-hidden min-h-[600px] lg:min-h-[660px] flex items-center" aria-label="Academy highlights">
+    <section
+      class="landing-hero relative overflow-hidden min-h-[600px] lg:min-h-[660px] flex items-center"
+      aria-label="Academy highlights"
+      @mouseenter="pauseSlides"
+      @mouseleave="resumeSlides"
+      @focusin="pauseSlides"
+      @focusout="resumeSlides"
+    >
       <!-- Carousel Slide -->
       <transition name="fade" mode="out-in">
         <div :key="currentSlideIndex" class="absolute inset-0 z-0">
-          <img :src="currentSlide.image" :alt="currentSlide.title" class="w-full h-full object-cover object-center transform scale-105 transition-transform duration-1000 ease-out" />
+          <img :src="resolveMediaUrl(currentSlide.image)" :alt="currentSlide.title" class="w-full h-full object-cover object-center transform scale-105 transition-transform duration-1000 ease-out" />
           <div class="landing-hero-overlay absolute inset-0"></div>
         </div>
       </transition>
@@ -91,7 +98,7 @@
           <!-- Image -->
           <div class="lg:col-span-6">
             <div class="relative rounded-3xl overflow-hidden shadow-xl border border-[var(--landing-line)]">
-              <img :src="aboutBlock.image || 'https://images.unsplash.com/photo-1514119412350-e174d90d280e?auto=format&fit=crop&w=800&q=80'" alt="Conservatory Rehearsal" class="w-full h-[400px] lg:h-[480px] object-cover object-center" />
+              <img :src="resolveMediaUrl(aboutBlock.image) || 'https://images.unsplash.com/photo-1514119412350-e174d90d280e?auto=format&fit=crop&w=800&q=80'" alt="Conservatory Rehearsal" class="w-full h-[400px] lg:h-[480px] object-cover object-center" />
               <div class="landing-photo-overlay absolute inset-0"></div>
               <!-- Floating Pill -->
               <div class="absolute bottom-5 left-5 right-5 sm:bottom-6 sm:left-6 sm:right-6 bg-white/95 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-[var(--landing-line)] shadow-lg flex items-center justify-between gap-4">
@@ -150,7 +157,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
           <router-link v-for="(cat, cIdx) in categoriesList" :key="cIdx" to="/courses" class="landing-card group relative rounded-2xl overflow-hidden aspect-[4/5] flex items-end p-6">
-            <img :src="cat.image" :alt="cat.title" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-700 ease-out" />
+            <img :src="resolveMediaUrl(cat.image)" :alt="cat.title" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-700 ease-out" />
             <div class="landing-category-overlay absolute inset-0"></div>
             <div class="relative z-10 w-full">
               <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--landing-brass)] bg-black/35 backdrop-blur-sm px-2.5 py-1 rounded-md">{{ cat.count_text }}</span>
@@ -227,7 +234,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
           <div v-for="(inst, iIdx) in instructorsList" :key="iIdx" class="landing-card h-full rounded-2xl overflow-hidden flex flex-col group">
             <div class="aspect-[4/5] overflow-hidden bg-[var(--landing-night)] relative shrink-0">
-              <img :src="inst.image" :alt="inst.name" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
+              <img :src="resolveMediaUrl(inst.image)" :alt="inst.name" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
             </div>
             <div class="p-6 text-center flex-1 flex flex-col justify-center">
               <h3 class="text-lg mb-1 group-hover:text-[var(--landing-brass-dark)] transition-colors">{{ inst.name }}</h3>
@@ -254,7 +261,7 @@
               <p class="landing-lede text-sm italic">"{{ t.quote }}"</p>
             </div>
             <div class="flex items-center gap-3 mt-7 pt-5 border-t border-[var(--landing-line)]">
-              <img :src="t.avatar" :alt="t.name" class="w-12 h-12 rounded-full object-cover border-2 border-[var(--landing-brass)]/40 shrink-0" />
+              <img :src="resolveMediaUrl(t.avatar)" :alt="t.name" class="w-12 h-12 rounded-full object-cover border-2 border-[var(--landing-brass)]/40 shrink-0" />
               <div class="min-w-0">
                 <h4 class="text-sm font-semibold truncate">{{ t.name }}</h4>
                 <p class="landing-lede text-xs truncate">{{ t.role }}</p>
@@ -501,10 +508,24 @@ function setSlide(idx) {
   currentSlideIndex.value = idx
 }
 
+function pauseSlides() {
+  if (slideTimer) {
+    clearInterval(slideTimer)
+    slideTimer = null
+  }
+}
+
+function resumeSlides() {
+  const prefersReducedMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (slideTimer || prefersReducedMotion) return
+  slideTimer = setInterval(nextSlide, 7000)
+}
+
 onMounted(async () => {
   cmsStore.fetchPage('home').catch(() => {})
   coursesStore.fetchCatalog().catch(() => {})
-  slideTimer = setInterval(nextSlide, 7000)
+  resumeSlides()
 })
 
 onUnmounted(() => {

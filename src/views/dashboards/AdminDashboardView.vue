@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useDashboardStore } from '@/stores/dashboard'
 import { useUiStore } from '@/stores/ui'
+import { formatKes } from '@/lib/pricing'
 
 const auth = useAuthStore()
 const dashboardStore = useDashboardStore()
@@ -12,13 +13,24 @@ const ui = useUiStore()
 const fromDate = ref('')
 const toDate = ref('')
 const exportLoading = ref(false)
+const activePreset = ref(30)
+
+function eastAfricaDate(date) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Nairobi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
 
 onMounted(async () => {
-  // Default to last 30 days
-  const now = new Date()
-  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
-  fromDate.value = thirtyDaysAgo.toISOString().split('T')[0]
-  toDate.value = now.toISOString().split('T')[0]
+  // Default to the last 30 calendar days in Africa/Nairobi (EAT).
+  const today = eastAfricaDate(new Date())
+  const thirtyDaysAgo = new Date(`${today}T00:00:00+03:00`)
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+  fromDate.value = eastAfricaDate(thirtyDaysAgo)
+  toDate.value = today
   await applyFilters()
 })
 
@@ -34,15 +46,18 @@ async function applyFilters() {
 }
 
 function setPreset(days) {
-  const now = new Date()
+  const today = new Date()
+  const todayInEat = eastAfricaDate(today)
+  activePreset.value = days
+
   if (days === 'all') {
-    const startOfYear = new Date(now.getFullYear(), 0, 1)
-    fromDate.value = startOfYear.toISOString().split('T')[0]
+    fromDate.value = `${todayInEat.slice(0, 4)}-01-01`
   } else {
-    const past = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
-    fromDate.value = past.toISOString().split('T')[0]
+    const past = new Date(`${todayInEat}T00:00:00+03:00`)
+    past.setDate(past.getDate() - days)
+    fromDate.value = eastAfricaDate(past)
   }
-  toDate.value = now.toISOString().split('T')[0]
+  toDate.value = todayInEat
   applyFilters()
 }
 
@@ -61,7 +76,8 @@ async function handleExportCsv() {
 }
 
 function formatMoney(amount) {
-  return `KES ${Number(amount || 0).toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
+  // Dashboard analytics expose KES minor units (cents).
+  return formatKes(amount)
 }
 </script>
 
@@ -123,28 +139,44 @@ function formatMoney(amount) {
             <span class="text-ink-400 font-semibold uppercase text-[11px] mr-1">Period:</span>
             <div class="inline-flex rounded-lg shadow-sm border border-slate-700 bg-slate-950/60 p-0.5">
               <button
+                type="button"
+                :aria-pressed="activePreset === 7 ? 'true' : 'false'"
                 @click="setPreset(7)"
-                class="px-3 py-1 rounded-md text-xs font-medium text-ink-300 hover:text-white hover:bg-white/5 transition"
+                :class="activePreset === 7
+                  ? 'px-3 py-1 rounded-md text-xs font-semibold bg-brass-400/20 text-brass-300 transition'
+                  : 'px-3 py-1 rounded-md text-xs font-medium text-ink-300 hover:text-white hover:bg-white/5 transition'"
               >
                 7 Days
               </button>
               <button
+                type="button"
+                :aria-pressed="activePreset === 30 ? 'true' : 'false'"
                 @click="setPreset(30)"
-                class="px-3 py-1 rounded-md text-xs font-semibold bg-brass-400/20 text-brass-300 transition"
+                :class="activePreset === 30
+                  ? 'px-3 py-1 rounded-md text-xs font-semibold bg-brass-400/20 text-brass-300 transition'
+                  : 'px-3 py-1 rounded-md text-xs font-medium text-ink-300 hover:text-white hover:bg-white/5 transition'"
               >
                 30 Days
               </button>
               <button
+                type="button"
+                :aria-pressed="activePreset === 90 ? 'true' : 'false'"
                 @click="setPreset(90)"
-                class="px-3 py-1 rounded-md text-xs font-medium text-ink-300 hover:text-white hover:bg-white/5 transition"
+                :class="activePreset === 90
+                  ? 'px-3 py-1 rounded-md text-xs font-semibold bg-brass-400/20 text-brass-300 transition'
+                  : 'px-3 py-1 rounded-md text-xs font-medium text-ink-300 hover:text-white hover:bg-white/5 transition'"
               >
                 90 Days
               </button>
               <button
+                type="button"
+                :aria-pressed="activePreset === 'all' ? 'true' : 'false'"
                 @click="setPreset('all')"
-                class="px-3 py-1 rounded-md text-xs font-medium text-ink-300 hover:text-white hover:bg-white/5 transition"
+                :class="activePreset === 'all'
+                  ? 'px-3 py-1 rounded-md text-xs font-semibold bg-brass-400/20 text-brass-300 transition'
+                  : 'px-3 py-1 rounded-md text-xs font-medium text-ink-300 hover:text-white hover:bg-white/5 transition'"
               >
-                Year 2026
+                Year {{ new Date().getFullYear() }}
               </button>
             </div>
           </div>
@@ -157,6 +189,7 @@ function formatMoney(amount) {
                 type="date"
                 v-model="fromDate"
                 aria-label="From date"
+                @change="activePreset = null"
                 class="bg-transparent border-none text-xs text-white focus:outline-none"
               />
             </div>
@@ -166,6 +199,7 @@ function formatMoney(amount) {
                 type="date"
                 v-model="toDate"
                 aria-label="To date"
+                @change="activePreset = null"
                 class="bg-transparent border-none text-xs text-white focus:outline-none"
               />
             </div>
@@ -181,8 +215,8 @@ function formatMoney(amount) {
     </div>
 
     <!-- Loading Spinner -->
-    <div v-if="dashboardStore.loading" class="py-16 text-center text-ink-400">
-      <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-brass-400 mx-auto mb-3"></div>
+    <div v-if="dashboardStore.loading" class="py-16 text-center text-ink-400" role="status" aria-live="polite">
+      <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-brass-400 mx-auto mb-3" aria-hidden="true"></div>
       <p class="text-xs">Aggregating multi-gateway financial and academic data...</p>
     </div>
 
@@ -335,6 +369,9 @@ function formatMoney(amount) {
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/60">
+                  <tr v-if="Object.keys(dashboardStore.adminMetrics.revenue.by_method || {}).length === 0">
+                    <td colspan="4" class="px-4 py-8 text-center text-ink-500">No settled payments in this period.</td>
+                  </tr>
                   <tr
                     v-for="(methodData, method) in dashboardStore.adminMetrics.revenue.by_method"
                     :key="method"
@@ -410,6 +447,9 @@ function formatMoney(amount) {
           </div>
 
           <div class="adminlte-card-body space-y-4">
+            <p v-if="Object.keys(dashboardStore.adminMetrics.revenue.by_item_type || {}).length === 0" class="py-6 text-center text-xs text-ink-500">
+              No fulfilled orders in this period.
+            </p>
             <div
               v-for="(itemData, type) in dashboardStore.adminMetrics.revenue.by_item_type"
               :key="type"

@@ -107,7 +107,7 @@ describe('Phase 8 & 9: Multi-Role Dashboards & CMS Engine Views Testing', () => 
       expect(wrapper.text()).toContain('Director Waweru')
       expect(wrapper.text()).toContain('Institutional Intelligence')
       expect(wrapper.text()).toContain('Metrics Filtering & Analytics Window')
-      expect(wrapper.text()).toContain('KES 12,500,000')
+      expect(wrapper.text()).toContain('KES 125,000.00')
 
       // Trigger CSV export
       await wrapper.vm.handleExportCsv()
@@ -168,8 +168,8 @@ describe('Phase 8 & 9: Multi-Role Dashboards & CMS Engine Views Testing', () => 
 
       expect(wrapper.text()).toContain('Financial Ledger: Bursar Mary')
       expect(wrapper.text()).toContain('Finance Directorate · Ledger & Cash Operations')
-      expect(wrapper.text()).toContain('KES 9,500,000')
-      expect(wrapper.text()).toContain('KES 1,200,000')
+      expect(wrapper.text()).toContain('KES 95,000.00')
+      expect(wrapper.text()).toContain('KES 12,000.00')
 
       // Export CSV
       await wrapper.vm.handleExportCsv()

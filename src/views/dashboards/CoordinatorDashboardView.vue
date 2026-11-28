@@ -30,7 +30,7 @@ function formatDate(d) {
 </script>
 
 <template>
-  <div class="space-y-8">
+  <div class="dashboard-light space-y-8">
     <!-- Header Hero Banner -->
     <div class="glass p-6 sm:p-8 border-brass-400/20 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
@@ -57,8 +57,8 @@ function formatDate(d) {
     </div>
 
     <!-- Loading State -->
-    <div v-if="dashboardStore.loading" class="py-16 text-center text-ink-400">
-      <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-400 mx-auto mb-3"></div>
+    <div v-if="dashboardStore.loading" class="py-16 text-center text-ink-400" role="status" aria-live="polite">
+      <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-400 mx-auto mb-3" aria-hidden="true"></div>
       Loading event capacity registries and attendee rosters...
     </div>
 

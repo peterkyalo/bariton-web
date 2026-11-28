@@ -702,15 +702,35 @@
   .dashboard-light .skeleton {
     background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%) !important;
   }
+
+  /* Legible secondary copy without breaking the black-text requirement. */
+  .dashboard-light .dashboard-muted {
+    opacity: 0.68 !important;
+  }
+
+  /* Consistent, visible keyboard focus across every light workspace. */
+  .dashboard-light :focus-visible {
+    outline: 2px solid var(--brand-primary) !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Long tables stay usable on narrow viewports. */
+  .dashboard-light .dashboard-table-scroll {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dashboard-light .dashboard-table-scroll table {
+    min-width: 40rem;
+  }
 }
 
 /* ---------------------------------------------------------------
-   Public landing page: warm ivory canvas, midnight navy, brass accent.
-   Scoped to .landing-page so the dashboards and the rest of the public
-   site keep their established typography and colours.
+   Public website shell: warm ivory canvas, midnight navy, brass accent.
+   Applied by GuestLayout so every public page shares one modern visual
+   system; dashboards stay scoped to .dashboard-light.
 ---------------------------------------------------------------- */
 @layer landing-page {
-  .landing-page {
+  .public-shell {
     --landing-night: #0a1224;
     --landing-night-soft: #16223d;
     --landing-ink: #172033;
@@ -732,15 +752,15 @@
     line-height: 1.6;
   }
 
-  .landing-page,
-  .landing-page * {
+  .public-shell,
+  .public-shell * {
     font-family: var(--landing-font-ui);
   }
 
-  .landing-page h1,
-  .landing-page h2,
-  .landing-page h3,
-  .landing-page h4 {
+  .public-shell h1,
+  .public-shell h2,
+  .public-shell h3,
+  .public-shell h4 {
     font-family: var(--landing-font-display);
     font-weight: 600;
     letter-spacing: -0.022em;
@@ -748,24 +768,93 @@
     color: var(--landing-ink);
   }
 
-  .landing-page .landing-text-on-dark {
+  .public-shell .landing-text-on-dark {
     color: #ffffff;
   }
 
-  .landing-page button,
-  .landing-page input,
-  .landing-page select,
-  .landing-page textarea {
+  .public-shell .landing-text-on-dark :is(h1, h2, h3, h4) {
+    color: #ffffff;
+  }
+
+  .public-shell button,
+  .public-shell input,
+  .public-shell select,
+  .public-shell textarea {
     font-family: var(--landing-font-ui);
   }
 
-  .landing-page ::selection {
+  .public-shell ::selection {
     background: color-mix(in srgb, var(--landing-brass) 35%, transparent);
     color: var(--landing-ink);
   }
 
   /* Section rhythm and shared components */
-  .landing-page .landing-hero {
+  .public-shell .landing-container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  .public-shell .landing-section {
+    padding-block: 4.5rem;
+  }
+
+  .public-shell .landing-panel {
+    background: var(--landing-surface);
+    border: 1px solid var(--landing-line);
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 32px -24px rgb(10 18 36 / 0.45);
+  }
+
+  .public-shell .landing-muted {
+    color: var(--landing-muted);
+  }
+
+  .public-shell .landing-input {
+    background: #ffffff;
+    border: 1px solid var(--landing-line);
+    border-radius: 0.75rem;
+    color: var(--landing-ink);
+  }
+
+  .public-shell .landing-input::placeholder {
+    color: #8b94a6;
+  }
+
+  .public-shell .landing-input:focus-visible {
+    outline: 2px solid var(--landing-brass);
+    outline-offset: 2px;
+  }
+
+  .public-shell .landing-header-surface {
+    background: color-mix(in srgb, var(--landing-canvas) 94%, transparent);
+    border-color: color-mix(in srgb, var(--landing-brass) 18%, transparent);
+  }
+
+  .public-shell .landing-site-footer {
+    background: var(--landing-night);
+    background-image: radial-gradient(900px 480px at 82% 0%, color-mix(in srgb, var(--landing-brass) 14%, transparent), transparent 65%);
+    border-color: color-mix(in srgb, var(--landing-brass) 22%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    .public-shell .landing-container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .public-shell .landing-container {
+      padding-inline: 2rem;
+    }
+
+    .public-shell .landing-section {
+      padding-block: 6rem;
+    }
+  }
+
+  .public-shell .landing-hero {
     background-color: var(--landing-night);
     background-image:
       radial-gradient(900px 480px at 82% 18%, color-mix(in srgb, var(--landing-brass) 16%, transparent), transparent 65%),
@@ -773,11 +862,11 @@
       linear-gradient(135deg, var(--landing-night) 0%, var(--landing-night-soft) 100%);
   }
 
-  .landing-page .landing-hero-overlay {
+  .public-shell .landing-hero-overlay {
     background: linear-gradient(90deg, rgb(10 18 36 / 0.94) 0%, rgb(10 18 36 / 0.76) 55%, rgb(10 18 36 / 0.48) 100%);
   }
 
-  .landing-page .landing-eyebrow {
+  .public-shell .landing-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -793,13 +882,13 @@
     text-transform: uppercase;
   }
 
-  .landing-page .landing-eyebrow-on-dark {
+  .public-shell .landing-eyebrow-on-dark {
     border-color: rgb(255 255 255 / 0.24);
     background: rgb(255 255 255 / 0.08);
     color: color-mix(in srgb, var(--landing-brass) 62%, white);
   }
 
-  .landing-page .landing-section-title {
+  .public-shell .landing-section-title {
     font-family: var(--landing-font-display);
     font-size: clamp(1.9rem, 3.4vw, 2.7rem);
     font-weight: 600;
@@ -808,31 +897,31 @@
     color: var(--landing-ink);
   }
 
-  .landing-page .landing-lede {
+  .public-shell .landing-lede {
     color: var(--landing-muted);
     line-height: 1.75;
   }
 
-  .landing-page .landing-card {
+  .public-shell .landing-card {
     background: var(--landing-surface);
     border: 1px solid var(--landing-line);
     box-shadow: 0 12px 32px -24px rgb(10 18 36 / 0.45);
     transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
   }
 
-  .landing-page .landing-card:hover {
+  .public-shell .landing-card:hover {
     transform: translateY(-4px);
     border-color: color-mix(in srgb, var(--landing-brass) 45%, var(--landing-line));
     box-shadow: 0 20px 44px -26px rgb(10 18 36 / 0.55);
   }
 
-  .landing-page .landing-icon-tile {
+  .public-shell .landing-icon-tile {
     background: var(--landing-brass-wash);
     color: var(--landing-brass-dark);
     border: 1px solid color-mix(in srgb, var(--landing-brass) 22%, transparent);
   }
 
-  .landing-page .landing-btn-primary {
+  .public-shell .landing-btn-primary {
     background: linear-gradient(135deg, color-mix(in srgb, var(--landing-brass) 92%, white), var(--landing-brass));
     color: #1b1408;
     font-weight: 700;
@@ -841,13 +930,13 @@
     transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
   }
 
-  .landing-page .landing-btn-primary:hover {
+  .public-shell .landing-btn-primary:hover {
     filter: brightness(1.05);
     transform: translateY(-2px);
     box-shadow: 0 16px 32px -12px color-mix(in srgb, var(--landing-brass) 75%, transparent);
   }
 
-  .landing-page .landing-btn-ghost {
+  .public-shell .landing-btn-ghost {
     border: 1px solid rgb(255 255 255 / 0.3);
     background: rgb(255 255 255 / 0.07);
     color: #ffffff;
@@ -856,25 +945,43 @@
     transition: background-color 200ms ease, transform 200ms ease;
   }
 
-  .landing-page .landing-btn-ghost:hover {
+  .public-shell .landing-btn-ghost:hover {
     background: rgb(255 255 255 / 0.16);
     transform: translateY(-2px);
   }
 
-  .landing-page .landing-hero-dot {
+  .public-shell .landing-btn-outline {
+    border: 1px solid var(--landing-line);
+    background: #ffffff;
+    color: var(--landing-ink);
+    font-weight: 600;
+    border-radius: 9999px;
+    transition: background-color 200ms ease, transform 200ms ease;
+  }
+
+  .public-shell .landing-btn-outline:hover {
+    background: var(--landing-brass-wash);
+    transform: translateY(-2px);
+  }
+
+  .public-shell .landing-breadcrumb-current {
+    color: color-mix(in srgb, var(--landing-brass) 72%, var(--landing-ink));
+  }
+
+  .public-shell .landing-hero-dot {
     background: rgb(255 255 255 / 0.42);
     transition: width 250ms ease, background-color 250ms ease;
   }
 
-  .landing-page .landing-hero-dot-active {
+  .public-shell .landing-hero-dot-active {
     background: var(--landing-brass);
   }
 
-  .landing-page .landing-photo-overlay {
+  .public-shell .landing-photo-overlay {
     background: linear-gradient(0deg, rgb(10 18 36 / 0.82) 0%, rgb(10 18 36 / 0.18) 55%, transparent 100%);
   }
 
-  .landing-page .landing-category-overlay {
+  .public-shell .landing-category-overlay {
     background: linear-gradient(0deg, rgb(10 18 36 / 0.92) 0%, rgb(10 18 36 / 0.42) 52%, transparent 100%);
   }
 }
