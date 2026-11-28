@@ -285,10 +285,10 @@ function getCourseLevelLabel(course) {
 
 function getLevelBadgeClass(course) {
   const lvl = getCourseLevelLabel(course).toLowerCase()
-  if (lvl === 'beginner') return 'bg-emerald-500 text-white'
-  if (lvl === 'intermediate') return 'bg-amber-500 text-slate-950 font-bold'
-  if (lvl === 'advanced') return 'bg-indigo-600 text-white'
-  return 'bg-slate-900 text-white'
+  if (lvl === 'beginner') return 'catalog-level-badge is-beginner'
+  if (lvl === 'intermediate') return 'catalog-level-badge is-intermediate'
+  if (lvl === 'advanced') return 'catalog-level-badge is-advanced'
+  return 'catalog-level-badge'
 }
 
 function setLevel(lvl) {

@@ -30,6 +30,20 @@ describe('Shared card and button system', () => {
     expect(css).toContain('.dashboard-light .adminlte-card-title svg')
   })
 
+  it('rounds dashboard hero and page-heading corners without changing their readable surfaces', () => {
+    expect(css).toMatch(/\.dashboard-light \.dashboard-hero \{[^}]*border-radius: 1\.5rem !important;/)
+    expect(css).toMatch(/\.dashboard-light \.dashboard-page-heading \{[^}]*border-radius: 1\.5rem !important;/)
+    expect(css).toContain('.dashboard-light .dashboard-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;')
+    expect(css).toContain('.dashboard-light .dashboard-page-heading::before')
+  })
+
+  it('keeps course level and preview islands readable on dark catalog imagery', () => {
+    expect(css).toContain('.catalog-page.catalog-page.catalog-page .catalog-badge.catalog-level-badge {')
+    expect(css).toContain('.catalog-page.catalog-page.catalog-page .catalog-badge.catalog-level-badge.is-beginner {')
+    expect(css).toContain('.catalog-page.catalog-page.catalog-page .catalog-preview-surface.catalog-preview-surface,')
+    expect(css).toContain('.dashboard-light .catalog-preview-surface.catalog-preview-surface')
+  })
+
   it('enhances the logged-in account chip and shared dashboard details', () => {
     expect(css).toContain('.dashboard-light .dashboard-user-chip')
     expect(css).toContain('.dashboard-light .dashboard-user-presence')

@@ -679,11 +679,11 @@
           ></iframe>
         </div>
 
-        <div v-else-if="previewLesson.type === 'richtext' || previewLesson.type === 'text'" class="max-h-96 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900/90 p-6">
+        <div v-else-if="previewLesson.type === 'richtext' || previewLesson.type === 'text'" class="catalog-preview-surface max-h-96 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900/90 p-6">
           <div class="prose prose-invert rich-text-content max-w-none overflow-x-auto text-sm" v-html="renderRichText(previewLesson.content, { dark: true })"></div>
         </div>
 
-        <div v-else-if="previewLesson.type === 'audio'" class="space-y-4 rounded-xl border border-brass-500/30 bg-slate-900/90 p-6 text-center">
+        <div v-else-if="previewLesson.type === 'audio'" class="catalog-preview-surface space-y-4 rounded-xl border border-brass-500/30 bg-slate-900/90 p-6 text-center">
           <p class="text-xs font-medium text-brass-300">Free Audio Masterclass Preview</p>
           <audio :src="resolveMediaUrl(previewLesson.stream_url)" controls class="w-full"></audio>
         </div>
@@ -897,9 +897,10 @@ const isFullyEnrolled = computed(() => {
 });
 
 function levelBadgeClass(level) {
-  if (level === 'beginner') return 'bg-emerald-100 text-emerald-800 border border-emerald-300';
-  if (level === 'intermediate') return 'bg-amber-100 text-amber-800 border border-amber-300';
-  return 'bg-purple-100 text-purple-800 border border-purple-300';
+  if (level === 'beginner') return 'catalog-badge catalog-level-badge is-beginner';
+  if (level === 'intermediate') return 'catalog-badge catalog-level-badge is-intermediate';
+  if (level === 'advanced') return 'catalog-badge catalog-level-badge is-advanced';
+  return 'catalog-badge catalog-level-badge';
 }
 
 function typeIconClass(type) {

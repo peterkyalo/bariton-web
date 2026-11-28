@@ -94,6 +94,21 @@ const exchangeRateUsed = computed(() => {
   return order.value?.pricing?.exchange_rate_used ?? order.value?.exchange_rate_usd ?? 130
 })
 
+const paymentMethodLabels = {
+  mpesa: 'M-Pesa',
+  card: 'Card',
+  paypal: 'PayPal',
+  cash: 'School Cash',
+}
+
+const selectedMethodLabel = computed(() => paymentMethodLabels[activeMethod.value] || 'Payment method')
+
+const primaryActionLabel = computed(() => {
+  if (activeMethod.value === 'cash') return 'Confirm In-Person Order'
+  if (activeMethod.value === 'paypal') return `Pay $${totalUsdFormatted.value} USD via PayPal`
+  return `Pay KES ${totalKesFormatted.value} with ${selectedMethodLabel.value}`
+})
+
 function startExpiryTimer() {
   if (!order.value?.expires_at) return
   const expiryTime = new Date(order.value.expires_at).getTime()
@@ -234,16 +249,19 @@ function handleGoToCourse() {
   router.push({ name: 'student.courses' })
 }
 
-function handlePrimaryOrderAction() {
+async function handlePrimaryOrderAction() {
+  if (!validateTerms()) return
+
   if (activeMethod.value === 'mpesa') {
-    handleMpesaPay()
-  } else if (activeMethod.value === 'card') {
-    handleCardPay()
-  } else if (activeMethod.value === 'paypal') {
-    handlePaypalInitiate()
-  } else if (activeMethod.value === 'cash') {
-    router.push({ name: 'student.orders' })
+    return handleMpesaPay()
   }
+  if (activeMethod.value === 'card') {
+    return handleCardPay()
+  }
+  if (activeMethod.value === 'paypal') {
+    return handlePaypalInitiate()
+  }
+  return router.push({ name: 'student.orders' })
 }
 </script>
 
@@ -261,8 +279,11 @@ function handlePrimaryOrderAction() {
             <span class="text-slate-800 font-semibold">Payment</span>
           </nav>
           <h1 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 tracking-tight">
-            Select Payment Option
+            Review &amp; Complete Payment
           </h1>
+          <p class="mt-1 text-xs text-slate-500">
+            Choose a payment method, then confirm the amount in the order summary.
+          </p>
         </div>
 
         <div v-if="order && order.status === 'pending'" class="flex items-center gap-2 text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
@@ -401,14 +422,9 @@ function handlePrimaryOrderAction() {
                     {{ ordersStore.error }}
                   </div>
 
-                  <button
-                    @click="handleMpesaPay"
-                    :disabled="ordersStore.loading"
-                    class="py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                  >
-                    <span v-if="ordersStore.loading">Initiating...</span>
-                    <span v-else>Pay KES {{ totalKesFormatted }} via M-Pesa</span>
-                  </button>
+                  <p class="text-[11px] text-slate-500">
+                    You'll confirm the KES charge in the order summary after entering your number.
+                  </p>
                 </div>
               </div>
             </div>
@@ -533,14 +549,9 @@ function handlePrimaryOrderAction() {
                   <span>Verifying 3D Secure with bank...</span>
                 </div>
 
-                <button
-                  @click="handleCardPay"
-                  :disabled="ordersStore.loading || is3dSecureVerifying"
-                  class="py-2 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  <span v-if="ordersStore.loading || is3dSecureVerifying">Authorizing...</span>
-                  <span v-else>Pay KES {{ totalKesFormatted }} with Card</span>
-                </button>
+                <p class="text-[11px] text-slate-500">
+                  Your card is charged in KES after you confirm the total in the order summary.
+                </p>
               </div>
             </div>
 
@@ -606,13 +617,9 @@ function handlePrimaryOrderAction() {
                   </div>
                 </div>
 
-                <button
-                  @click="handlePaypalInitiate"
-                  :disabled="ordersStore.loading"
-                  class="py-2 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  <span>Pay ${{ totalUsdFormatted }} USD via PayPal</span>
-                </button>
+                <p class="text-[11px] text-slate-500">
+                  PayPal is charged in USD at the rate shown above when you confirm below.
+                </p>
               </div>
             </div>
 
@@ -663,10 +670,16 @@ function handlePrimaryOrderAction() {
 
         <!-- RIGHT: Order Summary Card (Bootdey Spec col-lg-3 card position-sticky) -->
         <div class="lg:col-span-4 sticky top-6">
-          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
-            <h6 class="text-sm font-serif font-bold text-slate-900 border-b border-slate-100 pb-2.5">
-              Order Summary
-            </h6>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h6 class="text-sm font-serif font-bold text-slate-900">Order Summary</h6>
+                <p class="mt-0.5 text-[11px] text-slate-500">Review the total before you confirm.</p>
+              </div>
+              <span class="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                {{ selectedMethodLabel }}
+              </span>
+            </div>
 
             <!-- Items -->
             <div class="space-y-2 pb-2 border-b border-slate-100">
@@ -707,16 +720,15 @@ function handlePrimaryOrderAction() {
               </div>
             </div>
 
-            <hr class="border-slate-100 my-2" />
-
-            <!-- TOTAL -->
-            <div class="flex justify-between items-baseline mb-2 text-xs">
-              <span class="font-bold text-slate-700 uppercase tracking-wider text-[11px]">TOTAL</span>
-              <div class="text-right">
-                <span class="text-lg font-serif font-bold text-slate-950 block leading-tight">
+            <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5" data-testid="checkout-total">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                Amount to pay
+              </span>
+              <div class="mt-1 flex items-baseline justify-between gap-3">
+                <span class="text-xl font-serif font-bold text-slate-950 leading-tight">
                   KES {{ totalKesFormatted }}
                 </span>
-                <span class="text-[10px] text-amber-700 font-semibold block">
+                <span class="text-[11px] font-semibold text-amber-700">
                   ${{ totalUsdFormatted }} USD
                 </span>
               </div>
@@ -749,19 +761,21 @@ function handlePrimaryOrderAction() {
               </div>
             </div>
 
-            <p v-if="termsError" class="text-[11px] text-rose-600 font-semibold">{{ termsError }}</p>
+            <p v-if="termsError" role="alert" class="text-[11px] text-rose-600 font-semibold">{{ termsError }}</p>
 
-            <!-- Primary Order Button -->
+            <!-- One primary action for every payment method -->
             <button
+              data-testid="checkout-primary-action"
               @click="handlePrimaryOrderAction"
               :disabled="ordersStore.loading || is3dSecureVerifying"
-              class="w-full py-2.5 px-4 rounded-lg font-bold text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              class="w-full rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span v-if="ordersStore.loading || is3dSecureVerifying">Processing...</span>
-              <span v-else>
-                {{ activeMethod === 'cash' ? 'Confirm In-Person Order' : `Place order • KES ${totalKesFormatted}` }}
-              </span>
+              <span v-else>{{ primaryActionLabel }}</span>
             </button>
+            <p class="text-center text-[10px] text-slate-500">
+              {{ activeMethod === 'cash' ? 'No online charge — pay at the bursar office.' : 'Secure checkout • Your enrollment activates on confirmation.' }}
+            </p>
           </div>
         </div>
       </div>
