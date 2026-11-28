@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
@@ -9,7 +9,6 @@ const ui = useUiStore()
 const route = useRoute()
 const router = useRouter()
 
-const sidebarFilter = ref('')
 const userMenuOpen = ref(false)
 const sidebarCollapsed = ref(false)
 
@@ -73,17 +72,6 @@ function getMenuIcon(iconName) {
   }
 }
 
-// Filtered navigation menu
-const filteredMenu = computed(() => {
-  if (!sidebarFilter.value.trim()) return auth.menu
-  const q = sidebarFilter.value.toLowerCase()
-  return auth.menu
-    .map(section => ({
-      ...section,
-      items: section.items.filter(item => item.label.toLowerCase().includes(q))
-    }))
-    .filter(section => section.items.length > 0)
-})
 </script>
 
 <template>
@@ -101,7 +89,7 @@ const filteredMenu = computed(() => {
     <!-- Left sidebar -->
     <aside
       id="dashboard-sidebar"
-      class="dashboard-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-all duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+      class="dashboard-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-all duration-300 lg:static lg:translate-x-0"
       :class="[ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full', { 'is-collapsed': sidebarCollapsed }]"
     >
       <div class="dashboard-sidebar-header flex h-16 shrink-0 items-center justify-between border-b px-4">
@@ -139,23 +127,9 @@ const filteredMenu = computed(() => {
         </div>
       </div>
 
-      <!-- Menu search -->
-      <div class="dashboard-sidebar-label border-b px-3 pb-3">
-        <div class="relative">
-          <input
-            v-model="sidebarFilter"
-            type="text"
-            aria-label="Search menu"
-            placeholder="Search menu..."
-            class="dashboard-input pr-9"
-          />
-          <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs opacity-55" aria-hidden="true">⌕</span>
-        </div>
-      </div>
-
       <!-- Navigation -->
-      <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Staff menu">
-        <div v-for="section in filteredMenu" :key="section.title" class="space-y-1">
+      <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 lg:overflow-visible" aria-label="Staff menu">
+        <div v-for="section in auth.menu" :key="section.title" class="space-y-1">
           <div class="dashboard-section-label px-3">{{ section.title }}</div>
           <RouterLink
             v-for="item in section.items"
@@ -174,7 +148,6 @@ const filteredMenu = computed(() => {
             <span class="truncate">{{ item.label }}</span>
           </RouterLink>
         </div>
-        <p v-if="!filteredMenu.length" class="dashboard-state px-3 py-6 text-xs">No menu items match “{{ sidebarFilter }}”.</p>
       </nav>
 
       <div class="dashboard-sidebar-footer flex shrink-0 items-center justify-between gap-2 border-t p-3">

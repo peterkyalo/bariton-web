@@ -1,7 +1,7 @@
 # Bariton Web Frontend State & Architecture
 
 **Current Phase Completed**: Phase 9 (CMS engine, public website templates, and light workspaces for all role dashboards).  
-**Platform Status**: All 9 Phases Complete. 135 Vitest tests pass across 25 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
+**Platform Status**: All 9 Phases Complete. 136 Vitest tests pass across 25 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
 **Last Updated**: November 2026
 
 ---
@@ -84,13 +84,13 @@
 ## 3. Automated Tests & Build Verification
 - **Test Runner**: Vitest 5.x (Frontend) & Pest PHP 3.x (Backend)
 - **Frontend Test Files**: 25 passed (25)
-- **Frontend Unit & Component Tests**: 135 passed (135), including dedicated view test suites for:
+- **Frontend Unit & Component Tests**: 136 passed (136), including dedicated view test suites for:
   - Finance Operations (`FinanceCashEntryView.vue`, `FinancePaymentsView.vue`, `FinanceRefundsView.vue`)
   - Academic Assessment & Credentials (`CertificateVerificationView.vue`, `StudentCertificatesView.vue`, `InstructorGradingQueueView.vue`, `StudentAssignmentView.vue`)
   - Physical Bootcamps & Workshops (`EventsCatalogView.vue`, `StudentEventBookingsView.vue`, `CoordinatorEventAttendeesView.vue`)
   - One-on-One Tutoring & Shifts (`TutoringPackagesView.vue`, `StudentTutoringView.vue`, `InstructorTutoringScheduleView.vue`)
   - Multi-Role Dashboards & CMS Engine (`AdminDashboardView.vue`, `FinanceDashboardView.vue`, `ContactView.vue`, `CmsPagesListView.vue`)
-  - Dashboard Shells & Accessibility (`dashboard_shells.test.js`) — semantic shell classes, collapsible sidebar, Escape dismissal, nested-route active states
+  - Dashboard Shells & Accessibility (`dashboard_shells.test.js`) — semantic shell classes, collapsible sidebar, Escape dismissal, nested-route active states, document-flow sidebars without menu search
   - Light Dashboard Theme & Error States (`dashboard_theme_and_errors.test.js`)
   - Public Landing Theme & Accessibility (`landing_page.test.js`)
   - Modernized Public Pages (`public_pages.test.js`) — footer contact actions, labelled contact fields, CMS slug changes, verification failures

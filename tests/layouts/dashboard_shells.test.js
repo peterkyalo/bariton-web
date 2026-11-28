@@ -96,4 +96,19 @@ describe('Dashboard shells', () => {
     expect(activeLinks.some((link) => link.text().includes('Grading Studio'))).toBe(true)
     expect(activeLinks.every((link) => link.attributes('aria-current') === 'page')).toBe(true)
   })
+
+  it('uses document-flow sidebars without a staff menu search', () => {
+    const staff = mountShell(StaffLayout)
+    const student = mountShell(StudentLayout)
+
+    expect(staff.find('[aria-label="Search menu"]').exists()).toBe(false)
+
+    for (const wrapper of [staff, student]) {
+      const sidebar = wrapper.find('#dashboard-sidebar')
+      expect(sidebar.classes()).toContain('lg:static')
+      expect(sidebar.classes()).not.toContain('lg:sticky')
+      expect(sidebar.classes()).not.toContain('lg:h-screen')
+      expect(wrapper.find('nav[aria-label]').classes()).toContain('lg:overflow-visible')
+    }
+  })
 })

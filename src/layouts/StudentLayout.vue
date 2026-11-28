@@ -90,7 +90,7 @@ async function handleResendVerification() {
     <!-- Left sidebar -->
     <aside
       id="dashboard-sidebar"
-      class="dashboard-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-all duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+      class="dashboard-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-all duration-300 lg:static lg:translate-x-0"
       :class="[ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full', { 'is-collapsed': sidebarCollapsed }]"
     >
       <div class="dashboard-sidebar-header flex h-16 shrink-0 items-center justify-between border-b px-4">
@@ -123,7 +123,7 @@ async function handleResendVerification() {
       </div>
 
       <!-- Navigation -->
-      <nav class="flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Student menu">
+      <nav class="flex-1 space-y-5 overflow-y-auto px-3 pb-4 lg:overflow-visible" aria-label="Student menu">
         <div v-for="section in menu" :key="section.title" class="space-y-1">
           <div class="dashboard-section-label px-3">{{ section.title }}</div>
           <RouterLink
