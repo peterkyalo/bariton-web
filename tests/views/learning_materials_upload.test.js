@@ -212,7 +212,7 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
 
     it('opens the signed PDF URL directly without a cross-origin fetch', async () => {
       const fetchSpy = vi.spyOn(globalThis, 'fetch')
-      const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+      const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
       const src = 'https://api.test/media/lessons/direct-pdf?expires=123&signature=abc'
 
       try {
@@ -234,11 +234,11 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
         expect(downloadButton.attributes('data-download-src')).toBe(`${src}&download=1`)
 
         await downloadButton.trigger('click')
-        expect(clickSpy).toHaveBeenCalled()
+        expect(openSpy).toHaveBeenCalledWith(`${src}&download=1`, '_blank', 'noopener,noreferrer')
         expect(fetchSpy).not.toHaveBeenCalled()
       } finally {
         fetchSpy.mockRestore()
-        clickSpy.mockRestore()
+        openSpy.mockRestore()
       }
     })
   })

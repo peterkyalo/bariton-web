@@ -55,13 +55,7 @@ function openInNewTab() {
 
 function downloadPdf() {
   if (!downloadSrc.value) return
-
-  const link = document.createElement('a')
-  link.href = downloadSrc.value
-  link.rel = 'noopener'
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
+  window.open(downloadSrc.value, '_blank', 'noopener,noreferrer')
 }
 </script>
 
@@ -193,7 +187,7 @@ function downloadPdf() {
         v-if="isOpen"
         :class="['text-[11px]', dark ? 'text-slate-400' : 'text-slate-500']"
       >
-        Use the viewer toolbar below to navigate pages, zoom, and search the PDF.
+        Use the viewer toolbar to navigate pages, zoom, and search. If it does not appear, use Open in New Tab.
       </p>
     </div>
 
