@@ -23,6 +23,7 @@ const mockOrder = {
       item_type: 'course_bundle',
       title: 'Conservatory Piano Foundations',
       price_kes: 2100000,
+      meta: { course_id: 12, enrollment_uuid: 'enrollment-1' },
     },
   ],
   total_kes: 2100000,
@@ -37,7 +38,7 @@ const paidOrder = {
   status: 'paid',
   payment_method: 'stripe',
   paid_at: '2026-11-28T10:30:00Z',
-  receipt: { receipt_number: 'BMAS-RCT-000013' },
+  receipt: { uuid: 'receipt-1', receipt_number: 'BMAS-RCT-000013' },
 }
 
 describe('Checkout payment flow', () => {
@@ -142,5 +143,30 @@ describe('Checkout payment flow', () => {
     expect(pageText).not.toContain('Choose a payment method')
     expect(wrapper.get('[data-testid="paid-start-learning"]').text()).toBe('Start Learning')
     expect(wrapper.get('[data-testid="paid-download-receipt"]').text()).toBe('Download PDF Receipt')
+  })
+
+  it('opens the purchased enrollment player from Start Learning', async () => {
+    fetchedOrder = paidOrder
+
+    const wrapper = await mountCheckout()
+    await wrapper.get('[data-testid="paid-start-learning"]').trigger('click')
+
+    expect(routerPush).toHaveBeenCalledWith({
+      name: 'student.player',
+      params: { uuid: 'enrollment-1' },
+    })
+  })
+
+  it('downloads the receipt PDF from the confirmation panel', async () => {
+    fetchedOrder = paidOrder
+    const ordersStore = useOrdersStore()
+    const downloadSpy = vi.spyOn(ordersStore, 'downloadReceiptPdf').mockResolvedValue()
+
+    const wrapper = await mountCheckout()
+    await wrapper.get('[data-testid="paid-download-receipt"]').trigger('click')
+    await flushPromises()
+
+    expect(downloadSpy).toHaveBeenCalledWith('receipt-1', 'BMAS-RCT-000013')
+    expect(wrapper.text()).not.toContain('We could not download the receipt PDF')
   })
 })

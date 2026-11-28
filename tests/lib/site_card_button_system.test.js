@@ -37,6 +37,12 @@ describe('Shared card and button system', () => {
     expect(css).toContain('.dashboard-light .dashboard-page-heading::before')
   })
 
+  it('neutralises every navy surface used by enrolled curriculum pills', () => {
+    expect(css).toContain('[class~="bg-navy-950/70"]')
+    expect(css).toContain('[class~="bg-navy-950/30"]')
+    expect(css).toContain('[class~="bg-navy-950/60"]')
+  })
+
   it('keeps course level and preview islands readable on dark catalog imagery', () => {
     expect(css).toContain('.catalog-page.catalog-page.catalog-page .catalog-badge.catalog-level-badge {')
     expect(css).toContain('.catalog-page.catalog-page.catalog-page .catalog-badge.catalog-level-badge.is-beginner {')

@@ -1,7 +1,7 @@
 # Bariton Web Frontend State & Architecture
 
 **Current Phase Completed**: Phase 9 (CMS engine, public website templates, and light workspaces for all role dashboards).  
-**Platform Status**: All 9 Phases Complete. 157 Vitest tests pass across 27 suites and 94 Pest backend tests pass across 785 assertions; production build succeeds.
+**Platform Status**: All 9 Phases Complete. 162 Vitest tests pass across 28 suites and 96 Pest backend tests pass across 795 assertions; production build succeeds.
 **Last Updated**: November 2026
 
 ---
@@ -83,8 +83,8 @@
 
 ## 3. Automated Tests & Build Verification
 - **Test Runner**: Vitest 5.x (Frontend) & Pest PHP 3.x (Backend)
-- **Frontend Test Files**: 27 passed (27)
-- **Frontend Unit & Component Tests**: 157 passed (157), including dedicated view test suites for:
+- **Frontend Test Files**: 28 passed (28)
+- **Frontend Unit & Component Tests**: 162 passed (162), including dedicated view test suites for:
   - Finance Operations (`FinanceCashEntryView.vue`, `FinancePaymentsView.vue`, `FinanceRefundsView.vue`)
   - Academic Assessment & Credentials (`CertificateVerificationView.vue`, `StudentCertificatesView.vue`, `InstructorGradingQueueView.vue`, `StudentAssignmentView.vue`)
   - Physical Bootcamps & Workshops (`EventsCatalogView.vue`, `StudentEventBookingsView.vue`, `CoordinatorEventAttendeesView.vue`) — hero contrast, fully clickable bootcamp cards, booking roster
@@ -93,7 +93,7 @@
   - Dashboard Shells & Accessibility (`dashboard_shells.test.js`) — semantic shell classes, collapsible sidebar, Escape dismissal, nested-route active states, fixed independently scrolling sidebar without menu search, aligned account-menu rows, AdminLTE-style hide-on-scroll top bar, no redundant student portal branding, enhanced logged-in account chip, permission-aware notification bell
   - Light Dashboard Theme & Error States (`dashboard_theme_and_errors.test.js`) — public access-restricted card, dashboard error retry states
   - Public Landing Theme & Accessibility (`landing_page.test.js`) — readable dark hero cards, fully clickable featured course cards, carousel controls
-  - Shared Card & Button System (`site_card_button_system.test.js`) — pointer/hover affordance, light student event cards, status text contrast, no hover washes at rest, notification bell and preference-card styling, rounded dashboard hero corners, readable course level/preview surfaces
+  - Shared Card & Button System (`site_card_button_system.test.js`) — pointer/hover affordance, light student event cards, status text contrast, no hover washes at rest, notification bell and preference-card styling, rounded dashboard hero corners, readable course level/preview surfaces, neutralised navy enrolled-module pills
   - Checkout Flow (`checkout_flow.test.js`) — one amount-aware summary CTA, M-Pesa initiation from that CTA, cash terms validation and routing, PayPal USD charge label, paid-order confirmation panel
    - Modernized Public Pages (`public_pages.test.js`) — footer contact actions, labelled contact fields, CMS slug changes, verification failures
   - Dashboard Data Contracts (`dashboard_data_contracts.test.js`) — minor-unit money, gateway/status fields, EAT date defaults, light coordinator shell

@@ -49,7 +49,7 @@
               :alt="enrollment.course?.title"
               class="w-full h-full object-cover"
             />
-            <div v-else class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 text-4xl">
+            <div v-else class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-500 text-4xl">
               🎼
             </div>
           </div>
