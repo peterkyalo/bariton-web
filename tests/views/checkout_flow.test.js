@@ -42,8 +42,10 @@ const paidOrder = {
 
 describe('Checkout payment flow', () => {
   let pinia
+  let fetchedOrder
 
   beforeEach(async () => {
+    fetchedOrder = mockOrder
     vi.clearAllMocks()
     pinia = createPinia()
     setActivePinia(pinia)
@@ -51,7 +53,7 @@ describe('Checkout payment flow', () => {
     useAuthStore().user = { id: 1, name: 'Test Student', email: 'student@bmas.test' }
     const ordersStore = useOrdersStore()
     vi.spyOn(ordersStore, 'fetchOrder').mockImplementation(async () => {
-      ordersStore.activeOrder = structuredClone(mockOrder)
+      ordersStore.activeOrder = structuredClone(fetchedOrder)
       return ordersStore.activeOrder
     })
 
@@ -126,8 +128,7 @@ describe('Checkout payment flow', () => {
   })
 
   it('replaces the payment form with a confirmation panel once the order is paid', async () => {
-    const ordersStore = useOrdersStore()
-    ordersStore.activeOrder = structuredClone(paidOrder)
+    fetchedOrder = paidOrder
 
     const wrapper = await mountCheckout()
     const pageText = wrapper.text()
