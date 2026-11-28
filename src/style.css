@@ -799,6 +799,30 @@ button:not(:disabled),
   .dashboard-light button:hover {
     background-color: #f3f4f6 !important;
   }
+
+  /* Lesson navigation stays prominent: navy at rest, brass on hover. */
+  .dashboard-light .lesson-nav-btn:not(:disabled) {
+    background-color: #16233f !important;
+    border-color: #16233f !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+  }
+  .dashboard-light .lesson-nav-btn:not(:disabled):hover {
+    background-color: #b45309 !important;
+    border-color: #b45309 !important;
+    color: #ffffff !important;
+  }
+  .dashboard-light .lesson-nav-btn:disabled {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #64748b !important;
+    cursor: not-allowed !important;
+  }
+  .dashboard-light .lesson-nav-btn:focus-visible {
+    outline: 2px solid #b45309 !important;
+    outline-offset: 2px !important;
+  }
+
   .dashboard-light input::placeholder,
   .dashboard-light textarea::placeholder {
     color: #6b7280 !important;

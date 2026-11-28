@@ -320,8 +320,9 @@
               type="button"
               data-testid="prev-lesson"
               :disabled="!prevAccessibleLesson"
+              :title="prevAccessibleLesson ? `Previous: ${prevAccessibleLesson.title}` : 'No previous lesson'"
               @click="goToAdjacentLesson(prevAccessibleLesson)"
-              class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-amber-400 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40"
+              class="lesson-nav-btn flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
             >
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -335,8 +336,9 @@
               type="button"
               data-testid="next-lesson"
               :disabled="!nextAccessibleLesson"
+              :title="nextAccessibleLesson ? `Next: ${nextAccessibleLesson.title}` : 'No next lesson'"
               @click="goToAdjacentLesson(nextAccessibleLesson)"
-              class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-amber-400 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40"
+              class="lesson-nav-btn flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span class="truncate">
                 {{ nextAccessibleLesson ? `Next: ${nextAccessibleLesson.title}` : 'Next Lesson' }}

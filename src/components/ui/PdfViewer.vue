@@ -374,7 +374,14 @@ async function loadPdfDocument() {
     if (currentLoadGen !== loadGeneration) return
     pdfError.value = err?.message || 'Unable to load PDF document.'
     loadingPdf.value = false
+    // The browser's native viewer is the most reliable fallback when PDF.js cannot parse a file.
+    useFallbackIframe.value = true
   }
+}
+
+function openInNewTab() {
+  if (!props.src) return
+  window.open(props.src, '_blank', 'noopener,noreferrer')
 }
 
 function triggerReRenderAtNewZoom() {
@@ -497,7 +504,12 @@ onBeforeUnmount(() => {
       <!-- Top Row: File Title + Primary Actions -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-1">
-          <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold uppercase text-[10px] shrink-0 border border-sky-500/30">
+          <span
+            :class="[
+              'px-2 py-0.5 rounded font-bold uppercase text-[10px] shrink-0 border',
+              dark ? 'bg-sky-500/20 text-sky-400 border-sky-500/30' : 'bg-sky-50 text-sky-700 border-sky-200',
+            ]"
+          >
             PDF
           </span>
           <span class="text-xs font-semibold truncate" :title="title">
