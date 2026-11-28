@@ -520,7 +520,10 @@ onBeforeUnmount(() => {
           </span>
           <span
             v-if="pageCount > 0"
-            class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0"
+            :class="[
+              'px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0',
+              dark ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            ]"
           >
             Page {{ currentPage }} of {{ pageCount }}
           </span>
@@ -578,6 +581,19 @@ onBeforeUnmount(() => {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             <span>Download</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="pdf-open-new-tab"
+            @click="openInNewTab"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-white text-slate-800 border-slate-300 hover:bg-slate-100 transition flex items-center gap-1"
+            title="Open PDF in a new tab"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+            <span>Open in New Tab</span>
           </button>
         </div>
       </div>
@@ -684,11 +700,15 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Inline Scrollable PDF Reader -->
-    <div v-if="isOpen" class="w-full bg-slate-900 relative" data-testid="pdf-inline-container">
+    <div
+      v-if="isOpen"
+      :class="['w-full relative', dark ? 'bg-slate-900' : 'bg-slate-100']"
+      data-testid="pdf-inline-container"
+    >
       <!-- Loading State -->
       <div
         v-if="loadingPdf"
-        :class="['w-full flex flex-col items-center justify-center gap-3 bg-slate-900 text-slate-300', heightClass]"
+        :class="['w-full flex flex-col items-center justify-center gap-3', dark ? 'bg-slate-900 text-slate-300' : 'bg-slate-100 text-slate-600', heightClass]"
       >
         <div class="w-8 h-8 rounded-full border-2 border-sky-400 border-t-transparent animate-spin"></div>
         <span class="text-xs font-medium">Loading PDF document for inline reading...</span>
@@ -699,7 +719,7 @@ onBeforeUnmount(() => {
         v-else-if="pageCount > 0 && !useFallbackIframe && viewMode === 'canvas'"
         ref="inlineScrollRef"
         @scroll.passive="onReaderScroll"
-        :class="['w-full overflow-y-auto overflow-x-auto bg-slate-800/95 p-4 sm:p-6 space-y-6 flex flex-col items-center', heightClass]"
+        :class="['w-full overflow-y-auto overflow-x-auto p-4 sm:p-6 space-y-6 flex flex-col items-center', dark ? 'bg-slate-800/95' : 'bg-slate-100', heightClass]"
         data-testid="pdf-canvas-reader"
       >
         <div
