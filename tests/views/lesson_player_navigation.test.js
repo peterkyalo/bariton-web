@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { useRoute } from 'vue-router'
 import { useCoursesStore } from '@/stores/courses'
 import LessonPlayerView from '@/views/student/LessonPlayerView.vue'
 
@@ -58,6 +59,7 @@ describe('Lesson player navigation and curriculum contrast', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(useRoute).mockReturnValue({ params: {}, query: {} })
     pinia = createPinia()
     setActivePinia(pinia)
     coursesStore = useCoursesStore()
@@ -69,6 +71,7 @@ describe('Lesson player navigation and curriculum contrast', () => {
       coursesStore.currentLesson = lessons.find((lesson) => lesson.uuid === uuid) || coursesStore.currentLesson
       return coursesStore.currentLesson
     })
+    vi.spyOn(coursesStore, 'recordLessonProgress').mockResolvedValue({})
   })
 
   async function mountPlayer() {
@@ -148,7 +151,7 @@ describe('Lesson player navigation and curriculum contrast', () => {
   })
 
   it('opens PDF lessons in the inline reader using the light theme', async () => {
-    coursesStore.currentLesson = {
+    const pdfLesson = {
       id: 103,
       uuid: 'lesson-103',
       title: 'Score Study',
@@ -156,7 +159,18 @@ describe('Lesson player navigation and curriculum contrast', () => {
       stream_url: 'https://api.test/media/lessons/lesson-103',
       file_name: 'score.pdf',
       is_accessible: true,
+      module_id: 2,
     }
+    coursesStore.currentLesson = pdfLesson
+    coursesStore.currentEnrollment = {
+      ...enrollment,
+      modules: enrollment.modules.map((module) => (
+        module.id === 2
+          ? { ...module, lessons: [...module.lessons, pdfLesson] }
+          : module
+      )),
+    }
+    vi.mocked(useRoute).mockReturnValue({ params: {}, query: { lesson: 'lesson-103' } })
 
     const wrapper = await mountPlayer()
     const pdfViewer = wrapper.get('[data-testid="pdf-viewer-stub"]')
@@ -164,5 +178,34 @@ describe('Lesson player navigation and curriculum contrast', () => {
     expect(pdfViewer.attributes('data-src')).toBe('https://api.test/media/lessons/lesson-103')
     expect(pdfViewer.attributes('data-dark')).toBe('false')
     expect(pdfViewer.attributes('data-default-open')).toBe('true')
+  })
+
+  it('resumes the most recently watched unfinished lesson when no lesson is in the URL', async () => {
+    coursesStore.currentEnrollment = {
+      ...enrollment,
+      progress_map: {
+        101: {
+          status: 'in_progress',
+          progress_percent: 40,
+          last_position_seconds: 120,
+          last_watched_at: '2026-11-28T10:00:00.000Z',
+        },
+        102: {
+          status: 'in_progress',
+          progress_percent: 10,
+          last_position_seconds: 15,
+          last_watched_at: '2026-11-27T10:00:00.000Z',
+        },
+      },
+    }
+
+    await mountPlayer()
+
+    expect(coursesStore.fetchLesson).toHaveBeenCalledWith('lesson-101')
+    expect(coursesStore.currentLesson.uuid).toBe('lesson-101')
+    expect(coursesStore.recordLessonProgress).toHaveBeenCalledWith('lesson-101', {
+      progress_percent: 40,
+      position_seconds: 120,
+    })
   })
 })

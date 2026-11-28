@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Modal from './Modal.vue'
 
 const props = defineProps({
@@ -13,6 +13,8 @@ const props = defineProps({
 
 const isOpen = ref(props.defaultOpen)
 const isFullscreen = ref(false)
+const localBlobUrl = ref('')
+let loadGeneration = 0
 
 const formattedSize = computed(() => {
   if (!props.fileSizeBytes) return ''
@@ -23,9 +25,10 @@ const formattedSize = computed(() => {
 })
 
 const viewerSrc = computed(() => {
-  if (!props.src) return ''
-  if (props.src.includes('#')) return props.src
-  return `${props.src}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`
+  const base = localBlobUrl.value || props.src
+  if (!base) return ''
+  if (base.includes('#')) return base
+  return `${base}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`
 })
 
 const downloadSrc = computed(() => {
@@ -40,23 +43,70 @@ const downloadSrc = computed(() => {
   return `${withDownload}${fragment ? `#${fragment}` : ''}`
 })
 
+const downloadFileName = computed(() => {
+  const clean = (props.title || 'course-material.pdf').replace(/[^\w.\- ]+/g, '_')
+  return clean.toLowerCase().endsWith('.pdf') ? clean : `${clean}.pdf`
+})
+
+function releaseLocalPdf() {
+  if (localBlobUrl.value && typeof URL.revokeObjectURL === 'function') {
+    URL.revokeObjectURL(localBlobUrl.value)
+  }
+  localBlobUrl.value = ''
+}
+
+async function prepareInlinePdf() {
+  if (!props.src || typeof fetch !== 'function' || typeof URL.createObjectURL !== 'function') return
+
+  const generation = ++loadGeneration
+  try {
+    const response = await fetch(props.src, {
+      cache: 'no-store',
+      credentials: 'omit',
+      headers: { Accept: 'application/pdf' },
+    })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+    const blob = await response.blob()
+    if (generation !== loadGeneration) return
+
+    const pdfBlob = blob.type === 'application/pdf'
+      ? blob
+      : new Blob([blob], { type: 'application/pdf' })
+
+    releaseLocalPdf()
+    localBlobUrl.value = URL.createObjectURL(pdfBlob)
+  } catch (_) {
+    // Keep the signed URL as the iframe fallback when the blob cannot be prepared.
+    if (generation === loadGeneration) localBlobUrl.value = ''
+  }
+}
+
 watch(
   () => props.src,
-  () => {
+  async () => {
+    releaseLocalPdf()
     isOpen.value = props.defaultOpen
     isFullscreen.value = false
+    if (isOpen.value || isFullscreen.value) {
+      await prepareInlinePdf()
+    }
   },
 )
 
-function openInNewTab() {
-  if (!props.src) return
-  window.open(props.src, '_blank', 'noopener,noreferrer')
-}
+watch([isOpen, isFullscreen], ([open, full]) => {
+  if ((open || full) && !localBlobUrl.value && !props.src.includes('#blob')) {
+    prepareInlinePdf()
+  }
+})
 
-function downloadPdf() {
-  if (!downloadSrc.value) return
-  window.open(downloadSrc.value, '_blank', 'noopener,noreferrer')
-}
+onMounted(async () => {
+  if (isOpen.value || isFullscreen.value) {
+    await prepareInlinePdf()
+  }
+})
+
+onBeforeUnmount(releaseLocalPdf)
 </script>
 
 <template>
@@ -139,13 +189,13 @@ function downloadPdf() {
             <span>Expand</span>
           </button>
 
-          <button
-            type="button"
+          <a
             data-testid="pdf-download-link"
+            :href="downloadSrc"
+            :download="downloadFileName"
             :data-download-src="downloadSrc"
-            @click="downloadPdf"
             :class="[
-              'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 border cursor-pointer',
+              'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 border cursor-pointer no-underline',
               dark
                 ? 'bg-navy-900 border-slate-700 text-slate-300 hover:text-white hover:border-slate-600'
                 : 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200',
@@ -161,13 +211,14 @@ function downloadPdf() {
               />
             </svg>
             <span>Download</span>
-          </button>
+          </a>
 
-          <button
-            type="button"
+          <a
             data-testid="pdf-open-new-tab"
-            @click="openInNewTab"
-            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-white text-slate-800 border-slate-300 hover:bg-slate-100 transition flex items-center gap-1"
+            :href="props.src"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer no-underline bg-white text-slate-800 border-slate-300 hover:bg-slate-100 transition flex items-center gap-1"
             title="Open PDF in a new tab"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -179,7 +230,7 @@ function downloadPdf() {
               />
             </svg>
             <span>Open in New Tab</span>
-          </button>
+          </a>
         </div>
       </div>
 
@@ -214,12 +265,21 @@ function downloadPdf() {
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" class="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer" @click="downloadPdf">
+            <a
+              :href="downloadSrc"
+              :download="downloadFileName"
+              class="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer no-underline"
+            >
               Download PDF
-            </button>
-            <button type="button" class="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer" @click="openInNewTab">
+            </a>
+            <a
+              :href="props.src"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer no-underline"
+            >
               Open in New Tab
-            </button>
+            </a>
             <button type="button" class="btn btn-primary text-xs py-1.5 px-3 font-bold cursor-pointer" @click="isFullscreen = false">
               Close Reader
             </button>

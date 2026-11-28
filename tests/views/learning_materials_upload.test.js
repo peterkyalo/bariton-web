@@ -185,8 +185,7 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
       expect(fullscreenIframe.exists()).toBe(true)
     })
 
-    it('renders a light inline reader and offers a new-tab fallback', async () => {
-      const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+    it('renders a light inline reader and offers real open/download links', async () => {
       const src = 'https://api.test/media/lessons/lesson-light-pdf'
 
       const wrapper = mount(PdfViewer, {
@@ -204,16 +203,24 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
       expect(container.classes()).not.toContain('bg-slate-900')
       expect(wrapper.get('[data-testid="pdf-iframe"]').attributes('src')).toContain(src)
 
-      await wrapper.get('[data-testid="pdf-open-new-tab"]').trigger('click')
-      expect(openSpy).toHaveBeenCalledWith(src, '_blank', 'noopener,noreferrer')
+      const openLink = wrapper.get('[data-testid="pdf-open-new-tab"]')
+      expect(openLink.attributes('href')).toBe(src)
+      expect(openLink.attributes('target')).toBe('_blank')
+      expect(openLink.attributes('rel')).toBe('noopener noreferrer')
 
-      openSpy.mockRestore()
+      const downloadLink = wrapper.get('[data-testid="pdf-download-link"]')
+      expect(downloadLink.attributes('href')).toBe(`${src}?download=1`)
+      expect(downloadLink.attributes('download')).toBe('Light Theme Score.pdf')
     })
 
-    it('opens the signed PDF URL directly without a cross-origin fetch', async () => {
-      const fetchSpy = vi.spyOn(globalThis, 'fetch')
-      const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+    it('prepares a same-origin blob viewer and exposes direct download/open links', async () => {
       const src = 'https://api.test/media/lessons/direct-pdf?expires=123&signature=abc'
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        blob: async () => new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
+      })
+      const createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:local-pdf')
+      const revokeObjectURLSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
 
       try {
         const wrapper = mount(PdfViewer, {
@@ -226,19 +233,24 @@ describe('Course & Module Rich Media + Learning Materials Frontend', () => {
           global: { stubs: { teleport: true } },
         })
 
+        await flushPromises()
+
+        expect(fetchSpy).toHaveBeenCalledWith(src, expect.objectContaining({ credentials: 'omit' }))
         expect(wrapper.get('[data-testid="pdf-iframe"]').attributes('src')).toBe(
-          `${src}#toolbar=1&navpanes=1&scrollbar=1&view=FitH`,
+          'blob:local-pdf#toolbar=1&navpanes=1&scrollbar=1&view=FitH',
         )
 
-        const downloadButton = wrapper.get('[data-testid="pdf-download-link"]')
-        expect(downloadButton.attributes('data-download-src')).toBe(`${src}&download=1`)
+        const downloadLink = wrapper.get('[data-testid="pdf-download-link"]')
+        expect(downloadLink.attributes('data-download-src')).toBe(`${src}&download=1`)
+        expect(downloadLink.attributes('href')).toBe(`${src}&download=1`)
 
-        await downloadButton.trigger('click')
-        expect(openSpy).toHaveBeenCalledWith(`${src}&download=1`, '_blank', 'noopener,noreferrer')
-        expect(fetchSpy).not.toHaveBeenCalled()
+        const openLink = wrapper.get('[data-testid="pdf-open-new-tab"]')
+        expect(openLink.attributes('href')).toBe(src)
+        expect(openLink.attributes('target')).toBe('_blank')
       } finally {
         fetchSpy.mockRestore()
-        openSpy.mockRestore()
+        createObjectURLSpy.mockRestore()
+        revokeObjectURLSpy.mockRestore()
       }
     })
   })

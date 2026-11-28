@@ -111,6 +111,8 @@ export const useCoursesStore = defineStore('courses', () => {
         const updatedProg = {
           status: data.lesson_status,
           progress_percent: data.lesson_progress_percent,
+          last_position_seconds: data.last_position_seconds,
+          last_watched_at: data.last_watched_at,
           completed_at: data.completed_at,
         };
         currentEnrollment.value.progress_map[data.lesson_id] = updatedProg;

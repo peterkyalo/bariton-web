@@ -680,9 +680,82 @@ const audioProgressPercent = ref(0);
 
 let ytPlayer = null;
 let ytInterval = null;
+let lastYtProgressSavedAt = 0;
+let lastAudioProgressSavedAt = 0;
 
 function isLessonCompleted(lessonId) {
   return enrollment.value?.progress_map?.[lessonId]?.status === 'completed';
+}
+
+function progressForLesson(lessonId) {
+  return enrollment.value?.progress_map?.[lessonId] || null;
+}
+
+function savedPositionForLesson(lesson) {
+  return Number(progressForLesson(lesson?.id)?.last_position_seconds || 0);
+}
+
+function findResumeTarget() {
+  const progressMap = enrollment.value?.progress_map || {};
+  const candidates = Object.entries(progressMap)
+    .filter(([, progress]) => progress && progress.status !== 'completed')
+    .filter(([, progress]) => (
+      Number(progress.progress_percent || 0) > 0
+      || Number(progress.last_position_seconds || 0) > 0
+      || Boolean(progress.last_watched_at)
+    ))
+    .sort((a, b) => {
+      const aTime = Date.parse(a[1].last_watched_at || '') || 0;
+      const bTime = Date.parse(b[1].last_watched_at || '') || 0;
+      return bTime - aTime;
+    });
+
+  for (const [lessonId] of candidates) {
+    const numericId = Number(lessonId);
+    for (const mod of enrollment.value?.modules || []) {
+      const lesson = mod.lessons?.find((entry) => entry.id === numericId && entry.is_accessible);
+      if (lesson) return { lesson, module: mod };
+    }
+  }
+  return null;
+}
+
+async function recordLessonVisit(lesson) {
+  if (!lesson?.uuid) return;
+
+  const existingProgress = progressForLesson(lesson.id);
+  try {
+    await coursesStore.recordLessonProgress(lesson.uuid, {
+      progress_percent: Number(existingProgress?.progress_percent || 0),
+      position_seconds: Number(existingProgress?.last_position_seconds || 0),
+    });
+  } catch (_) {
+    // Lesson loading must continue even if a progress heartbeat fails.
+  }
+}
+
+function seekAudioToSavedPosition() {
+  const lesson = currentLesson.value;
+  const progress = progressForLesson(lesson?.id);
+  const savedSeconds = Number(progress?.last_position_seconds || 0);
+  audioProgressPercent.value = Number(progress?.progress_percent || 0);
+
+  const audio = audioPlayerRef.value;
+  if (!audio || savedSeconds <= 0) return;
+
+  const seek = () => {
+    if (!audioPlayerRef.value || currentLesson.value?.id !== lesson?.id) return;
+    const duration = audioPlayerRef.value.duration;
+    audioPlayerRef.value.currentTime = Number.isFinite(duration) && duration > 0
+      ? Math.min(savedSeconds, Math.max(0, duration - 1))
+      : savedSeconds;
+  };
+
+  if (audio.readyState >= 1) {
+    seek();
+  } else {
+    audio.addEventListener('loadedmetadata', seek, { once: true });
+  }
 }
 
 function getModuleProgress(module) {
@@ -741,13 +814,18 @@ async function selectLesson(lesson, mod = null) {
   }
   loadingLesson.value = true;
   cleanupYtPlayer();
+  lastYtProgressSavedAt = 0;
+  lastAudioProgressSavedAt = 0;
 
   try {
-    await coursesStore.fetchLesson(lesson.uuid);
+    const fetchedLesson = await coursesStore.fetchLesson(lesson.uuid);
+    await recordLessonVisit(fetchedLesson || lesson);
     await nextTick();
 
     if (currentLesson.value?.type === 'youtube') {
       initYouTubePlayer(extractYouTubeId(currentLesson.value.youtube_video_id));
+    } else if (currentLesson.value?.type === 'audio') {
+      seekAudioToSavedPosition();
     }
   } catch (err) {
     uiStore.notify({ type: 'error', title: 'Error', message: 'Failed to load lesson.' });
@@ -784,9 +862,10 @@ function initYouTubePlayer(videoId) {
 
 function createYtPlayer(videoId) {
   cleanupYtPlayer();
+  const resumeAt = Math.floor(savedPositionForLesson(currentLesson.value));
   ytPlayer = new window.YT.Player('youtube-player', {
     videoId: videoId,
-    playerVars: { autoplay: 1, rel: 0, modestbranding: 1 },
+    playerVars: { autoplay: 1, rel: 0, modestbranding: 1, start: resumeAt },
     events: {
       onStateChange: onYtStateChange,
     },
@@ -818,6 +897,17 @@ function startYtTracking() {
         });
         uiStore.notify({ type: 'success', title: 'Lesson Completed', message: 'You have completed this video lesson!' });
         stopYtTracking();
+      } else if (
+        currentLesson.value
+        && !isLessonCompleted(currentLesson.value.id)
+        && currentTime > 0
+        && Date.now() - lastYtProgressSavedAt >= 15000
+      ) {
+        lastYtProgressSavedAt = Date.now();
+        coursesStore.recordLessonProgress(currentLesson.value.uuid, {
+          progress_percent: Math.min(95, percent),
+          position_seconds: Math.round(currentTime),
+        });
       }
     }
   }, 1000);
@@ -854,6 +944,17 @@ function onAudioTimeUpdate(event) {
       mark_complete: true,
     });
     uiStore.notify({ type: 'success', title: 'Lesson Completed', message: 'You have completed this audio listening lesson!' });
+  } else if (
+    currentLesson.value
+    && !isLessonCompleted(currentLesson.value.id)
+    && el.currentTime > 0
+    && Date.now() - lastAudioProgressSavedAt >= 5000
+  ) {
+    lastAudioProgressSavedAt = Date.now();
+    coursesStore.recordLessonProgress(currentLesson.value.uuid, {
+      progress_percent: Math.round(Math.min(95, percent)),
+      position_seconds: Math.round(el.currentTime),
+    });
   }
 }
 
@@ -889,52 +990,59 @@ onMounted(async () => {
   const uuid = route.params.uuid;
   if (uuid) {
     await coursesStore.fetchEnrollment(uuid);
+  }
 
-    if (enrollment.value?.modules?.length) {
-      const firstUnlockedMod = enrollment.value.modules.find(m => m.is_unlocked) || enrollment.value.modules[0];
-      if (firstUnlockedMod) {
-        selectedModuleId.value = firstUnlockedMod.id;
-      }
+  if (enrollment.value?.modules?.length) {
+    const firstUnlockedMod = enrollment.value.modules.find(m => m.is_unlocked) || enrollment.value.modules[0];
+    if (firstUnlockedMod) {
+      selectedModuleId.value = firstUnlockedMod.id;
+    }
 
-      const targetModuleId = route.query.module ? Number(route.query.module) : null;
-      const targetLessonUuid = route.query.lesson ? String(route.query.lesson) : null;
+    const targetModuleId = route.query.module ? Number(route.query.module) : null;
+    const targetLessonUuid = route.query.lesson ? String(route.query.lesson) : null;
 
-      if (targetLessonUuid) {
-        for (const m of enrollment.value.modules) {
-          const found = m.lessons?.find(l => l.uuid === targetLessonUuid && l.is_accessible);
-          if (found) {
-            await selectLesson(found, m);
-            return;
-          }
-        }
-      }
-
-      if (targetModuleId) {
-        const mod = enrollment.value.modules.find(m => m.id === targetModuleId && m.is_unlocked);
-        if (mod) {
-          selectedModuleId.value = mod.id;
-          const accessible = mod.lessons?.find(l => l.is_accessible);
-          if (accessible) {
-            await selectLesson(accessible, mod);
-          }
+    if (targetLessonUuid) {
+      for (const m of enrollment.value.modules) {
+        const found = m.lessons?.find(l => l.uuid === targetLessonUuid && l.is_accessible);
+        if (found) {
+          await selectLesson(found, m);
           return;
         }
       }
+    }
 
-      // Auto-select first incomplete or first accessible lesson
-      for (const m of enrollment.value.modules) {
-        const incompleteAccessible = m.lessons?.find(l => l.is_accessible && !isLessonCompleted(l.id));
-        if (incompleteAccessible) {
-          await selectLesson(incompleteAccessible, m);
-          return;
-        }
-      }
-      for (const m of enrollment.value.modules) {
-        const accessible = m.lessons?.find(l => l.is_accessible);
+    if (targetModuleId) {
+      const mod = enrollment.value.modules.find(m => m.id === targetModuleId && m.is_unlocked);
+      if (mod) {
+        selectedModuleId.value = mod.id;
+        const accessible = mod.lessons?.find(l => l.is_accessible);
         if (accessible) {
-          await selectLesson(accessible, m);
-          break;
+          await selectLesson(accessible, mod);
         }
+        return;
+      }
+    }
+
+    // Resume the most recently watched lesson before falling back to the first lesson.
+    const resumeTarget = findResumeTarget();
+    if (resumeTarget) {
+      await selectLesson(resumeTarget.lesson, resumeTarget.module);
+      return;
+    }
+
+    // Auto-select first incomplete or first accessible lesson
+    for (const m of enrollment.value.modules) {
+      const incompleteAccessible = m.lessons?.find(l => l.is_accessible && !isLessonCompleted(l.id));
+      if (incompleteAccessible) {
+        await selectLesson(incompleteAccessible, m);
+        return;
+      }
+    }
+    for (const m of enrollment.value.modules) {
+      const accessible = m.lessons?.find(l => l.is_accessible);
+      if (accessible) {
+        await selectLesson(accessible, m);
+        break;
       }
     }
   }
