@@ -2,10 +2,10 @@
   <div class="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-serif font-bold text-white tracking-tight">
+        <h1 class="text-3xl font-serif font-bold text-slate-950 tracking-tight">
           My Enrolled Courses
         </h1>
-        <p class="text-sm text-slate-400 mt-1">
+        <p class="text-sm text-slate-600 mt-1">
           Continue your study, review sheet music, practice with masterclasses, and complete assignments.
         </p>
       </div>
@@ -37,68 +37,74 @@
       <div
         v-for="enrollment in coursesStore.studentEnrollments"
         :key="enrollment.id"
-        class="card rounded-2xl bg-navy-900/70 border border-slate-800 hover:border-gold-500/40 transition-all flex flex-col justify-between overflow-hidden"
+        data-testid="enrolled-course-card"
+        class="card rounded-2xl bg-white border border-slate-200 hover:border-amber-400 transition-all flex flex-col justify-between overflow-hidden"
       >
         <div>
           <!-- Course Cover Thumbnail -->
-          <div class="h-40 bg-slate-950 relative overflow-hidden border-b border-slate-800/80">
+          <div class="h-40 bg-slate-100 relative overflow-hidden border-b border-slate-200">
             <img
               v-if="resolveEnrollmentCover(enrollment)"
               :src="resolveEnrollmentCover(enrollment)"
               :alt="enrollment.course?.title"
               class="w-full h-full object-cover"
             />
-            <div v-else class="w-full h-full flex items-center justify-center bg-gradient-to-br from-navy-900 to-slate-950 text-gold-400/40 text-4xl">
+            <div v-else class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 text-4xl">
               🎼
             </div>
-            <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/30 to-transparent"></div>
+          </div>
 
-            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-              <span class="badge badge-gold text-[10px] font-bold uppercase tracking-wider">
-                {{ enrollment.path_type === 'validation' ? 'Skills Validation Track' : 'Conservatory Track' }}
-              </span>
-              <span :class="['text-[11px] font-semibold px-2.5 py-0.5 rounded-full border', enrollment.status === 'completed' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-slate-900/90 text-slate-200 border-slate-700']">
-                {{ enrollment.status === 'completed' ? '✓ Completed' : 'In Progress' }}
-              </span>
-            </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
+            <span class="rounded-full border border-amber-200 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+              {{ enrollment.path_type === 'validation' ? 'Skills Validation Track' : 'Conservatory Track' }}
+            </span>
+            <span
+              class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold"
+              :class="enrollment.status === 'completed' ? 'text-emerald-700' : 'text-slate-700'"
+            >
+              {{ enrollment.status === 'completed' ? '✓ Completed' : 'In Progress' }}
+            </span>
+          </div>
 
-            <div class="absolute bottom-2.5 left-4 right-4 flex items-center justify-between text-[11px] text-slate-300 font-medium">
-              <span>{{ getUnlockedModulesCount(enrollment) }}/{{ enrollment.modules?.length || 0 }} Modules Unlocked</span>
-              <span>{{ getCompletedLessonsCount(enrollment) }}/{{ getTotalLessonsCount(enrollment) }} Lessons Completed</span>
-            </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-5 pt-2 text-[11px] font-medium text-slate-600">
+            <span>{{ getUnlockedModulesCount(enrollment) }}/{{ enrollment.modules?.length || 0 }} Modules Unlocked</span>
+            <span>{{ getCompletedLessonsCount(enrollment) }}/{{ getTotalLessonsCount(enrollment) }} Lessons Completed</span>
           </div>
 
           <div class="p-5 space-y-4">
             <div>
-              <h3 class="text-xl font-serif font-bold text-white">
+              <h3 class="text-xl font-serif font-bold text-slate-950">
                 {{ enrollment.course?.title }}
               </h3>
-              <p class="text-xs text-slate-400 mt-1 line-clamp-2">
+              <p class="text-xs text-slate-600 mt-1 line-clamp-2">
                 {{ enrollment.course?.short_description || stripRichTextToPlain(enrollment.course?.description) }}
               </p>
             </div>
 
             <!-- Unlocked Module Pills -->
             <div v-if="enrollment.modules?.length" class="space-y-1.5 pt-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                 Enrolled Curriculum Modules
               </span>
               <div class="space-y-1 max-h-32 overflow-y-auto pr-1">
                 <router-link
                   v-for="mod in enrollment.modules"
                   :key="mod.id"
+                  data-testid="enrolled-module-pill"
                   :to="mod.is_unlocked ? `/student/courses/${enrollment.uuid}/player?module=${mod.id}` : `/courses/${enrollment.course?.slug}`"
-                  class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs border transition-colors"
-                  :class="mod.is_unlocked ? 'bg-navy-950/70 border-slate-800 hover:border-gold-500/40 text-slate-200' : 'bg-navy-950/30 border-slate-800/40 text-slate-500'"
+                  class="flex items-center justify-between rounded-lg border bg-white px-2.5 py-1.5 text-xs transition-colors"
+                  :class="mod.is_unlocked ? 'border-slate-200 text-slate-800 hover:border-amber-400' : 'border-dashed border-slate-300 text-slate-500'"
                 >
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-[10px] font-bold uppercase text-gold-400 shrink-0">{{ mod.level }}</span>
+                    <span class="shrink-0 rounded border border-amber-200 bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
+                      {{ mod.level }}
+                    </span>
                     <span class="truncate">{{ mod.title }}</span>
                   </div>
-                  <span v-if="mod.is_unlocked" class="text-[11px] font-bold text-emerald-400 shrink-0 ml-2">
+                  <span v-if="mod.is_unlocked" class="ml-2 shrink-0 text-[11px] font-bold text-emerald-700">
                     {{ mod.progress_percent || 0 }}%
                   </span>
-                  <span v-else class="text-[10px] text-slate-500 shrink-0 ml-2">Locked</span>
+                  <span v-else class="ml-2 shrink-0 text-[10px] text-slate-500">Locked</span>
                 </router-link>
               </div>
             </div>
@@ -106,10 +112,10 @@
             <!-- Progress Bar -->
             <div class="space-y-1.5 pt-1">
               <div class="flex justify-between text-xs">
-                <span class="text-slate-400">Overall Course Progress</span>
-                <span class="text-gold-400 font-bold">{{ Math.round(Number(enrollment.progress_percent || 0)) }}%</span>
+                <span class="text-slate-600">Overall Course Progress</span>
+                <span class="font-bold text-amber-700">{{ Math.round(Number(enrollment.progress_percent || 0)) }}%</span>
               </div>
-              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                 <div
                   class="h-full bg-gradient-to-r from-gold-500 to-amber-300 transition-all duration-500"
                   :style="{ width: `${enrollment.progress_percent || 0}%` }"

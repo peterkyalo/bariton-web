@@ -616,8 +616,10 @@ button:not(:disabled),
   .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/70"],
   .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/60"],
   .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/40"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/80"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/70"],
   .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/60"],
-  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/80"] {
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/30"] {
     background-color: #ffffff !important;
     background-image: none !important;
     color: #000000 !important;
@@ -638,7 +640,9 @@ button:not(:disabled),
   .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/70"],
   .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/60"],
   .dashboard-light :is(main, section, article, div)[class~="bg-navy-900/40"],
-  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/60"] {
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/70"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/60"],
+  .dashboard-light :is(main, section, article, div)[class~="bg-navy-950/30"] {
     border-color: var(--dashboard-line) !important;
   }
 

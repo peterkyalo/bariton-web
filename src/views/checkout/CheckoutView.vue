@@ -143,6 +143,18 @@ const paidAtLabel = computed(() => {
   return paidAt.toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' })
 })
 
+const learningDestination = computed(() => {
+  const courseItem = order.value?.items?.find((item) =>
+    ['course_bundle', 'module', 'bundle_upgrade', 'assessment_package'].includes(item.item_type)
+  )
+  const enrollmentUuid = courseItem?.meta?.enrollment_uuid
+
+  if (enrollmentUuid) {
+    return { name: 'student.player', params: { uuid: enrollmentUuid } }
+  }
+  return { name: 'student.courses' }
+})
+
 function startExpiryTimer() {
   if (!order.value?.expires_at) return
   const expiryTime = new Date(order.value.expires_at).getTime()
@@ -273,14 +285,25 @@ async function handlePaypalApprove() {
   }
 }
 
+const receiptDownloadError = ref('')
+
 async function handleDownloadReceipt() {
-  if (order.value?.receipt?.uuid) {
+  receiptDownloadError.value = ''
+
+  if (!order.value?.receipt?.uuid) {
+    receiptDownloadError.value = 'Your receipt is not available yet. Please try again shortly.'
+    return
+  }
+
+  try {
     await ordersStore.downloadReceiptPdf(order.value.receipt.uuid, order.value.receipt.receipt_number)
+  } catch {
+    receiptDownloadError.value = 'We could not download the receipt PDF. Please try again.'
   }
 }
 
 function handleGoToCourse() {
-  router.push({ name: 'student.courses' })
+  router.push(learningDestination.value)
 }
 
 async function handlePrimaryOrderAction() {
@@ -375,6 +398,9 @@ async function handlePrimaryOrderAction() {
                   Download PDF Receipt
                 </button>
               </div>
+              <p v-if="receiptDownloadError" role="alert" class="mx-auto mt-3 max-w-md text-xs font-semibold text-rose-700">
+                {{ receiptDownloadError }}
+              </p>
             </div>
             <div class="grid gap-px border-t border-slate-200 bg-slate-200 sm:grid-cols-3">
               <div class="bg-white px-5 py-4">
