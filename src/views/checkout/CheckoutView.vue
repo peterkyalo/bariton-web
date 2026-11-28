@@ -109,6 +109,40 @@ const primaryActionLabel = computed(() => {
   return `Pay KES ${totalKesFormatted.value} with ${selectedMethodLabel.value}`
 })
 
+const isOrderClosed = computed(() => ['paid', 'expired'].includes(order.value?.status))
+
+const pageHeading = computed(() => {
+  if (order.value?.status === 'paid') return 'Payment Confirmed'
+  if (order.value?.status === 'expired') return 'Order Expired'
+  return 'Review & Complete Payment'
+})
+
+const pageSubtitle = computed(() => {
+  if (order.value?.status === 'paid') return 'Your enrollment is active and your receipt is ready.'
+  if (order.value?.status === 'expired') return 'Start a new order to continue with your enrollment.'
+  return 'Choose a payment method, then confirm the amount in the order summary.'
+})
+
+const paymentMethodNames = {
+  mpesa: 'M-Pesa',
+  stripe: 'Card (Stripe)',
+  card: 'Card (Stripe)',
+  paypal: 'PayPal',
+  cash: 'School Cash',
+}
+
+const formattedPaymentMethod = computed(() => {
+  const method = order.value?.payment_method
+  return paymentMethodNames[method] || (method ? String(method).replace(/_/g, ' ') : 'Confirmed')
+})
+
+const paidAtLabel = computed(() => {
+  if (!order.value?.paid_at) return 'Just now'
+  const paidAt = new Date(order.value.paid_at)
+  if (Number.isNaN(paidAt.getTime())) return 'Just now'
+  return paidAt.toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' })
+})
+
 function startExpiryTimer() {
   if (!order.value?.expires_at) return
   const expiryTime = new Date(order.value.expires_at).getTime()
@@ -276,13 +310,13 @@ async function handlePrimaryOrderAction() {
             <span>/</span>
             <RouterLink to="/courses" class="hover:text-amber-600 transition">Courses</RouterLink>
             <span>/</span>
-            <span class="text-slate-800 font-semibold">Payment</span>
+            <span class="text-slate-800 font-semibold">{{ isOrderClosed ? pageHeading : 'Payment' }}</span>
           </nav>
           <h1 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 tracking-tight">
-            Review &amp; Complete Payment
+            {{ pageHeading }}
           </h1>
           <p class="mt-1 text-xs text-slate-500">
-            Choose a payment method, then confirm the amount in the order summary.
+            {{ pageSubtitle }}
           </p>
         </div>
 
@@ -674,10 +708,12 @@ async function handlePrimaryOrderAction() {
             <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
                 <h6 class="text-sm font-serif font-bold text-slate-900">Order Summary</h6>
-                <p class="mt-0.5 text-[11px] text-slate-500">Review the total before you confirm.</p>
+                <p class="mt-0.5 text-[11px] text-slate-500">
+                  {{ isOrderClosed ? 'Your final order details.' : 'Review the total before you confirm.' }}
+                </p>
               </div>
               <span class="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                {{ selectedMethodLabel }}
+                {{ isOrderClosed ? formattedPaymentMethod : selectedMethodLabel }}
               </span>
             </div>
 
